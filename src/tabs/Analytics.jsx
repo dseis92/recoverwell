@@ -80,6 +80,68 @@ function StatCard({ icon: Icon, label, value, sublabel, trend, color = '#10b981'
 export default function Analytics({ userData, onNavigate }) {
   const moodLog = userData.moodLog || [];
 
+  const cravingStats = useMemo(() => {
+    const log = (userData.cravingLog || []).filter(c => Date.now() - new Date(c.date).getTime() < 30 * 86400000);
+    const withDrop = log.filter(c => typeof c.startIntensity === 'number' && typeof c.endIntensity === 'number');
+    const avgDrop = withDrop.length
+      ? withDrop.reduce((sum, c) => sum + (c.startIntensity - c.endIntensity), 0) / withDrop.length
+      : null;
+    const byTrigger = {};
+    log.forEach(c => {
+      if (!c.trigger) return;
+      if (!byTrigger[c.trigger]) byTrigger[c.trigger] = { trigger: c.trigger, count: 0, drops: [] };
+      byTrigger[c.trigger].count += 1;
+      if (typeof c.startIntensity === 'number' && typeof c.endIntensity === 'number') {
+        byTrigger[c.trigger].drops.push(c.startIntensity - c.endIntensity);
+      }
+    });
+    const patterns = Object.values(byTrigger)
+      .map(t => ({
+        trigger: t.trigger,
+        count: t.count,
+        avgDrop: t.drops.length ? t.drops.reduce((a, b) => a + b, 0) / t.drops.length : null,
+      }))
+      .sort((a, b) => b.count - a.count);
+    return {
+      count: log.length,
+      rodeOut: log.filter(c => c.outcome === 'rode-it-out').length,
+      avgDrop,
+      dropCount: withDrop.length,
+      patterns,
+    };
+  }, [userData.cravingLog]);
+
+  const cravingCard = (
+    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4">
+      <div className="flex items-center gap-2 mb-3">
+        <Zap className="w-4 h-4 text-red-400" />
+        <h3 className="text-white font-semibold text-sm">Craving Patterns (30d)</h3>
+      </div>
+      {cravingStats.count === 0 ? (
+        <p className="text-gray-400 text-sm leading-relaxed">
+          No cravings logged in the last 30 days. When one hits, the Craving Manager in Tools walks you through it — and what you log there shows up here.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-gray-300 text-sm">
+            {cravingStats.count} logged · {cravingStats.rodeOut} rode out
+            {cravingStats.avgDrop != null
+              ? ` · intensity changed ${cravingStats.avgDrop >= 0 ? 'down' : 'up'} ${Math.abs(cravingStats.avgDrop).toFixed(1)} points on average (${cravingStats.dropCount} with before/after)`
+              : ' · log start and end intensity in the Craving Manager to see your average drop'}
+          </p>
+          {cravingStats.patterns.map(t => (
+            <div key={t.trigger} className="flex items-center justify-between gap-2">
+              <span className="text-gray-300 text-sm capitalize">{t.trigger}</span>
+              <span className="text-gray-400 text-xs">
+                {t.count}x{t.avgDrop != null ? ` · avg drop ${t.avgDrop.toFixed(1)}` : ''}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   const analytics = useMemo(() => {
     if (moodLog.length === 0) {
       return {
@@ -177,7 +239,7 @@ export default function Analytics({ userData, onNavigate }) {
       cravingCount: cravingLog.length,
       cravingsRodeOut,
     };
-  }, [moodLog]);
+  }, [moodLog, userData.cravingLog]);
 
   const getMoodLabel = (value) => {
     if (value >= 4.5) return 'Excellent';
@@ -206,6 +268,7 @@ export default function Analytics({ userData, onNavigate }) {
             Go to Check-in
           </button>
         </div>
+        <div className="mt-4">{cravingCard}</div>
       </div>
     );
   }
@@ -334,6 +397,8 @@ export default function Analytics({ userData, onNavigate }) {
           </div>
         </div>
       )}
+
+      {cravingCard}
 
       {/* Recent Gratitude */}
       {analytics.last7Days.some(e => e.grateful) && (

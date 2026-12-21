@@ -1,26 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, Brain, BarChart2, Wind, Shield, ArrowLeft, ChevronRight, Check, RefreshCw, Heart } from 'lucide-react';
+import { Zap, Brain, BarChart2, Wind, Shield, ArrowLeft, ChevronRight, Check, RefreshCw, Heart, Phone, MessageSquare, MapPin, Timer, Play, Pause, X, Plus, Trash2, BookOpen, Clock } from 'lucide-react';
 import Affirmations from '../components/Affirmations';
 import PhotoDiary from '../components/PhotoDiary';
 import JournalSection from '../components/JournalSection';
+import { CRAVING_JOURNAL_PROMPTS } from '../components/CravingFollowUp';
 
 // ─── Craving Manager ───────────────────────────────────────────────────────────
 const CRAVING_TRIGGERS = [
-  { id: 'stress', label: 'I\'m stressed or overwhelmed', emoji: '😤' },
-  { id: 'bored', label: 'I\'m bored', emoji: '😑' },
-  { id: 'social', label: 'Social pressure or situation', emoji: '👥' },
-  { id: 'sad', label: 'I\'m sad or depressed', emoji: '😢' },
-  { id: 'angry', label: 'I\'m angry or frustrated', emoji: '😠' },
-  { id: 'lonely', label: 'I\'m feeling lonely', emoji: '🥺' },
-  { id: 'celebrate', label: 'Something good happened', emoji: '🎉' },
-  { id: 'pain', label: 'I\'m in physical pain', emoji: '🤕' },
-  { id: 'insomnia', label: 'I can\'t sleep', emoji: '😴' },
-  { id: 'habit', label: 'It\'s a habitual time/place', emoji: '🔄' },
+  { id: 'stress', label: 'I\'m stressed or overwhelmed', emoji: '😤', feelsLike: 'Racing thoughts, tight chest, everything feels urgent' },
+  { id: 'bored', label: 'I\'m bored', emoji: '😑', feelsLike: 'Restless and flat, scrolling with nothing landing' },
+  { id: 'social', label: 'Social pressure or situation', emoji: '👥', feelsLike: 'Everyone else is using, and saying no feels awkward' },
+  { id: 'sad', label: 'I\'m sad or depressed', emoji: '😢', feelsLike: 'Heavy, empty, or numb — wanting the feeling to stop' },
+  { id: 'angry', label: 'I\'m angry or frustrated', emoji: '😠', feelsLike: 'Hot, tense, replaying what happened on a loop' },
+  { id: 'lonely', label: 'I\'m feeling lonely', emoji: '🥺', feelsLike: 'Alone with your thoughts, wanting connection or escape' },
+  { id: 'celebrate', label: 'Something good happened', emoji: '🎉', feelsLike: 'Good news or a win, and using feels like the reward' },
+  { id: 'pain', label: 'I\'m in physical pain', emoji: '🤕', feelsLike: 'Body hurts and you just want relief right now' },
+  { id: 'insomnia', label: 'I can\'t sleep', emoji: '😴', feelsLike: 'Wide awake, mind won\'t shut off, clock-watching' },
+  { id: 'habit', label: 'It\'s a habitual time/place', emoji: '🔄', feelsLike: 'Same time, same place — your brain expects the old routine' },
 ];
 
 const CRAVING_TOOLS = {
   stress: {
     title: 'Stress Relief Toolkit',
+    definition: "Stress cravings hit when life feels like too much at once and your brain wants a fast off-switch. The urge is usually less about wanting to use and more about wanting the pressure to stop for a minute.",
+    examples: [
+      "Your jaw or shoulders are clenched and you didn't notice until now",
+      "Thoughts like 'I can't handle this' or 'I just need a break from my own head'",
+      "A bill, a shift at work, a hard conversation — then the craving shows up right after",
+      "Snapping at people over small things because you're already maxed out",
+    ],
     steps: [
       'Stop. Take 5 slow, deep breaths — in for 4 counts, hold for 4, out for 6.',
       'Name 3 things in the room you can see. This anchors you to the present.',
@@ -32,6 +40,13 @@ const CRAVING_TOOLS = {
   },
   bored: {
     title: 'Beat the Boredom',
+    definition: "Boredom cravings come from an understimulated brain looking for a spark. Nothing is wrong exactly — everything just feels flat, and using used to be the fastest way to feel something.",
+    examples: [
+      "Scrolling your phone for an hour without actually seeing anything",
+      "Pacing, opening the fridge, checking the same apps over and over",
+      "Thoughts like 'there's nothing to do' even when there are options",
+      "A quiet evening with no plans, and the silence itself feels itchy",
+    ],
     steps: [
       'Boredom is a signal — your brain is ready for something new.',
       'Stand up and move. Walk around the block, do 10 push-ups, stretch.',
@@ -43,6 +58,13 @@ const CRAVING_TOOLS = {
   },
   social: {
     title: 'Navigate Social Pressure',
+    definition: "Social cravings show up around other people who are using, or places where you used to use. It's part wanting to fit in, part your brain remembering the old routine in that setting.",
+    examples: [
+      "Friends passing something around and all eyes landing on you",
+      "Feeling like the odd one out holding a soda while everyone else is lit",
+      "Thoughts like 'one time won't hurt' or 'they'll think I'm judging them'",
+      "Being back at a bar, party, or someone's place where you always used",
+    ],
     steps: [
       'You have the right to say no. You don\'t owe anyone an explanation.',
       'Prepare a simple phrase: "No thanks, I\'m good." Practice it now.',
@@ -54,6 +76,13 @@ const CRAVING_TOOLS = {
   },
   sad: {
     title: 'Working Through Sadness',
+    definition: "Sadness cravings are about escape — the feeling is heavy and using promises a quick lift or numbness. Sadness itself is normal in recovery; if low mood sticks around or gets worse, talking to a doctor, therapist, or hotline is a strength, not a failure.",
+    examples: [
+      "A heavy chest, low energy, wanting to stay in bed or cancel everything",
+      "Thoughts like 'what's the point' or 'I just don't want to feel this'",
+      "Crying, or feeling too numb to cry",
+      "A loss, bad news, or a memory hitting out of nowhere",
+    ],
     steps: [
       'Sadness is valid. Allow yourself to feel it without acting on it.',
       'Using won\'t erase sadness — it will come back stronger after.',
@@ -65,6 +94,13 @@ const CRAVING_TOOLS = {
   },
   angry: {
     title: 'Managing Anger',
+    definition: "Anger cravings flare when you feel wronged, disrespected, or trapped — and using feels like a way to cool down or get back control. The urge often peaks fast and fades faster than it feels like it will.",
+    examples: [
+      "Heat in your face, tight fists, heart pounding",
+      "Replaying the argument word for word, thinking of what you should have said",
+      "Thoughts like 'screw it' or 'why should I even try'",
+      "An urge to text, confront, or do something you'll regret in an hour",
+    ],
     steps: [
       'STOP. Do not make any decisions right now.',
       'Leave the triggering environment if you can.',
@@ -76,6 +112,13 @@ const CRAVING_TOOLS = {
   },
   lonely: {
     title: 'Coping with Loneliness',
+    definition: "Loneliness cravings grow in isolation — no one's around, no one's checking in, and using used to fill that space or was the company itself. It's one of the most common relapse triggers there is.",
+    examples: [
+      "A quiet house and nobody to call, or feeling like a burden if you do",
+      "Seeing other people together online and feeling left out of life",
+      "Thoughts like 'nobody would notice' or 'what's the difference'",
+      "Weekends, holidays, or late nights when the day has no structure",
+    ],
     steps: [
       'Loneliness is one of the biggest relapse triggers. Take it seriously.',
       'Reach out to one person right now — text, call, or go see them.',
@@ -87,6 +130,13 @@ const CRAVING_TOOLS = {
   },
   celebrate: {
     title: 'Celebrate Without Using',
+    definition: "Celebration cravings are sneaky — something good happens and your brain links reward with using, because that's how celebrations used to work. Feeling this doesn't mean you're doing recovery wrong.",
+    examples: [
+      "A paycheck, promotion, clean test, or good news — and the first thought is to party",
+      "Thoughts like 'I earned this' or 'I can handle just one now'",
+      "Friends saying 'come on, we're celebrating you'",
+      "A milestone day where pride and the urge show up at the same time",
+    ],
     steps: [
       'Positive events can trigger cravings too — that\'s completely normal.',
       'Plan a sober reward in advance for good moments.',
@@ -98,6 +148,13 @@ const CRAVING_TOOLS = {
   },
   pain: {
     title: 'Managing Physical Pain',
+    definition: "Pain cravings are your body asking for relief, and old habits offering the fastest version of it. Pain deserves real treatment — telling your doctor or care team you're in recovery helps them find options that are safe for you.",
+    examples: [
+      "A back, tooth, or injury that won't let you focus on anything else",
+      "Thoughts like 'I can't take another night of this'",
+      "Being offered painkillers, or knowing where you could get something",
+      "Pain spiking after work, exercise, or a long day on your feet",
+    ],
     steps: [
       'Contact your doctor about non-addictive pain management options.',
       'Try ice/heat, stretching, or over-the-counter pain relief.',
@@ -109,6 +166,13 @@ const CRAVING_TOOLS = {
   },
   insomnia: {
     title: 'Sleep Without Substances',
+    definition: "Insomnia cravings hit when you're exhausted but wired, and using feels like the only off-switch for your brain. Sleep trouble is very common in early recovery and usually improves; if it drags on, a doctor can help with safe options.",
+    examples: [
+      "Lying awake replaying the day, or dreading tomorrow",
+      "Watching the clock: 1 a.m., 2 a.m., 3 a.m.",
+      "Thoughts like 'if I just had something, I'd finally sleep'",
+      "Being tired all day, then wide awake the second your head hits the pillow",
+    ],
     steps: [
       'Put your phone away 30 minutes before bed.',
       'Do the 4-7-8 breathing: inhale 4s, hold 7s, exhale 8s.',
@@ -120,6 +184,13 @@ const CRAVING_TOOLS = {
   },
   habit: {
     title: 'Breaking the Habit Loop',
+    definition: "Habit cravings aren't about feelings — they're about cues. A time, place, person, or routine your brain wired to using, firing automatically before you've even decided anything.",
+    examples: [
+      "Driving past an old spot and your hands almost turn the wheel themselves",
+      "Finishing work, eating a meal, or getting in the car — the old 'now' moment",
+      "Thoughts that feel automatic, like 'this is just what I do at this time'",
+      "Payday, Friday night, or the same chair, porch, or parking lot as before",
+    ],
     steps: [
       'You\'ve identified a trigger. That\'s already a huge step.',
       'Change your environment — move to a different room or location.',
@@ -131,48 +202,424 @@ const CRAVING_TOOLS = {
   },
 };
 
-function CravingManager({ onBack, userData, onUpdateUser }) {
+// ─── Craving Manager helpers ───────────────────────────────────────────────────
+const HALT_ITEMS = [
+  { id: 'hungry', label: 'Hungry', emoji: '🍽️', suggestion: 'Eat something real and drink water. Low fuel makes cravings louder.' },
+  { id: 'angry', label: 'Angry', emoji: '😠', suggestion: 'Cool down first: step away, move your body, breathe slow before deciding anything.' },
+  { id: 'lonely', label: 'Lonely', emoji: '🥺', suggestion: 'Reach out to one person right now — sponsor, friend, or a meeting. Connection beats isolation.' },
+  { id: 'tired', label: 'Tired', emoji: '😴', suggestion: 'Rest if you can, even 20 minutes lying down. Exhaustion makes every urge feel bigger.' },
+];
+
+const DISTRACT_ACTIVITIES = [
+  { id: 'walk', label: 'Walk around the block', emoji: '🚶', minutes: 10 },
+  { id: 'cold', label: 'Cold water on face / ice in hands', emoji: '🧊', minutes: 2 },
+  { id: 'music', label: 'One song, full volume, move', emoji: '🎵', minutes: 4 },
+  { id: 'pushups', label: 'Push-ups or squats, any amount', emoji: '💪', minutes: 3 },
+  { id: 'shower', label: 'Shower and change clothes', emoji: '🚿', minutes: 10 },
+  { id: 'text', label: 'Text someone safe', emoji: '💬', minutes: 5 },
+  { id: 'tidy', label: 'Tidy one small spot', emoji: '🧹', minutes: 5 },
+  { id: 'tea', label: 'Make tea or a snack slowly', emoji: '🍵', minutes: 7 },
+];
+
+function dialNumber(phone) {
+  const trimmed = (phone || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  return trimmed.startsWith('+') ? `+${digits}` : digits;
+}
+
+function formatCountdown(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function CountdownTimer({ durationOptions, defaultMinutes, breathing = false, onFinish, finishLabel }) {
+  const [total, setTotal] = useState(defaultMinutes * 60);
+  const [remaining, setRemaining] = useState(defaultMinutes * 60);
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const id = setInterval(() => setRemaining(r => Math.max(0, r - 1)), 1000);
+    return () => clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (running && remaining === 0) {
+      setRunning(false);
+      setFinished(true);
+      if (onFinish) onFinish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, remaining]);
+
+  const elapsed = total - remaining;
+  const breathPhase = elapsed % 14;
+  const breathCue = breathPhase < 4 ? 'Breathe in… 2… 3… 4' : breathPhase < 8 ? 'Hold… 2… 3… 4' : 'Breathe out slow… 2… 3… 4… 5… 6';
+  const started = remaining < total || running || finished;
+
+  const reset = (minutes) => {
+    const secs = (minutes || total / 60) * 60;
+    setTotal(secs);
+    setRemaining(secs);
+    setRunning(false);
+    setFinished(false);
+  };
+
+  return (
+    <div className="space-y-3">
+      {durationOptions && !started && (
+        <div className="flex gap-2">
+          {durationOptions.map(min => (
+            <button
+              key={min}
+              onClick={() => reset(min)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${total === min * 60 ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}
+            >
+              {min} min
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="text-white text-4xl font-black tabular-nums text-center" aria-live="off">{formatCountdown(remaining)}</p>
+      <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+        <div className="h-full bg-red-500 rounded-full transition-all" style={{ width: `${total ? (elapsed / total) * 100 : 0}%` }} />
+      </div>
+      {breathing && running && <p className="text-red-300 text-sm text-center" aria-live="polite">{breathCue}</p>}
+      {finished && (
+        <p className="text-emerald-400 text-sm text-center font-medium" role="status">
+          {finishLabel || 'Time is up. Notice how the craving feels now — it usually peaks, then fades.'}
+        </p>
+      )}
+      <div className="flex gap-2">
+        {!finished && (
+          <button
+            onClick={() => setRunning(r => !r)}
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            {running ? <><Pause className="w-4 h-4" /> Pause</> : <><Play className="w-4 h-4" /> {started ? 'Resume' : 'Start'}</>}
+          </button>
+        )}
+        {started && (
+          <button onClick={() => reset()} className="px-4 py-2.5 bg-gray-800 text-gray-300 rounded-xl text-sm flex items-center gap-1.5">
+            <X className="w-4 h-4" /> {finished ? 'Reset' : 'Cancel'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function UrgeWave() {
+  return (
+    <div className="space-y-3">
+      <div className="relative h-32 rounded-xl bg-blue-900/20 border border-blue-700/30 overflow-hidden" aria-hidden="true">
+        <svg className="urge-wave absolute bottom-0 left-0 w-[112%] h-full" viewBox="0 0 400 140" preserveAspectRatio="none">
+          <path d="M0,95 C50,55 90,125 140,85 C190,45 230,120 280,80 C330,40 370,110 400,85 L400,140 L0,140 Z" fill="rgba(59,130,246,0.45)" />
+          <path d="M0,110 C60,75 110,135 170,100 C230,65 280,130 340,95 C370,78 390,100 400,95 L400,140 L0,140 Z" fill="rgba(16,185,129,0.35)" />
+        </svg>
+        <p className="absolute top-2 left-0 right-0 text-center text-blue-200 text-xs font-medium">Rise · Peak · Fall</p>
+      </div>
+      <p className="text-gray-300 text-sm leading-relaxed">
+        Breathe with the wave: <span className="text-white font-medium">in for 4, hold for 4, out for 6</span>.
+        Cravings rise, peak, and fall like waves — you don't have to fight the water, just ride it out.
+        Notice where you feel it in your body, and watch it change.
+      </p>
+    </div>
+  );
+}
+
+function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
   const [trigger, setTrigger] = useState(null);
   const [step, setStep] = useState(0);
   const [intensity, setIntensity] = useState(5);
+  const [startIntensity, setStartIntensity] = useState(null);
   const [logged, setLogged] = useState(false);
+  const [halt, setHalt] = useState([]);
+  const [panel, setPanel] = useState(null);
+  const [pendingOutcome, setPendingOutcome] = useState(null);
+  const [scheduleAftercare, setScheduleAftercare] = useState(true);
+  const [reasonInput, setReasonInput] = useState('');
+  const [planDraft, setPlanDraft] = useState('');
+  const [planSaved, setPlanSaved] = useState(false);
+  const [distractId, setDistractId] = useState(null);
+  const [distractDone, setDistractDone] = useState([]);
+  const [timerDone, setTimerDone] = useState(false);
 
-  const logCraving = (outcome) => {
-    if (!onUpdateUser || logged) return;
-    const cravingLog = [...(userData?.cravingLog || []), {
+  const reasons = userData?.cravingReasons || [];
+  const myPlan = trigger ? (userData?.cravingPlans || {})[trigger] || '' : '';
+
+  useEffect(() => { setPlanDraft(myPlan); setPlanSaved(false); }, [trigger]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const contacts = [
+    { role: 'Sponsor', name: userData?.sponsorName, phone: userData?.sponsorPhone },
+    { role: 'Emergency Contact', name: userData?.emergencyName, phone: userData?.emergencyPhone },
+    ...(userData?.quickDialContacts || []).filter(Boolean).map(c => ({ role: 'Contact', name: c.name, phone: c.phone })),
+  ].filter(c => c.phone && /\d/.test(c.phone));
+  const primaryContact = contacts[0] || null;
+
+  const chooseTrigger = (id) => {
+    setTrigger(id);
+    setStep(0);
+    setLogged(false);
+    setPendingOutcome(null);
+    setPanel(null);
+    setTimerDone(false);
+    setStartIntensity(intensity);
+  };
+
+  const resetFlow = () => {
+    setTrigger(null);
+    setStep(0);
+    setLogged(false);
+    setPendingOutcome(null);
+    setPanel(null);
+    setStartIntensity(null);
+  };
+
+  const logCraving = () => {
+    if (!onUpdateUser || logged || !pendingOutcome) return;
+    const entry = {
       date: new Date().toISOString(),
       trigger,
       intensity,
+      startIntensity: startIntensity ?? intensity,
+      endIntensity: intensity,
+      halt,
       action: CRAVING_TOOLS[trigger]?.title || 'Craving Manager',
-      outcome,
-    }];
-    onUpdateUser({ cravingLog });
+      outcome: pendingOutcome,
+    };
+    const update = { cravingLog: [...(userData?.cravingLog || []), entry] };
+    if (scheduleAftercare) {
+      update.cravingFollowUp = {
+        dueAt: new Date(Date.now() + 60 * 60000).toISOString(),
+        trigger,
+        outcome: pendingOutcome,
+        startIntensity: entry.startIntensity,
+      };
+    }
+    onUpdateUser(update);
     setLogged(true);
   };
 
-  const tool = trigger ? CRAVING_TOOLS[trigger] : null;
+  const addReason = () => {
+    const text = reasonInput.trim();
+    if (!text || !onUpdateUser) return;
+    onUpdateUser({ cravingReasons: [...reasons, text] });
+    setReasonInput('');
+  };
 
+  const removeReason = (idx) => {
+    if (!onUpdateUser) return;
+    onUpdateUser({ cravingReasons: reasons.filter((_, i) => i !== idx) });
+  };
+
+  const savePlan = () => {
+    if (!onUpdateUser || !trigger) return;
+    onUpdateUser({ cravingPlans: { ...(userData?.cravingPlans || {}), [trigger]: planDraft.trim() } });
+    setPlanSaved(true);
+    setTimeout(() => setPlanSaved(false), 2000);
+  };
+
+  const toggleHalt = (id) => setHalt(h => h.includes(id) ? h.filter(x => x !== id) : [...h, id]);
+  const tool = trigger ? CRAVING_TOOLS[trigger] : null;
+  const journalPrompt = trigger ? CRAVING_JOURNAL_PROMPTS[trigger] : null;
+
+  const supportRow = (
+    <div className="grid grid-cols-2 gap-2">
+      {primaryContact ? (
+        <div className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-3">
+          <p className="text-white text-xs font-semibold truncate">{primaryContact.name || primaryContact.role}</p>
+          <p className="text-gray-500 text-[11px] mb-2">{primaryContact.role}</p>
+          <div className="flex gap-1.5">
+            <a href={`tel:${dialNumber(primaryContact.phone)}`} className="flex-1 flex items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 rounded-lg text-xs font-semibold">
+              <Phone className="w-3.5 h-3.5" /> Call
+            </a>
+            <a href={`sms:${dialNumber(primaryContact.phone)}`} className="flex-1 flex items-center justify-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-200 px-2 py-2 rounded-lg text-xs font-semibold">
+              <MessageSquare className="w-3.5 h-3.5" /> Text
+            </a>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={() => window.dispatchEvent(new Event('recoverwell:open-quick-dial'))}
+          className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-3 text-left"
+        >
+          <p className="text-blue-300 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Add a sponsor</p>
+          <p className="text-gray-400 text-[11px] mt-1 leading-snug">Save a sponsor or contact for one-tap calling here.</p>
+        </button>
+      )}
+      <button
+        onClick={() => onNavigate && onNavigate('resources', 'meetings')}
+        className="bg-emerald-900/20 border border-emerald-700/40 rounded-xl p-3 text-left"
+      >
+        <p className="text-emerald-300 text-xs font-semibold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> Meeting now</p>
+        <p className="text-gray-400 text-[11px] mt-1 leading-snug">Find a meeting near you, right now.</p>
+      </button>
+    </div>
+  );
+
+  // ── Trigger selection (+ HALT + start intensity) ──
   if (!trigger) {
     return (
       <div className="space-y-3">
-        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-4">
-          <p className="text-red-300 text-sm font-semibold">You've got this.</p>
-          <p className="text-gray-400 text-sm mt-1">What's triggering your craving right now?</p>
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-4 space-y-3">
+          <div>
+            <p className="text-red-300 text-sm font-semibold">You've got this.</p>
+            <p className="text-gray-400 text-sm mt-1">What's triggering your craving right now?</p>
+          </div>
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-32 flex-shrink-0">How strong right now: {intensity}/10</span>
+            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity at start" className="flex-1 accent-red-500" />
+          </label>
         </div>
+
+        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-white text-sm font-semibold">Quick HALT check <span className="text-gray-500 font-normal">(optional)</span></p>
+            {halt.length > 0 && (
+              <button onClick={() => setHalt([])} className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0">Skip / clear</button>
+            )}
+          </div>
+          <p className="text-gray-400 text-xs leading-relaxed">Sometimes a craving is one of these in disguise. Tap any that fit — or skip straight to a trigger below.</p>
+          <div className="grid grid-cols-4 gap-2">
+            {HALT_ITEMS.map(item => {
+              const active = halt.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => toggleHalt(item.id)}
+                  aria-pressed={active}
+                  className={`py-2.5 rounded-xl border text-xs font-semibold transition-all ${active ? 'bg-amber-500/20 border-amber-500/60 text-amber-200' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-gray-600'}`}
+                >
+                  <span className="block text-lg mb-0.5">{item.emoji}</span>
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+          {HALT_ITEMS.filter(item => halt.includes(item.id)).map(item => (
+            <p key={item.id} className="text-amber-200/90 text-xs leading-relaxed bg-amber-900/20 border border-amber-700/30 rounded-lg px-3 py-2">
+              <span className="font-semibold">{item.label}:</span> {item.suggestion}
+            </p>
+          ))}
+        </div>
+
         {CRAVING_TRIGGERS.map(t => (
           <button
             key={t.id}
-            onClick={() => { setTrigger(t.id); setStep(0); setLogged(false); }}
+            onClick={() => chooseTrigger(t.id)}
             className="w-full flex items-center gap-3 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-700/50 transition-all text-left"
           >
             <span className="text-2xl">{t.emoji}</span>
-            <span className="text-white text-sm font-medium">{t.label}</span>
-            <ChevronRight className="w-4 h-4 text-gray-500 ml-auto" />
+            <span className="min-w-0">
+              <span className="block text-white text-sm font-medium">{t.label}</span>
+              <span className="block text-gray-500 text-xs mt-0.5">{t.feelsLike}</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-gray-500 ml-auto flex-shrink-0" />
           </button>
         ))}
       </div>
     );
   }
+
+  // ── Completion: end intensity + aftercare offer + log ──
+  if (pendingOutcome && !logged) {
+    const rodeOut = pendingOutcome === 'rode-it-out';
+    return (
+      <div className="space-y-4">
+        <div className={`rounded-xl border p-5 text-center ${rodeOut ? 'bg-emerald-900/30 border-emerald-700/40' : 'bg-gray-900 border-gray-700'}`}>
+          <div className="text-4xl mb-2">{rodeOut ? '🎉' : '💙'}</div>
+          <p className={`font-bold text-lg ${rodeOut ? 'text-emerald-400' : 'text-white'}`}>
+            {rodeOut ? 'You made it through.' : 'You logged it honestly. That matters.'}
+          </p>
+          <p className="text-gray-400 text-sm mt-1 leading-relaxed">
+            {rodeOut
+              ? 'Every craving you ride out is proof you can do the next one.'
+              : 'No judgment. One moment does not erase your progress — reach out, and let the next hour be a fresh start.'}
+          </p>
+        </div>
+
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-32 flex-shrink-0">Intensity now: {intensity}/10</span>
+            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity at end" className="flex-1 accent-red-500" />
+          </label>
+          {startIntensity != null && (
+            <p className="text-gray-500 text-xs">
+              Started at {startIntensity}/10{intensity < startIntensity ? ` — down ${startIntensity - intensity} point${startIntensity - intensity === 1 ? '' : 's'}. The wave is passing.` : '.'}
+            </p>
+          )}
+          <button
+            onClick={() => setScheduleAftercare(s => !s)}
+            aria-pressed={scheduleAftercare}
+            className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${scheduleAftercare ? 'bg-purple-900/30 border-purple-600/60' : 'bg-gray-800 border-gray-700'}`}
+          >
+            <Clock className="w-4 h-4 text-purple-400 flex-shrink-0" />
+            <span className="flex-1">
+              <span className="block text-white text-xs font-semibold">Check in with me in about an hour</span>
+              <span className="block text-gray-400 text-[11px] mt-0.5">A gentle in-app prompt asking how the craving is then.</span>
+            </span>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${scheduleAftercare ? 'bg-purple-600 text-white' : 'bg-gray-700 text-transparent'}`}>
+              <Check className="w-3 h-3" />
+            </span>
+          </button>
+        </div>
+
+        {supportRow}
+
+        {journalPrompt && (
+          <div className="bg-purple-900/20 border border-purple-700/30 rounded-xl p-4">
+            <p className="text-purple-300 text-xs italic leading-relaxed">Journal prompt: {journalPrompt}</p>
+            <button
+              onClick={() => { logCraving(); onNavigate && onNavigate('tools', 'journal'); }}
+              className="mt-2 flex items-center gap-1.5 text-purple-300 hover:text-purple-200 text-xs font-semibold"
+            >
+              <BookOpen className="w-3.5 h-3.5" /> Open Journal
+            </button>
+          </div>
+        )}
+
+        <div className="flex gap-3">
+          <button onClick={() => setPendingOutcome(null)} className="px-4 py-3 bg-gray-800 text-gray-300 rounded-xl text-sm">Back</button>
+          <button
+            onClick={logCraving}
+            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            <Check className="w-4 h-4" /> Log it{scheduleAftercare ? ' + set check-in' : ''}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (logged) {
+    return (
+      <div className="space-y-4">
+        <div className="bg-emerald-900/30 border border-emerald-700/40 rounded-xl p-5 text-center">
+          <div className="text-4xl mb-2">✅</div>
+          <p className="text-emerald-400 font-bold">Logged.</p>
+          <p className="text-gray-400 text-sm mt-1">
+            {scheduleAftercare ? 'We\'ll check in with you in about an hour.' : 'Take care of yourself — you showed up.'}
+          </p>
+        </div>
+        {supportRow}
+        <button onClick={resetFlow} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold text-sm">
+          Back to Craving Manager
+        </button>
+      </div>
+    );
+  }
+
+  // ── Category flow ──
+  const panels = [
+    { id: 'timer', label: 'Ride the wave', emoji: '⏱️' },
+    { id: 'wave', label: 'Urge surfing', emoji: '🌊' },
+    { id: 'distract', label: 'Delay & distract', emoji: '🎯' },
+    { id: 'reasons', label: 'Play the tape', emoji: '🎞️' },
+    { id: 'plan', label: 'My plan', emoji: '📋' },
+  ];
 
   return (
     <div className="space-y-4">
@@ -180,10 +627,30 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
         <p className="text-red-300 text-sm font-semibold">{tool.title}</p>
         <p className="text-gray-400 text-xs mt-0.5">Step {step + 1} of {tool.steps.length}</p>
         <label className="flex items-center gap-3 text-xs text-gray-400 mt-3">
-          <span className="w-28 flex-shrink-0">Intensity: {intensity}/10</span>
+          <span className="w-28 flex-shrink-0">Intensity now: {intensity}/10</span>
           <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity" className="flex-1 accent-red-500" />
         </label>
+        {timerDone && (
+          <p className="text-emerald-400 text-xs mt-2" role="status">Timer done — re-check your intensity above. Notice any drop?</p>
+        )}
       </div>
+
+      {supportRow}
+
+      {step === 0 && (
+      <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
+        <p className="text-gray-400 text-xs font-medium uppercase tracking-wide mb-2">What this can feel like</p>
+        <p className="text-gray-300 text-sm leading-relaxed">{tool.definition}</p>
+        <ul className="mt-3 space-y-1.5">
+          {tool.examples.map((ex, i) => (
+            <li key={i} className="flex gap-2 text-sm text-gray-400 leading-relaxed">
+              <span className="text-red-400 flex-shrink-0">•</span>
+              <span>{ex}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      )}
 
       <div className="bg-gray-900 rounded-xl border border-gray-700 p-5">
         <div className="flex items-center gap-2 mb-3">
@@ -198,7 +665,7 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
 
       <div className="flex gap-3">
         <button
-          onClick={() => step === 0 ? setTrigger(null) : setStep(s => s - 1)}
+          onClick={() => step === 0 ? resetFlow() : setStep(s => s - 1)}
           className="px-4 py-3 bg-gray-800 text-gray-300 rounded-xl text-sm"
         >
           Back
@@ -212,7 +679,7 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
           </button>
         ) : (
           <button
-            onClick={() => { logCraving('rode-it-out'); setTrigger(null); setStep(0); }}
+            onClick={() => setPendingOutcome('rode-it-out')}
             className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
           >
             <Check className="w-4 h-4" /> I Made It Through
@@ -221,11 +688,140 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
       </div>
       {step === tool.steps.length - 1 && (
         <button
-          onClick={() => { logCraving('used'); setTrigger(null); setStep(0); }}
+          onClick={() => setPendingOutcome('used')}
           className="w-full text-gray-500 hover:text-gray-300 text-xs transition-colors"
         >
           I used — log it honestly (no judgment)
         </button>
+      )}
+
+      {/* Extra tools — all optional, never blocking the steps above */}
+      <div className="flex flex-wrap gap-2">
+        {panels.map(p => (
+          <button
+            key={p.id}
+            onClick={() => setPanel(cur => cur === p.id ? null : p.id)}
+            aria-expanded={panel === p.id}
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-all ${panel === p.id ? 'bg-red-600 border-red-500 text-white' : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-red-700/50'}`}
+          >
+            {p.emoji} {p.label}
+          </button>
+        ))}
+      </div>
+
+      {panel === 'timer' && (
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <p className="text-white text-sm font-semibold flex items-center gap-2"><Timer className="w-4 h-4 text-red-400" /> Ride the wave</p>
+          <p className="text-gray-400 text-xs leading-relaxed">Most cravings peak and fade within 15–20 minutes. Breathe with the cue and let the clock do the work. Pause or cancel anytime.</p>
+          <CountdownTimer
+            durationOptions={[15, 20]}
+            defaultMinutes={15}
+            breathing
+            onFinish={() => setTimerDone(true)}
+            finishLabel="You rode the whole wave. Re-check your intensity above — how does it feel now?"
+          />
+        </div>
+      )}
+
+      {panel === 'wave' && (
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <p className="text-white text-sm font-semibold">🌊 Urge surfing</p>
+          <UrgeWave />
+        </div>
+      )}
+
+      {panel === 'distract' && (
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <p className="text-white text-sm font-semibold">🎯 Delay &amp; distract</p>
+          <p className="text-gray-400 text-xs">Pick one small thing and give it a few minutes. Delay is a win by itself.</p>
+          <div className="space-y-2">
+            {DISTRACT_ACTIVITIES.map(a => {
+              const done = distractDone.includes(a.id);
+              const active = distractId === a.id;
+              return (
+                <div key={a.id} className={`rounded-xl border p-3 ${active ? 'border-red-700/60 bg-red-900/10' : 'border-gray-800 bg-gray-800/40'}`}>
+                  <button
+                    onClick={() => setDistractId(active ? null : a.id)}
+                    aria-expanded={active}
+                    className="w-full flex items-center gap-3 text-left"
+                  >
+                    <span className="text-xl">{a.emoji}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-white text-sm font-medium">{a.label}</span>
+                      <span className="block text-gray-500 text-xs">{a.minutes} min</span>
+                    </span>
+                    {done && <span className="text-emerald-400 text-xs font-semibold flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Done</span>}
+                  </button>
+                  {active && (
+                    <div className="mt-3">
+                      <CountdownTimer
+                        key={a.id}
+                        defaultMinutes={a.minutes}
+                        onFinish={() => setDistractDone(d => d.includes(a.id) ? d : [...d, a.id])}
+                        finishLabel={`Done: ${a.label}. Notice the craving now.`}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {panel === 'reasons' && (
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <p className="text-white text-sm font-semibold">🎞️ Play the tape forward</p>
+          <p className="text-gray-400 text-xs leading-relaxed">Your reasons, in your words — read them before the craving writes the story for you.</p>
+          {reasons.length === 0 ? (
+            <p className="text-gray-500 text-sm">Nothing saved yet. Add one reason you're doing this — future you will thank you mid-craving.</p>
+          ) : (
+            <ul className="space-y-2">
+              {reasons.map((r, i) => (
+                <li key={i} className="flex items-start gap-2 bg-gray-800/60 border border-gray-800 rounded-lg px-3 py-2">
+                  <span className="text-emerald-400 flex-shrink-0 mt-0.5">•</span>
+                  <span className="flex-1 text-gray-200 text-sm leading-relaxed">{r}</span>
+                  <button onClick={() => removeReason(i)} aria-label="Remove reason" className="text-gray-500 hover:text-red-400 flex-shrink-0">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex gap-2">
+            <input
+              value={reasonInput}
+              onChange={e => setReasonInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addReason()}
+              placeholder="e.g. I want to be present for my kid"
+              aria-label="Add a reason"
+              className="flex-1 min-w-0 bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500"
+            />
+            <button onClick={addReason} className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold flex items-center gap-1 flex-shrink-0">
+              <Plus className="w-4 h-4" /> Add
+            </button>
+          </div>
+        </div>
+      )}
+
+      {panel === 'plan' && (
+        <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+          <p className="text-white text-sm font-semibold">📋 My plan for this trigger</p>
+          {myPlan && planDraft === myPlan && (
+            <p className="text-gray-200 text-sm leading-relaxed bg-gray-800/60 border border-gray-800 rounded-lg px-3 py-2 whitespace-pre-wrap">{myPlan}</p>
+          )}
+          <textarea
+            value={planDraft}
+            onChange={e => setPlanDraft(e.target.value)}
+            placeholder={'What works for you with this trigger?\ne.g. Leave the room, call my sponsor, walk to the store for gum, wait 15 minutes.'}
+            aria-label="My plan for this trigger"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+            rows={4}
+          />
+          <button onClick={savePlan} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+            <Check className="w-4 h-4" /> {planSaved ? '✓ Saved' : 'Save my plan'}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -635,7 +1231,7 @@ const CARD_COLORS = {
   amber: 'border-amber-700/40 hover:border-amber-600/60',
 };
 
-export default function Tools({ userData, onUpdateUser, initialTool }) {
+export default function Tools({ userData, onUpdateUser, initialTool, onNavigate }) {
   const [activeTool, setActiveTool] = useState(initialTool || null);
   useEffect(() => { if (initialTool) setActiveTool(initialTool); }, [initialTool]);
 
@@ -659,7 +1255,7 @@ export default function Tools({ userData, onUpdateUser, initialTool }) {
           {TOOL_CARDS.find(t => t.id === activeTool)?.title}
         </h2>
         {activeTool === 'journal' && <JournalSection userData={userData} onUpdateUser={onUpdateUser} />}
-        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} />}
+        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} onNavigate={onNavigate} />}
         {activeTool === 'cbt' && <CBTExercises onBack={() => setActiveTool(null)} />}
         {activeTool === 'cba' && <CostBenefitAnalysis userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />}
         {activeTool === 'grounding' && <GroundingTools onBack={() => setActiveTool(null)} />}
