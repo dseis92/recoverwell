@@ -125,7 +125,7 @@ export default function Tracker({ userData, onUpdateUser }) {
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
-      <h1 className="text-2xl font-bold text-white">My Progress</h1>
+      <h1 className="text-3xl font-black text-white">Orbit log</h1>
 
       {/* Section tabs */}
       <div className="grid grid-cols-5 bg-gray-900 rounded-xl p-1 gap-0.5">

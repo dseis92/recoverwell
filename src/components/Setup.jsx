@@ -83,8 +83,8 @@ export default function Setup({ onComplete }) {
           <div className="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center mb-3 glow-green">
             <Heart className="w-8 h-8 text-white" fill="white" />
           </div>
-          <h1 className="text-2xl font-bold text-white">RecoverWell</h1>
-          <p className="text-gray-400 text-sm mt-1">Your all-in-one recovery companion</p>
+          <h1 className="text-3xl font-black text-white">Chart your launch</h1>
+          <p className="text-gray-400 text-sm mt-1">A few coordinates, then we travel together.</p>
         </div>
 
         {/* Progress dots */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Heart, Mail, Lock, Eye, EyeOff, ArrowLeft, AlertCircle, CheckCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { Astronaut, Rocket } from './zeno/Art';
 
 export default function Auth({ onAuth }) {
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup' | 'reset'
@@ -74,11 +75,15 @@ export default function Auth({ onAuth }) {
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center mb-3 glow-green">
-            <Heart className="w-8 h-8 text-white" fill="white" />
+          <div className="flex items-end gap-1 mb-1">
+            <span className="zeno-bob inline-block"><Astronaut size={104} /></span>
+            <span className="zeno-float inline-block"><Rocket size={64} /></span>
           </div>
-          <h1 className="text-2xl font-bold text-white">RecoverWell</h1>
-          <p className="text-gray-400 text-sm mt-1">Your recovery, your journey</p>
+          <h1 className="text-4xl font-black" style={{ background: 'linear-gradient(120deg,#F7C8C8,#C993F5,#67D7E8)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>RecoverWell</h1>
+          <p className="text-gray-300 text-base font-bold mt-1">Your recovery journey, one orbit at a time</p>
+          <div className="mt-4 rounded-3xl px-4 py-3 text-left" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)' }}>
+            <p className="text-gray-200 text-sm leading-relaxed">Welcome aboard, traveler. We will chart your days, quiet the pull when it gets loud, and celebrate every orbit you complete — no shame, just steering.</p>
+          </div>
           <p className="text-gray-500 text-xs mt-2 text-center">A recovery companion: sobriety counter, daily check-ins, craving tools, and support resources.</p>
         </div>
 

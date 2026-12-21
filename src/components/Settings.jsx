@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2, Shield, Lock } from 'lucide-react';
 import { subscribeToPush, unsubscribeFromPush, getPushSubscription, deleteAccount } from '../lib/supabase';
+import { AvatarArt } from './zeno/Art';
+import { levelForXP } from '../lib/zeno';
 
 const SUBSTANCES = [
   'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
@@ -762,7 +764,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
               ← Back
             </button>
           ) : (
-            <h2 className="text-white font-bold text-lg">Settings</h2>
+            <h2 className="text-white font-black text-xl">Headquarters</h2>
           )}
           <button onClick={onClose} aria-label="Close settings">
             <X className="w-5 h-5 text-gray-400 hover:text-white" />
@@ -772,6 +774,28 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
         <div className="px-5 py-4">
           {!section ? (
             <div className="space-y-2">
+              {/* Traveler card */}
+              {(() => { const lvl = levelForXP(userData.zenoXP || 0);
+                const days = userData.sobrietyDate ? Math.floor(Math.max(0, Date.now() - new Date(userData.sobrietyDate).getTime()) / 86400000) : 0;
+                return (
+                <div className="rounded-3xl p-4 mb-2" style={{ background: 'linear-gradient(135deg,rgba(103,215,232,.18),rgba(201,147,245,.18))', border: '1px solid rgba(255,255,255,.16)' }}>
+                  <div className="flex items-center gap-3">
+                    <AvatarArt id={userData.zenoAvatar || 'astronaut'} size={56} />
+                    <div className="min-w-0">
+                      <p className="text-white font-extrabold text-lg truncate">{userData.name || 'Traveler'}</p>
+                      <p className="text-gray-400 text-xs font-bold">Level {lvl.level} · {userData.zenoXP || 0} XP</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 mt-3 text-center">
+                    <div><p className="text-white font-black text-xl">{days}</p><p className="text-gray-400 text-[11px] font-bold">Orbit days</p></div>
+                    <div><p className="text-white font-black text-xl">{days}</p><p className="text-gray-400 text-[11px] font-bold">Clean days</p></div>
+                    <div><p className="text-white font-black text-xl">{lvl.level}</p><p className="text-gray-400 text-[11px] font-bold">Level</p></div>
+                  </div>
+                  <div className="h-2.5 rounded-full mt-3 overflow-hidden" style={{ background: 'rgba(255,255,255,.14)' }} role="progressbar" aria-valuenow={lvl.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to next level">
+                    <div className="h-full rounded-full transition-all" style={{ width: lvl.pct + '%', background: 'linear-gradient(90deg,#67D7E8,#F6C453)' }} />
+                  </div>
+                  <p className="text-gray-400 text-[11px] font-bold mt-1">{lvl.into} / {lvl.span} XP to level {lvl.level + 1}</p>
+                </div>); })()}
               {/* Account info */}
               {userEmail && (
                 <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 flex items-center gap-3 mb-2">

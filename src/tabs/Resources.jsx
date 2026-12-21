@@ -312,7 +312,7 @@ export default function Resources({ initialSection }) {
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
-      <h1 className="text-2xl font-bold text-white">Resources</h1>
+      <h1 className="text-3xl font-black text-white">Star charts & support</h1>
 
       {/* Section tabs */}
       <div className="grid grid-cols-5 gap-1 bg-gray-900 rounded-xl p-1">

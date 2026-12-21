@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Zap, MapPin, TrendingUp, Star, ChevronRight, ChevronDown, Sun, Moon, Settings, BookOpen } from 'lucide-react';
+import { Heart, Zap, MapPin, TrendingUp, Star, ChevronRight, ChevronDown, Sun, Moon, Settings, BookOpen, LifeBuoy, Sparkles } from 'lucide-react';
+import JourneyPath from '../components/zeno/JourneyPath';
+import CheckIn from '../components/zeno/CheckIn';
+import SupportMenu from '../components/zeno/SupportMenu';
+import Games from '../components/zeno/Games';
+import { levelForXP } from '../lib/zeno';
 import JournalSection, { JOURNAL_PROMPTS, getDailyJournalPromptIndex } from '../components/JournalSection';
 
 const AFFIRMATIONS = [
@@ -106,6 +111,11 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [sleep, setSleep] = useState(5);
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalPromptIndex, setJournalPromptIndex] = useState(getDailyJournalPromptIndex);
+  const [showCheckIn, setShowCheckIn] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
+  const [game, setGame] = useState(null);
+  const lvl = levelForXP(userData.zenoXP || 0);
+  const checkedInToday = (userData.zenoCheckIns || []).some(c => new Date(c.date).toDateString() === new Date().toDateString());
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -151,14 +161,33 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           </div>
           <h1 className="text-2xl font-bold text-white">{userData.name}</h1>
         </div>
-        <button
-          onClick={onOpenSettings}
-          aria-label="Open settings"
-          className="w-10 h-10 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center hover:bg-gray-700 transition-all"
-        >
-          <Settings className="w-5 h-5 text-gray-400" />
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
+            <Star className="w-3.5 h-3.5" style={{ color: '#F6C453' }} fill="#F6C453" /> {userData.zenoXP || 0} XP · Lv {lvl.level}
+          </span>
+          <button onClick={() => setShowSupport(true)} aria-label="Open support station"
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
+            style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 4px 18px rgba(245,197,66,.4)' }}>
+            <LifeBuoy className="w-4 h-4" /> Support
+          </button>
+          <button onClick={onOpenSettings} aria-label="Open headquarters settings"
+            className="w-10 h-10 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center hover:bg-gray-700 transition-all">
+            <Settings className="w-5 h-5 text-gray-400" />
+          </button>
+        </div>
       </div>
+
+      {/* 15-second check-in banner */}
+      <button onClick={() => setShowCheckIn(true)}
+        className="zeno-shimmer w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
+        style={{ background: 'linear-gradient(120deg,#F7C8C8,#F2A9B8,#F7C8C8)', color: '#3B1530', boxShadow: '0 10px 32px rgba(238,147,168,.35)' }}>
+        <span className="flex items-center gap-2 font-extrabold text-base"><Sparkles className="w-5 h-5" /> {checkedInToday ? 'Check in again, traveler' : "Today's check-in"}</span>
+        <span className="block text-sm font-semibold opacity-80 mt-0.5">{checkedInToday ? 'Notice the pull, name it, steer on.' : 'Fifteen seconds. How strong is the pull right now?'}</span>
+      </button>
+
+      {/* Journey scene: dotted path, planet, chest, daily action */}
+      <JourneyPath userData={userData} days={elapsed.days} onOpenCheckIn={() => setShowCheckIn(true)}
+        onOpenGame={(g) => setGame(g)} onNavigate={onNavigate} onUpdateUser={onUpdateUser} />
 
       {/* Main sobriety card */}
       <div className="bg-gradient-to-br from-emerald-900/60 to-emerald-800/30 rounded-2xl p-5 border border-emerald-700/40 glow-green">
@@ -350,6 +379,12 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         ))}
       </div>
 
+      {showCheckIn && <CheckIn userData={userData} onUpdateUser={onUpdateUser} onClose={() => setShowCheckIn(false)}
+        onNavigate={onNavigate} onOpenGame={(g) => { setShowCheckIn(false); setGame(g); }} />}
+      {showSupport && <SupportMenu userData={userData} onUpdateUser={onUpdateUser} onClose={() => setShowSupport(false)} onNavigate={onNavigate}
+        onOpenCheckIn={() => { setShowSupport(false); setShowCheckIn(true); }} />}
+      {game && <Games initialGame={game} onClose={() => setGame(null)} onNavigate={onNavigate}
+        onOpenChat={() => { setGame(null); onNavigate('community'); }} />}
     </div>
   );
 }

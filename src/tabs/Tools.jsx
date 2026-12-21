@@ -4,6 +4,7 @@ import Affirmations from '../components/Affirmations';
 import PhotoDiary from '../components/PhotoDiary';
 import JournalSection from '../components/JournalSection';
 import { CRAVING_JOURNAL_PROMPTS } from '../components/CravingFollowUp';
+import Games from '../components/zeno/Games';
 
 // ─── Craving Manager ───────────────────────────────────────────────────────────
 const CRAVING_TRIGGERS = [
@@ -1233,6 +1234,7 @@ const CARD_COLORS = {
 
 export default function Tools({ userData, onUpdateUser, initialTool, onNavigate }) {
   const [activeTool, setActiveTool] = useState(initialTool || null);
+  const [showGames, setShowGames] = useState(false);
   useEffect(() => { if (initialTool) setActiveTool(initialTool); }, [initialTool]);
 
   if (activeTool) {
@@ -1267,9 +1269,18 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-white">Recovery Tools</h1>
+        <h1 className="text-3xl font-black text-white">Mission tools</h1>
         <p className="text-gray-400 text-sm mt-1">Evidence-based tools to support your journey</p>
       </div>
+
+      <button onClick={() => setShowGames(true)}
+        className="w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
+        style={{ background: 'linear-gradient(120deg,rgba(103,215,232,.25),rgba(201,147,245,.25))', border: '1px solid rgba(103,215,232,.45)' }}>
+        <span className="block text-white font-extrabold text-base">🎮 Therapeutic mini-games</span>
+        <span className="block text-gray-300 text-sm mt-0.5">Pop the pull, breathe in orbit, myth or fact, break the loop — earn XP.</span>
+      </button>
+      {showGames && <Games initialGame={null} onClose={() => setShowGames(false)} onNavigate={onNavigate}
+        onOpenChat={() => { setShowGames(false); onNavigate && onNavigate('community'); }} />}
 
       <div className="space-y-3">
         {TOOL_CARDS.map(tool => (

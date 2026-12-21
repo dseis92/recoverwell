@@ -8,6 +8,8 @@ import Confetti from './components/Confetti';
 import SOSButton from './components/SOSButton';
 import CravingFollowUp from './components/CravingFollowUp';
 import QuickDialButton from './components/QuickDialButton';
+import Onboarding from './components/zeno/Onboarding';
+import { Star } from 'lucide-react';
 
 // Lazy load tab components for better performance
 const Dashboard = lazy(() => import('./tabs/Dashboard'));
@@ -78,6 +80,8 @@ export default function App() {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [xpToast, setXpToast] = useState(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   useEffect(() => {
     const handler = (e) => {
       e.preventDefault();
@@ -144,6 +148,25 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('light', !!userData?.lightMode);
   }, [userData?.lightMode]);
+
+  // ── XP awards from anywhere (check-ins, games, lessons) ──
+  useEffect(() => {
+    const onXP = (e) => {
+      const { amount, label } = e.detail || {};
+      if (!amount) return;
+      setUserData(prev => {
+        if (!prev) return prev;
+        const updated = { ...prev, zenoXP: (prev.zenoXP || 0) + amount };
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
+        if (session) saveProfile(session.user.id, updated).catch(() => {});
+        return updated;
+      });
+      setXpToast({ amount, label });
+      setTimeout(() => setXpToast(null), 3200);
+    };
+    window.addEventListener('zeno-xp', onXP);
+    return () => window.removeEventListener('zeno-xp', onXP);
+  }, [session]);
 
   // ── Milestone detection ────────────────────────────────
   useEffect(() => {
@@ -361,6 +384,12 @@ export default function App() {
     );
   }
 
+  if (showOnboarding || !userData.zenoOnboarded) {
+    return <Onboarding userData={userData}
+      onComplete={(updates) => { saveUserData(updates); setShowOnboarding(false); }}
+      onSkip={() => { saveUserData({ zenoOnboarded: true }); setShowOnboarding(false); }} />;
+  }
+
   const renderTab = () => {
     switch (activeTab) {
       case 'home':      return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
@@ -381,7 +410,7 @@ export default function App() {
             {renderTab()}
           </Suspense>
         </div>
-        <Navigation activeTab={activeTab} onTabChange={(tab) => navigate(tab)} />
+        <Navigation activeTab={activeTab} onTabChange={(tab) => navigate(tab)} onOpenSettings={() => setShowSettings(true)} />
       </div>
 
       {installPrompt && (
@@ -427,12 +456,26 @@ export default function App() {
       {showConfetti && (
         <div style={{
           position: 'fixed', top: '60px', left: '50%', transform: 'translateX(-50%)',
-          zIndex: 9998, backgroundColor: '#10b981', color: 'white',
+          zIndex: 9998, background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)',
           padding: '12px 24px', borderRadius: '999px', fontWeight: 700,
-          fontSize: '15px', boxShadow: '0 4px 20px rgba(16,185,129,0.5)',
+          fontSize: '15px', boxShadow: '0 4px 24px rgba(238,147,168,0.55)', color: '#3B1530',
           animation: 'fade-in 0.3s ease-out', whiteSpace: 'nowrap',
         }}>
           {confettiMsg}
+        </div>
+      )}
+
+      {xpToast && (
+        <div className="zeno-toast" role="status" style={{
+          position: 'fixed', top: '56px', left: '50%', zIndex: 9999,
+          display: 'flex', alignItems: 'center', gap: 8,
+          background: 'rgba(46,30,82,.92)', backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(246,196,83,.55)', color: '#fff',
+          padding: '10px 18px', borderRadius: 999, fontWeight: 800, fontSize: 14,
+          boxShadow: '0 8px 32px rgba(0,0,0,.45)', whiteSpace: 'nowrap',
+        }}>
+          <Star className="w-4 h-4" style={{ color: '#F6C453' }} fill="#F6C453" />
+          +{xpToast.amount} XP{xpToast.label ? ` · ${xpToast.label}` : ''}
         </div>
       )}
 

@@ -252,7 +252,7 @@ export default function Analytics({ userData, onNavigate }) {
   if (moodLog.length === 0) {
     return (
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-white mb-6">Analytics</h1>
+        <h1 className="text-3xl font-black text-white mb-6">Analytics</h1>
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-4">
             <Activity className="w-8 h-8 text-blue-400" />
@@ -276,7 +276,7 @@ export default function Analytics({ userData, onNavigate }) {
   return (
     <div className="p-6 pb-24">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Analytics</h1>
+        <h1 className="text-3xl font-black text-white">Analytics</h1>
         <p className="text-gray-400 text-sm mt-1">Insights from your recovery journey</p>
       </div>
 

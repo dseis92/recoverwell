@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Heart, MessageCircle, Send, Flame, UserCircle, Clock, Plus, X } from 'lucide-react';
+import Companion from '../components/zeno/Companion';
 
 const SEED_POSTS = [
   {
@@ -137,7 +138,7 @@ export default function Community({ userData, onUpdateUser }) {
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Community</h1>
+          <h1 className="text-3xl font-black text-white">Companion & crew</h1>
           <p className="text-gray-400 text-sm">You are not alone in this journey</p>
         </div>
         <button
@@ -147,6 +148,8 @@ export default function Community({ userData, onUpdateUser }) {
           <Plus className="w-5 h-5 text-white" />
         </button>
       </div>
+
+      <Companion userData={userData} />
 
       {/* Burning desire button */}
       <button

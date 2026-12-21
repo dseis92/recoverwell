@@ -5,7 +5,7 @@ import { Phone, X, MessageSquare } from 'lucide-react';
 const LINES = [
   { name: 'SAMHSA Helpline', number: '18006624357', display: '1-800-662-4357', desc: 'Free, confidential, 24/7', color: '#ef4444' },
   { name: 'Suicide & Crisis Lifeline', number: '988', display: '988', desc: 'Call or text, 24/7', color: '#3b82f6' },
-  { name: 'AA Hotline', number: '18008391686', display: '1-800-839-1686', desc: 'Find an AA meeting now', color: '#10b981' },
+  { name: 'AA Hotline', number: '18008391686', display: '1-800-839-1686', desc: 'Find an AA meeting now', color: '#67D7E8' },
 ];
 
 export default function SOSButton() {

@@ -90,7 +90,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
           width: '52px',
           height: '52px',
           borderRadius: '50%',
-          backgroundColor: '#2563eb',
+          backgroundColor: '#35A3BC',
           border: 'none',
           cursor: 'pointer',
           display: 'flex',
