@@ -224,7 +224,7 @@ function VoiceBubble({ text }) {
 
   return (
     <span
-      className="mt-2 flex items-center gap-2.5 rounded-2xl px-3 py-2"
+      className="mt-2 flex min-w-0 max-w-full items-center gap-2 rounded-2xl px-2.5 py-2 min-[390px]:gap-2.5 min-[390px]:px-3"
       style={{ background: 'rgba(103,215,232,0.12)', border: '1px solid rgba(103,215,232,0.35)' }}
     >
       <button
@@ -237,11 +237,11 @@ function VoiceBubble({ text }) {
       >
         {playing ? <Pause size={18} /> : <Play size={18} />}
       </button>
-      <span className="flex h-8 flex-1 items-center gap-[3px]" aria-hidden="true">
+      <span className="flex h-8 min-w-0 flex-1 items-center gap-[2px] overflow-hidden min-[390px]:gap-[3px]" aria-hidden="true">
         {bars.map((h, i) => (
           <span
             key={i}
-            className={playing ? 'zeno-wave-bar inline-block w-[3px] rounded-full' : 'inline-block w-[3px] rounded-full'}
+            className={`${playing ? 'zeno-wave-bar ' : ''}inline-block w-[3px] shrink-0 rounded-full ${i >= 12 ? 'hidden min-[390px]:inline-block' : ''}`}
             style={{
               height: `${Math.round(h * 26)}px`,
               background: (i / bars.length) * 100 <= pct ? '#67D7E8' : 'rgba(255,255,255,0.35)',
@@ -251,7 +251,7 @@ function VoiceBubble({ text }) {
           />
         ))}
       </span>
-      <span className="shrink-0 text-[11px] font-extrabold tabular-nums" style={{ color: '#A8E9F2' }}>
+      <span className="shrink-0 text-[10px] font-extrabold tabular-nums min-[390px]:text-[11px]" style={{ color: '#A8E9F2' }}>
         {playing || progress > 0 ? `${Math.floor(progress)}s / ` : ''}{duration}s
       </span>
     </span>
@@ -287,7 +287,7 @@ function CrisisCard() {
       }}
       role="alert"
     >
-      <p className="flex items-center gap-2 text-base font-black" style={{ color: '#FFFFFF' }}>
+      <p className="flex flex-wrap items-center gap-2 break-words text-base font-black leading-tight" style={{ color: '#FFFFFF' }}>
         <ShieldAlert size={20} style={{ color: '#F5C542' }} />
         I am really glad you told me. Please reach a person right now.
       </p>
@@ -298,14 +298,14 @@ function CrisisCard() {
       <div className="mt-3 space-y-2">
         <a
           href="tel:988"
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-black"
+          className="flex min-h-[48px] items-center justify-center gap-2 break-words rounded-2xl px-3 py-2.5 text-center text-sm font-black leading-tight [overflow-wrap:anywhere]"
           style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
         >
           <Phone size={17} /> Call or text 988 — Suicide &amp; Crisis Lifeline
         </a>
         <a
           href="tel:18006624357"
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-black"
+          className="flex min-h-[48px] items-center justify-center gap-2 break-words rounded-2xl px-3 py-2.5 text-center text-sm font-black leading-tight [overflow-wrap:anywhere]"
           style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', color: '#FFFFFF' }}
         >
           <Phone size={17} /> SAMHSA Helpline 1-800-662-4357
@@ -378,7 +378,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
   };
 
   return (
-    <section className="p-5" style={{ ...FONT, ...GLASS, color: '#FFFFFF' }} aria-label="Chat with Nova">
+    <section className="min-w-0 max-w-full p-4 min-[390px]:p-5" style={{ ...FONT, ...GLASS, color: '#FFFFFF' }} aria-label="Chat with Nova">
       <div className="flex items-center gap-3">
         <div
           className="zeno-float flex shrink-0 items-center justify-center rounded-full"
@@ -390,9 +390,9 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
         >
           <RobotCompanion size={44} />
         </div>
-        <div className="min-w-0">
-          <h3 className="text-lg font-black leading-tight">Nova, your ship companion</h3>
-          <p className="flex items-center gap-1.5 text-xs font-bold" style={{ color: '#C9C2E0' }}>
+        <div className="min-w-0 flex-1">
+          <h3 className="break-words text-lg font-black leading-tight">Nova, your ship companion</h3>
+          <p className="flex flex-wrap items-center gap-1.5 break-words text-xs font-bold leading-snug" style={{ color: '#C9C2E0' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ background: '#5ED6A5' }} />
             Here with you · a companion, not a therapist
           </p>
@@ -401,8 +401,8 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
 
       <div
         ref={scrollRef}
-        className="mt-4 space-y-3 overflow-y-auto pr-1"
-        style={{ maxHeight: 380 }}
+        className="mt-4 space-y-3 overflow-x-clip overflow-y-auto overscroll-contain pr-1"
+        style={{ maxHeight: 'min(380px, 52dvh)' }}
         aria-live="polite"
       >
         {messages.map((m, i) => {
@@ -414,7 +414,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
                 <span className="mb-0.5 shrink-0"><RobotCompanion size={26} /></span>
               )}
               <p
-                className="zeno-card-in max-w-[82%] px-4 py-3 text-sm font-semibold leading-relaxed"
+                className="zeno-card-in min-w-0 max-w-[82%] break-words px-3.5 py-3 text-sm font-semibold leading-relaxed [overflow-wrap:anywhere] min-[390px]:px-4"
                 style={mine
                   ? {
                       background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)',
@@ -434,7 +434,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
                   <button
                     type="button"
                     onClick={() => runAction(m.action)}
-                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-black transition active:scale-[0.98]"
+                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words rounded-2xl px-3 py-2 text-center text-sm font-black leading-tight transition active:scale-[0.98]"
                     style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
                   >
                     {m.action.label} <ArrowRight size={16} />
@@ -469,7 +469,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
             key={q.id}
             type="button"
             onClick={() => quickReply(q.id)}
-            className="min-h-[44px] rounded-full px-3.5 py-2 text-[13px] font-extrabold transition active:scale-95"
+            className="min-h-[44px] max-w-full break-words rounded-full px-3.5 py-2 text-left text-[13px] font-extrabold leading-tight transition active:scale-95"
             style={mode === q.id
               ? { background: 'rgba(103,215,232,0.22)', border: '1px solid #67D7E8', color: '#FFFFFF' }
               : { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.16)', color: '#C9C2E0' }}
@@ -488,7 +488,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
           onChange={(e) => setInput(e.target.value)}
           placeholder="Talk to Nova…"
           aria-label="Message Nova"
-          className="h-12 min-w-0 flex-1 rounded-3xl px-4 text-sm font-semibold outline-none"
+          className="h-12 min-w-0 flex-1 rounded-3xl px-4 text-base font-semibold outline-none"
           style={{
             background: 'rgba(255,255,255,0.08)',
             border: '1px solid rgba(255,255,255,0.16)',

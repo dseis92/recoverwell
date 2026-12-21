@@ -273,20 +273,20 @@ function CountdownTimer({ durationOptions, defaultMinutes, breathing = false, on
   return (
     <div className="space-y-3">
       {durationOptions && !started && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {durationOptions.map(min => (
             <button
               key={min}
               onClick={() => reset(min)}
               aria-pressed={total === min * 60}
-              className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-extrabold transition-all active:scale-95 ${total === min * 60 ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-cyan-400/60'}`}
+              className={`min-h-[44px] px-4 py-2 rounded-full border text-xs font-extrabold transition-all active:scale-95 ${total === min * 60 ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-cyan-400/60'}`}
             >
               {min} min
             </button>
           ))}
         </div>
       )}
-      <p className="text-white text-4xl font-black tabular-nums text-center" aria-live="off">{formatCountdown(remaining)}</p>
+      <p className="break-words text-center text-3xl font-black tabular-nums text-white min-[390px]:text-4xl" aria-live="off">{formatCountdown(remaining)}</p>
       <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
         <div className="h-full bg-gradient-to-r from-cyan-400 to-pink-300 rounded-full transition-all" style={{ width: `${total ? (elapsed / total) * 100 : 0}%` }} />
       </div>
@@ -300,13 +300,13 @@ function CountdownTimer({ durationOptions, defaultMinutes, breathing = false, on
         {!finished && (
           <button
             onClick={() => setRunning(r => !r)}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-3xl text-sm font-semibold flex items-center justify-center gap-2"
+            className="flex min-h-[44px] min-w-[130px] flex-1 items-center justify-center gap-2 rounded-3xl bg-emerald-500 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-600"
           >
             {running ? <><Pause className="w-4 h-4" /> Pause</> : <><Play className="w-4 h-4" /> {started ? 'Resume' : 'Start'}</>}
           </button>
         )}
         {started && (
-          <button onClick={() => reset()} className="px-4 py-2.5 bg-gray-800 text-gray-300 rounded-3xl text-sm flex items-center gap-1.5">
+          <button onClick={() => reset()} className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-3xl bg-gray-800 px-4 py-2.5 text-sm text-gray-300">
             <X className="w-4 h-4" /> {finished ? 'Reset' : 'Cancel'}
           </button>
         )}
@@ -431,16 +431,16 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
   const journalPrompt = trigger ? CRAVING_JOURNAL_PROMPTS[trigger] : null;
 
   const supportRow = (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2">
       {primaryContact ? (
-        <div className="bg-blue-900/20 border border-blue-700/40 rounded-3xl p-3">
-          <p className="text-white text-xs font-semibold truncate">{primaryContact.name || primaryContact.role}</p>
-          <p className="text-gray-400 text-[11px] mb-2">{primaryContact.role}</p>
+        <div className="min-w-0 rounded-3xl border border-blue-700/40 bg-blue-900/20 p-3">
+          <p className="truncate text-white text-xs font-semibold">{primaryContact.name || primaryContact.role}</p>
+          <p className="mb-2 break-words text-gray-400 text-[11px]">{primaryContact.role}</p>
           <div className="flex gap-1.5">
-            <a href={`tel:${dialNumber(primaryContact.phone)}`} className="flex-1 flex items-center justify-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-2 py-2 rounded-lg text-xs font-semibold">
+            <a href={`tel:${dialNumber(primaryContact.phone)}`} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-500 px-2 py-2 text-xs font-extrabold text-white hover:bg-emerald-600">
               <Phone className="w-3.5 h-3.5" /> Call
             </a>
-            <a href={`sms:${dialNumber(primaryContact.phone)}`} className="flex-1 flex items-center justify-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-200 px-2 py-2 rounded-lg text-xs font-semibold">
+            <a href={`sms:${dialNumber(primaryContact.phone)}`} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-gray-800 px-2 py-2 text-xs font-semibold text-gray-200 hover:bg-gray-700">
               <MessageSquare className="w-3.5 h-3.5" /> Text
             </a>
           </div>
@@ -448,7 +448,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
       ) : (
         <button
           onClick={() => window.dispatchEvent(new Event('recoverwell:open-quick-dial'))}
-          className="bg-blue-900/20 border border-blue-700/40 rounded-3xl p-3 text-left"
+          className="min-h-[44px] min-w-0 rounded-3xl border border-blue-700/40 bg-blue-900/20 p-3 text-left"
         >
           <p className="text-blue-300 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Add a sponsor</p>
           <p className="text-gray-400 text-[11px] mt-1 leading-snug">Save a sponsor or contact for one-tap calling here.</p>
@@ -456,7 +456,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
       )}
       <button
         onClick={() => onNavigate && onNavigate('resources', 'meetings')}
-        className="bg-emerald-900/20 border border-emerald-700/40 rounded-3xl p-3 text-left"
+        className="min-h-[44px] min-w-0 rounded-3xl border border-emerald-700/40 bg-emerald-900/20 p-3 text-left"
       >
         <p className="text-emerald-300 text-xs font-semibold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> Dock at a meeting</p>
         <p className="text-gray-400 text-[11px] mt-1 leading-snug">Find a meeting station near you, right now.</p>
@@ -473,17 +473,17 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
             <p className="text-pink-200 text-base font-extrabold">🛰️ Craving on the radar — you've got this.</p>
             <p className="text-gray-400 text-sm mt-1">Which sector is pulling at you right now? Name the force, then deploy a countermeasure.</p>
           </div>
-          <label className="flex items-center gap-3 text-xs text-gray-400">
-            <span className="w-32 flex-shrink-0">Gravitational pull: {intensity}/10</span>
-            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving at start, 1 to 10" className="flex-1" />
+          <label className="flex flex-col gap-1 text-xs text-gray-400 min-[430px]:flex-row min-[430px]:items-center min-[430px]:gap-3">
+            <span className="shrink-0 min-[430px]:w-32">Gravitational pull: {intensity}/10</span>
+            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving at start, 1 to 10" className="min-h-[44px] w-full min-w-0 flex-1" />
           </label>
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-3xl p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-white text-sm font-semibold">Systems check (HALT) <span className="text-gray-400 font-normal">(optional)</span></p>
+            <p className="min-w-0 break-words text-white text-sm font-semibold">Systems check (HALT) <span className="text-gray-400 font-normal">(optional)</span></p>
             {halt.length > 0 && (
-              <button onClick={() => setHalt([])} className="text-gray-400 hover:text-gray-300 text-xs flex-shrink-0">Skip / clear</button>
+              <button onClick={() => setHalt([])} className="min-h-[44px] shrink-0 px-2 text-xs text-gray-400 hover:text-gray-300">Skip / clear</button>
             )}
           </div>
           <p className="text-gray-400 text-xs leading-relaxed">Sometimes a craving is one of these in disguise. Tap any that fit — low fuel makes the pull louder. Or skip straight to a sector below.</p>
@@ -495,7 +495,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
                   key={item.id}
                   onClick={() => toggleHalt(item.id)}
                   aria-pressed={active}
-                  className={`py-2.5 rounded-3xl border text-xs font-semibold transition-all ${active ? 'bg-amber-500/20 border-amber-500/60 text-amber-200' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-gray-600'}`}
+                  className={`min-h-[44px] min-w-0 break-words rounded-3xl border px-1 py-2.5 text-xs font-semibold leading-tight transition-all ${active ? 'bg-amber-500/20 border-amber-500/60 text-amber-200' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-gray-600'}`}
                 >
                   <span className="block text-lg mb-0.5">{item.emoji}</span>
                   {item.label}
@@ -514,13 +514,13 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
           <button
             key={t.id}
             onClick={() => chooseTrigger(t.id)}
-            className="w-full flex items-center gap-3 p-4 bg-gray-900 border border-gray-800 rounded-3xl hover:border-cyan-400/60 transition-all text-left zeno-card-in active:scale-[0.98]"
+            className="zeno-card-in flex min-h-[44px] w-full items-center gap-3 rounded-3xl border border-gray-800 bg-gray-900 p-4 text-left transition-all hover:border-cyan-400/60 active:scale-[0.98]"
           >
-            <span className="text-2xl">{t.emoji}</span>
-            <span className="min-w-0">
-              <span className="block text-cyan-400 text-[11px] font-extrabold uppercase tracking-wider">{t.sector}</span>
-              <span className="block text-white text-sm font-bold">{t.label}</span>
-              <span className="block text-gray-400 text-xs mt-0.5">{t.feelsLike}</span>
+            <span className="shrink-0 text-2xl">{t.emoji}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">{t.sector}</span>
+              <span className="block break-words text-sm font-bold text-white">{t.label}</span>
+              <span className="mt-0.5 block break-words text-xs text-gray-400">{t.feelsLike}</span>
             </span>
             <ChevronRight className="w-4 h-4 text-gray-400 ml-auto flex-shrink-0" />
           </button>
@@ -547,9 +547,9 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
         </div>
 
         <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-3">
-          <label className="flex items-center gap-3 text-xs text-gray-400">
-            <span className="w-32 flex-shrink-0">Pull now: {intensity}/10</span>
-            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving now, 1 to 10" className="flex-1" />
+          <label className="flex flex-col gap-1 text-xs text-gray-400 min-[430px]:flex-row min-[430px]:items-center min-[430px]:gap-3">
+            <span className="shrink-0 min-[430px]:w-32">Pull now: {intensity}/10</span>
+            <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving now, 1 to 10" className="min-h-[44px] w-full min-w-0 flex-1" />
           </label>
           {startIntensity != null && (
             <p className="text-gray-400 text-xs">
@@ -562,8 +562,8 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
             className={`w-full flex items-center gap-3 p-3 rounded-3xl border text-left transition-all ${scheduleAftercare ? 'bg-purple-900/30 border-purple-600/60' : 'bg-gray-800 border-gray-700'}`}
           >
             <Clock className="w-4 h-4 text-purple-400 flex-shrink-0" />
-            <span className="flex-1">
-              <span className="block text-white text-xs font-semibold">Check in with me in about an hour</span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-xs font-semibold text-white">Check in with me in about an hour</span>
               <span className="block text-gray-400 text-[11px] mt-0.5">A gentle in-app prompt asking how the craving is then.</span>
             </span>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${scheduleAftercare ? 'bg-purple-600 text-white' : 'bg-gray-700 text-transparent'}`}>
@@ -576,10 +576,10 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
 
         {journalPrompt && (
           <div className="bg-purple-900/20 border border-purple-700/30 rounded-3xl p-4">
-            <p className="text-purple-300 text-xs italic leading-relaxed">Journal prompt: {journalPrompt}</p>
+            <p className="break-words text-xs italic leading-relaxed text-purple-300 [overflow-wrap:anywhere]">Journal prompt: {journalPrompt}</p>
             <button
               onClick={() => { logCraving(); onNavigate && onNavigate('tools', 'journal'); }}
-              className="mt-2 flex items-center gap-1.5 text-purple-300 hover:text-purple-200 text-xs font-semibold"
+              className="mt-2 flex min-h-[44px] items-center gap-1.5 px-1 text-xs font-semibold text-purple-300 hover:text-purple-200"
             >
               <BookOpen className="w-3.5 h-3.5" /> Open Journal
             </button>
@@ -587,10 +587,10 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
         )}
 
         <div className="flex gap-3">
-          <button onClick={() => setPendingOutcome(null)} className="px-5 py-3 bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-sm font-bold min-h-[48px]">Back</button>
+          <button onClick={() => setPendingOutcome(null)} className="min-h-[48px] shrink-0 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-200 min-[390px]:px-5">Back</button>
           <button
             onClick={logCraving}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full text-sm font-extrabold min-h-[48px] flex items-center justify-center gap-2"
+            className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 break-words rounded-full bg-emerald-500 px-3 py-3 text-center text-sm font-extrabold text-white hover:bg-emerald-600"
           >
             <Check className="w-4 h-4" /> Log it{scheduleAftercare ? ' + set check-in' : ''}
           </button>
@@ -610,7 +610,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
           </p>
         </div>
         {supportRow}
-        <button onClick={resetFlow} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold text-sm min-h-[48px]">
+        <button onClick={resetFlow} className="w-full break-words px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold text-sm min-h-[48px]">
           Back to Craving Manager sectors
         </button>
       </div>
@@ -632,9 +632,9 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
         <p className="text-cyan-400 text-[11px] font-extrabold uppercase tracking-wider">{CRAVING_TRIGGERS.find(t => t.id === trigger)?.sector} · Countermeasures</p>
         <p className="text-white text-base font-extrabold mt-0.5">{tool.title}</p>
         <p className="text-gray-400 text-xs mt-0.5">Countermeasure {step + 1} of {tool.steps.length}</p>
-        <label className="flex items-center gap-3 text-xs text-gray-400 mt-3">
-          <span className="w-28 flex-shrink-0">Pull now: {intensity}/10</span>
-          <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving, 1 to 10" className="flex-1" />
+        <label className="mt-3 flex flex-col gap-1 text-xs text-gray-400 min-[430px]:flex-row min-[430px]:items-center min-[430px]:gap-3">
+          <span className="shrink-0 min-[430px]:w-28">Pull now: {intensity}/10</span>
+          <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Gravitational pull of the craving, 1 to 10" className="min-h-[44px] w-full min-w-0 flex-1" />
         </label>
         {timerDone && (
           <p className="text-emerald-400 text-xs mt-2" role="status">Timer done — re-rate the pull above. Notice any drop?</p>
@@ -646,10 +646,10 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
       {step === 0 && (
       <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4">
         <p className="text-gray-400 text-xs font-medium uppercase tracking-wide mb-2">What this force can feel like</p>
-        <p className="text-gray-300 text-sm leading-relaxed">{tool.definition}</p>
+        <p className="break-words text-sm leading-relaxed text-gray-300">{tool.definition}</p>
         <ul className="mt-3 space-y-1.5">
           {tool.examples.map((ex, i) => (
-            <li key={i} className="flex gap-2 text-sm text-gray-400 leading-relaxed">
+            <li key={i} className="flex gap-2 break-words text-sm leading-relaxed text-gray-400">
               <span className="text-yellow-400 flex-shrink-0" aria-hidden="true">✦</span>
               <span>{ex}</span>
             </li>
@@ -660,9 +660,9 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
 
       <div className="bg-gray-900 rounded-3xl border border-gray-700 p-5">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-full bg-cyan-400/20 flex items-center justify-center text-cyan-400 text-sm font-bold">{step + 1}</div>
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-400/20 text-sm font-bold text-cyan-400">{step + 1}</div>
         </div>
-        <p className="text-white text-base leading-relaxed">{tool.steps[step]}</p>
+        <p className="break-words text-base leading-relaxed text-white">{tool.steps[step]}</p>
       </div>
 
       <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
@@ -672,21 +672,21 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
       <div className="flex gap-3">
         <button
           onClick={() => step === 0 ? resetFlow() : setStep(s => s - 1)}
-          className="px-5 py-3 bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-sm font-bold min-h-[48px]"
+          className="min-h-[48px] shrink-0 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-200 min-[390px]:px-5"
         >
           Back
         </button>
         {step < tool.steps.length - 1 ? (
           <button
             onClick={() => setStep(s => s + 1)}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full text-sm font-extrabold min-h-[48px]"
+            className="min-h-[48px] min-w-0 flex-1 break-words rounded-full bg-emerald-500 px-3 py-3 text-sm font-extrabold text-white hover:bg-emerald-600"
           >
             Next countermeasure
           </button>
         ) : (
           <button
             onClick={() => setPendingOutcome('rode-it-out')}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full text-sm font-extrabold min-h-[48px] flex items-center justify-center gap-2"
+            className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 break-words rounded-full bg-emerald-500 px-3 py-3 text-center text-sm font-extrabold text-white hover:bg-emerald-600"
           >
             <Check className="w-4 h-4" /> I Made It Through
           </button>
@@ -695,7 +695,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
       {step === tool.steps.length - 1 && (
         <button
           onClick={() => setPendingOutcome('used')}
-          className="w-full text-gray-400 hover:text-gray-300 text-xs transition-colors"
+          className="min-h-[44px] w-full break-words px-2 text-xs text-gray-400 transition-colors hover:text-gray-300"
         >
           I used — log it honestly (no judgment)
         </button>
@@ -709,7 +709,7 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
             key={p.id}
             onClick={() => setPanel(cur => cur === p.id ? null : p.id)}
             aria-expanded={panel === p.id}
-            className={`px-3 py-2 rounded-3xl border text-xs font-semibold transition-all ${panel === p.id ? 'bg-cyan-400 border-cyan-300 text-[#102A43] font-extrabold' : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-cyan-400/60'}`}
+            className={`min-h-[44px] max-w-full break-words rounded-3xl border px-3 py-2 text-left text-xs font-semibold transition-all ${panel === p.id ? 'bg-cyan-400 border-cyan-300 text-[#102A43] font-extrabold' : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-cyan-400/60'}`}
           >
             {p.emoji} {p.label}
           </button>
@@ -750,14 +750,14 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
                   <button
                     onClick={() => setDistractId(active ? null : a.id)}
                     aria-expanded={active}
-                    className="w-full flex items-center gap-3 text-left"
+                    className="flex min-h-[44px] w-full items-center gap-3 text-left"
                   >
                     <span className="text-xl">{a.emoji}</span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-white text-sm font-medium">{a.label}</span>
+                      <span className="block break-words text-sm font-medium text-white">{a.label}</span>
                       <span className="block text-gray-400 text-xs">{a.minutes} min</span>
                     </span>
-                    {done && <span className="text-emerald-400 text-xs font-semibold flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Done</span>}
+                    {done && <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-400"><Check className="w-3.5 h-3.5" /> Done</span>}
                   </button>
                   {active && (
                     <div className="mt-3">
@@ -787,8 +787,8 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
               {reasons.map((r, i) => (
                 <li key={i} className="flex items-start gap-2 bg-gray-800/60 border border-gray-800 rounded-lg px-3 py-2">
                   <span className="text-emerald-400 flex-shrink-0 mt-0.5">•</span>
-                  <span className="flex-1 text-gray-200 text-sm leading-relaxed">{r}</span>
-                  <button onClick={() => removeReason(i)} aria-label="Remove reason" className="text-gray-400 hover:text-red-400 flex-shrink-0">
+                  <span className="min-w-0 flex-1 break-words text-sm leading-relaxed text-gray-200 [overflow-wrap:anywhere]">{r}</span>
+                  <button onClick={() => removeReason(i)} aria-label="Remove reason" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-red-400">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </li>
@@ -802,9 +802,9 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
               onKeyDown={e => e.key === 'Enter' && addReason()}
               placeholder="e.g. I want to be present for my kid"
               aria-label="Add a reason"
-              className="flex-1 min-w-0 bg-gray-800 border border-gray-700 rounded-3xl px-3 py-2.5 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400"
+              className="min-h-[48px] min-w-0 flex-1 rounded-3xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-base text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none"
             />
-            <button onClick={addReason} className="px-3 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-3xl text-sm font-semibold flex items-center gap-1 flex-shrink-0">
+            <button onClick={addReason} className="flex min-h-[48px] shrink-0 items-center gap-1 rounded-3xl bg-emerald-500 px-3 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-600">
               <Plus className="w-4 h-4" /> Add
             </button>
           </div>
@@ -815,17 +815,17 @@ function CravingManager({ onBack, userData, onUpdateUser, onNavigate }) {
         <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-3">
           <p className="text-white text-sm font-semibold">📋 My flight plan for this sector</p>
           {myPlan && planDraft === myPlan && (
-            <p className="text-gray-200 text-sm leading-relaxed bg-gray-800/60 border border-gray-800 rounded-lg px-3 py-2 whitespace-pre-wrap">{myPlan}</p>
+            <p className="whitespace-pre-wrap break-words rounded-lg border border-gray-800 bg-gray-800/60 px-3 py-2 text-sm leading-relaxed text-gray-200 [overflow-wrap:anywhere]">{myPlan}</p>
           )}
           <textarea
             value={planDraft}
             onChange={e => setPlanDraft(e.target.value)}
             placeholder={'What works for you with this trigger?\ne.g. Leave the room, call my sponsor, walk to the store for gum, wait 15 minutes.'}
             aria-label="My flight plan for this sector"
-            className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-3 py-2.5 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400 resize-none"
+            className="w-full min-w-0 resize-none rounded-3xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-base text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none"
             rows={4}
           />
-          <button onClick={savePlan} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-3xl font-semibold text-sm flex items-center justify-center gap-2">
+          <button onClick={savePlan} className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-3xl bg-emerald-500 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-600">
             <Check className="w-4 h-4" /> {planSaved ? '✓ Saved to mission log' : 'Save my flight plan'}
           </button>
         </div>
@@ -890,14 +890,14 @@ function CBTExercises({ onBack }) {
           <button
             key={ex.id}
             onClick={() => { setSelected(ex); setStep(0); setAnswers({}); setError(''); }}
-            className="w-full flex items-center gap-4 p-4 bg-gray-900 border border-gray-800 rounded-3xl hover:border-cyan-400/60 transition-all text-left"
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-3xl border border-gray-800 bg-gray-900 p-4 text-left transition-all hover:border-cyan-400/60 min-[390px]:gap-4"
           >
-            <span className="text-3xl">{ex.emoji}</span>
-            <div>
-              <p className="text-white font-semibold text-sm">{ex.title}</p>
-              <p className="text-gray-400 text-xs mt-0.5">{ex.desc}</p>
+            <span className="shrink-0 text-2xl min-[390px]:text-3xl">{ex.emoji}</span>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-sm font-semibold text-white">{ex.title}</p>
+              <p className="mt-0.5 break-words text-xs text-gray-400">{ex.desc}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-400 ml-auto" />
+            <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-gray-400" />
           </button>
         ))}
       </div>
@@ -920,11 +920,11 @@ function CBTExercises({ onBack }) {
           {selected.steps.map((s, i) => (
             <div key={i} className="border-b border-gray-800 pb-3 last:border-0 last:pb-0">
               <p className="text-gray-400 text-xs mb-1">{s.prompt}</p>
-              <p className="text-white text-sm">{answers[i] || '—'}</p>
+              <p className="whitespace-pre-wrap break-words text-sm text-white [overflow-wrap:anywhere]">{answers[i] || '—'}</p>
             </div>
           ))}
         </div>
-        <button onClick={() => setSelected(null)} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold text-sm min-h-[48px]">
+        <button onClick={() => setSelected(null)} className="w-full break-words px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold text-sm min-h-[48px]">
           Back to Signal Lab
         </button>
       </div>
@@ -944,7 +944,7 @@ function CBTExercises({ onBack }) {
           value={answers[step] || ''}
           onChange={e => { setAnswers(a => ({ ...a, [step]: e.target.value })); setError(''); }}
           placeholder={currentStep.placeholder}
-          className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-3 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-sm resize-none"
+          className="w-full min-w-0 resize-none rounded-3xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-base text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none"
           rows={4}
         />
       </div>
@@ -955,7 +955,7 @@ function CBTExercises({ onBack }) {
       </div>
 
       <div className="flex gap-3">
-        <button onClick={() => step === 0 ? setSelected(null) : setStep(s => s - 1)} className="px-5 py-3 bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-sm font-bold min-h-[48px]">
+        <button onClick={() => step === 0 ? setSelected(null) : setStep(s => s - 1)} className="min-h-[48px] shrink-0 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-200 min-[390px]:px-5">
           Back
         </button>
         <button
@@ -964,7 +964,7 @@ function CBTExercises({ onBack }) {
             setError('');
             setStep(s => s + 1);
           }}
-          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full text-sm font-extrabold min-h-[48px]"
+          className="min-h-[48px] min-w-0 flex-1 break-words rounded-full bg-emerald-500 px-3 py-3 text-sm font-extrabold text-white hover:bg-emerald-600"
         >
           {step === selected.steps.length - 1 ? 'Finish' : 'Next'}
         </button>
@@ -990,14 +990,14 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
         <p className="text-white text-sm">Orbit Balance — the Cost-Benefit Analysis is a core SMART Recovery tool. Weigh the real costs and benefits of using vs. not using, honestly and without shame.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-red-900/20 border border-red-700/30 rounded-3xl p-3">
+      <div className="grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+        <div className="min-w-0 bg-red-900/20 border border-red-700/30 rounded-3xl p-3">
           <p className="text-red-400 text-xs font-semibold uppercase mb-2">Using — Pros</p>
           <textarea
             value={cba.pros_use}
             onChange={e => setCba(c => ({ ...c, pros_use: e.target.value }))}
             placeholder="e.g. Feel relaxed, escape pain..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-400 text-xs focus:outline-none resize-none"
+            className="w-full min-w-0 resize-none rounded-lg bg-gray-800/50 px-2 py-2 text-base text-white placeholder-gray-400 focus:outline-none"
             rows={5}
           />
         </div>
@@ -1007,7 +1007,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_use}
             onChange={e => setCba(c => ({ ...c, cons_use: e.target.value }))}
             placeholder="e.g. Health damage, cost money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-400 text-xs focus:outline-none resize-none"
+            className="w-full min-w-0 resize-none rounded-lg bg-gray-800/50 px-2 py-2 text-base text-white placeholder-gray-400 focus:outline-none"
             rows={5}
           />
         </div>
@@ -1017,7 +1017,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.pros_quit}
             onChange={e => setCba(c => ({ ...c, pros_quit: e.target.value }))}
             placeholder="e.g. Better health, save money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-400 text-xs focus:outline-none resize-none"
+            className="w-full min-w-0 resize-none rounded-lg bg-gray-800/50 px-2 py-2 text-base text-white placeholder-gray-400 focus:outline-none"
             rows={5}
           />
         </div>
@@ -1027,13 +1027,13 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_quit}
             onChange={e => setCba(c => ({ ...c, cons_quit: e.target.value }))}
             placeholder="e.g. Miss the ritual, withdrawal..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-400 text-xs focus:outline-none resize-none"
+            className="w-full min-w-0 resize-none rounded-lg bg-gray-800/50 px-2 py-2 text-base text-white placeholder-gray-400 focus:outline-none"
             rows={5}
           />
         </div>
       </div>
 
-      <button onClick={save} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold text-sm min-h-[48px] flex items-center justify-center gap-2">
+      <button onClick={save} className="w-full break-words px-4 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold text-sm min-h-[48px] flex items-center justify-center gap-2">
         <Check className="w-4 h-4" /> {saved ? '✓ Saved' : 'Save my Orbit Balance'}
       </button>
     </div>
@@ -1114,14 +1114,14 @@ function GroundingTools({ onBack }) {
           <button
             key={t.id}
             onClick={() => { setSelected(t); setStep(0); }}
-            className="w-full flex items-center gap-4 p-4 bg-gray-900 border border-gray-800 rounded-3xl hover:border-cyan-400/60 transition-all text-left"
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-3xl border border-gray-800 bg-gray-900 p-4 text-left transition-all hover:border-cyan-400/60 min-[390px]:gap-4"
           >
-            <span className="text-3xl">{t.emoji}</span>
-            <div>
-              <p className="text-white font-semibold text-sm">{t.title}</p>
-              <p className="text-gray-400 text-xs mt-0.5">{t.desc}</p>
+            <span className="shrink-0 text-2xl min-[390px]:text-3xl">{t.emoji}</span>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-sm font-semibold text-white">{t.title}</p>
+              <p className="mt-0.5 break-words text-xs text-gray-400">{t.desc}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-400 ml-auto" />
+            <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-gray-400" />
           </button>
         ))}
       </div>
@@ -1142,21 +1142,21 @@ function GroundingTools({ onBack }) {
           <div className="text-4xl mb-2">✅</div>
           <p className="text-emerald-400 font-bold">Well done.</p>
           <p className="text-gray-400 text-sm mt-1">You completed {selected.title}.</p>
-          <button onClick={() => setSelected(null)} className="mt-4 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-3xl font-semibold text-sm">
+          <button onClick={() => setSelected(null)} className="mt-4 min-h-[48px] w-full break-words rounded-3xl bg-emerald-500 px-3 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-600">
             Back to Grounding Deck
           </button>
         </div>
       ) : (
         <>
-          <div className="bg-gray-900 rounded-3xl border border-gray-700 p-5 min-h-[100px] flex items-center">
-            <p className="text-white text-base leading-relaxed">{selected.steps[step]}</p>
+          <div className="flex min-h-[100px] items-center rounded-3xl border border-gray-700 bg-gray-900 p-4 min-[390px]:p-5">
+            <p className="min-w-0 break-words text-base leading-relaxed text-white">{selected.steps[step]}</p>
           </div>
           <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
             <div className="h-full bg-gradient-to-r from-cyan-400 to-pink-300 rounded-full transition-all" style={{ width: `${((step + 1) / selected.steps.length) * 100}%` }} />
           </div>
           <div className="flex gap-3">
-            <button onClick={() => step === 0 ? setSelected(null) : setStep(s => s - 1)} className="px-5 py-3 bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-sm font-bold min-h-[48px]">Back</button>
-            <button onClick={() => setStep(s => s + 1)} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full text-sm font-extrabold min-h-[48px]">
+            <button onClick={() => step === 0 ? setSelected(null) : setStep(s => s - 1)} className="min-h-[48px] shrink-0 rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-sm font-bold text-gray-200 min-[390px]:px-5">Back</button>
+            <button onClick={() => setStep(s => s + 1)} className="min-h-[48px] min-w-0 flex-1 break-words rounded-full bg-emerald-500 px-3 py-3 text-sm font-extrabold text-white hover:bg-emerald-600">
               {step === selected.steps.length - 1 ? 'Done' : 'Next'}
             </button>
           </div>
@@ -1205,13 +1205,13 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
             value={plan[key]}
             onChange={e => setPlan(p => ({ ...p, [key]: e.target.value }))}
             placeholder={placeholder}
-            className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-3 py-2 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400 resize-none"
+            className="w-full min-w-0 resize-none rounded-3xl border border-gray-700 bg-gray-800 px-3 py-2 text-base text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none"
             rows={4}
           />
         </div>
       ))}
 
-      <button onClick={save} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold text-sm min-h-[48px] flex items-center justify-center gap-2">
+      <button onClick={save} className="w-full break-words px-4 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold text-sm min-h-[48px] flex items-center justify-center gap-2">
         <Check className="w-4 h-4" /> {saved ? '✓ Saved' : 'Save my Emergency Protocol'}
       </button>
     </div>
@@ -1269,15 +1269,15 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
       <div className="px-4 pt-6 pb-4 fade-in">
         <button
           onClick={() => setActiveTool(null)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-gray-900 border border-gray-800 text-gray-300 hover:text-white hover:border-cyan-400/60 mb-4 transition-all active:scale-95 text-sm font-bold"
+          className="mb-4 inline-flex min-h-[44px] max-w-full items-center gap-2 break-words rounded-full border border-gray-800 bg-gray-900 px-4 py-2 text-sm font-bold text-gray-300 transition-all hover:border-cyan-400/60 hover:text-white active:scale-95"
         >
           <ArrowLeft className="w-4 h-4" /> Countermeasure Bay
         </button>
         <p className="text-cyan-400 text-[11px] font-extrabold uppercase tracking-wider">
           Mission Control{active ? ` · ~${active.mins} min` : ''}
         </p>
-        <h2 className="text-2xl font-black text-white mb-1">{active?.title}</h2>
-        {active?.desc && <p className="text-gray-400 text-sm mb-4">{active.desc}</p>}
+        <h2 className="mb-1 break-words text-2xl font-black text-white">{active?.title}</h2>
+        {active?.desc && <p className="mb-4 break-words text-sm text-gray-400">{active.desc}</p>}
         {activeTool === 'journal' && <JournalSection userData={userData} onUpdateUser={onUpdateUser} />}
         {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} onNavigate={onNavigate} />}
         {activeTool === 'cbt' && <CBTExercises onBack={() => setActiveTool(null)} />}
@@ -1288,7 +1288,7 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
           <div className="bg-gray-900 border border-gray-800 rounded-[28px] p-5 text-center space-y-3">
             <p className="text-white font-bold">That bay is empty, traveler.</p>
             <p className="text-gray-400 text-sm">This tool link doesn't match anything aboard — head back and pick a countermeasure.</p>
-            <button onClick={() => setActiveTool(null)} className="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-full text-sm">
+            <button onClick={() => setActiveTool(null)} className="min-h-[48px] max-w-full break-words rounded-full bg-emerald-500 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-600">
               Back to Mission Control
             </button>
           </div>
@@ -1305,10 +1305,10 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center gap-3">
-        <span className="zeno-float inline-block flex-shrink-0" aria-hidden="true"><Planet size={64} color="#C993F5" /></span>
+        <span className="zeno-float inline-block shrink-0" aria-hidden="true"><Planet size={64} color="#C993F5" className="h-auto w-[52px] min-[390px]:w-[64px]" /></span>
         <div className="min-w-0">
           <p className="text-cyan-400 text-[11px] font-extrabold uppercase tracking-wider">Countermeasure Bay</p>
-          <h1 className="text-3xl font-black text-white leading-tight">Mission Control</h1>
+          <h1 className="break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Mission Control</h1>
           <p className="text-gray-400 text-sm mt-0.5">Evidence-based tools for every sector of the journey — pick one, we'll walk it together.</p>
         </div>
       </div>
@@ -1320,7 +1320,7 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
           onChange={e => setQuery(e.target.value)}
           placeholder="Search tools — craving, journal, breathing…"
           aria-label="Search mission tools"
-          className="w-full min-h-[48px] bg-gray-900 border border-gray-800 rounded-full pl-11 pr-4 py-3 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400"
+          className="min-h-[48px] w-full min-w-0 rounded-full border border-gray-800 bg-gray-900 py-3 pl-11 pr-4 text-base text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none"
         />
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tools">
@@ -1329,7 +1329,7 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
             key={f.id}
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
-            className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-extrabold transition-all active:scale-95 ${filter === f.id ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-cyan-400/60'}`}
+            className={`min-h-[44px] px-4 py-2 rounded-full border text-xs font-extrabold transition-all active:scale-95 ${filter === f.id ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-cyan-400/60'}`}
           >
             {f.label}
           </button>
@@ -1339,9 +1339,9 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
       <button onClick={() => setShowGames(true)}
         className="w-full text-left rounded-[28px] px-5 py-4 transition-all active:scale-[0.98] zeno-card-in"
         style={{ background: 'linear-gradient(120deg,rgba(103,215,232,.25),rgba(201,147,245,.25))', border: '1px solid rgba(103,215,232,.45)' }}>
-        <span className="flex items-center gap-2 text-white font-extrabold text-base">
+        <span className="flex flex-wrap items-center gap-2 break-words text-base font-extrabold text-white">
           🎮 Therapeutic mini-games
-          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-300 text-[#4A3205]">Earn XP</span>
+          <span className="shrink-0 rounded-full bg-yellow-300 px-2 py-0.5 text-[11px] font-extrabold text-[#4A3205]">Earn XP</span>
         </span>
         <span className="block text-gray-300 text-sm mt-0.5">11 missions: pop, breathe, catch stars, match planets, squish, trace skies.</span>
       </button>
@@ -1353,19 +1353,19 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
           <button
             key={tool.id}
             onClick={() => setActiveTool(tool.id)}
-            className={`w-full flex items-center gap-4 p-4 bg-gray-900 border rounded-[28px] transition-all text-left active:scale-[0.98] zeno-card-in ${CARD_COLORS[tool.color]}`}
+            className={`zeno-card-in flex min-h-[44px] w-full items-center gap-3 rounded-[28px] border bg-gray-900 p-4 text-left transition-all active:scale-[0.98] min-[390px]:gap-4 ${CARD_COLORS[tool.color]}`}
             style={{ animationDelay: `${i * 45}ms` }}
           >
-            <div className="w-14 h-14 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-2xl flex-shrink-0" aria-hidden="true">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gray-700 bg-gray-800 text-2xl min-[390px]:h-14 min-[390px]:w-14" aria-hidden="true">
               {tool.emoji}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white font-extrabold text-sm">{tool.title}</p>
-              <p className="text-gray-400 text-xs mt-0.5 leading-snug">{tool.desc}</p>
-              <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-800 border border-gray-700 text-cyan-400">
+              <p className="break-words text-sm font-extrabold text-white">{tool.title}</p>
+              <p className="mt-0.5 break-words text-xs leading-snug text-gray-400">{tool.desc}</p>
+              <span className="mt-2 inline-flex max-w-full items-center gap-1 break-words rounded-full border border-gray-700 bg-gray-800 px-2 py-0.5 text-[11px] font-extrabold text-cyan-400">
                 <Clock className="w-3 h-3" aria-hidden="true" /> ~{tool.mins} min
               </span>
-              <span className="inline-flex items-center gap-1 mt-2 ml-1.5 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-800 border border-gray-700 text-yellow-400">
+              <span className="ml-1.5 mt-2 inline-flex max-w-full items-center gap-1 break-words rounded-full border border-gray-700 bg-gray-800 px-2 py-0.5 text-[11px] font-extrabold text-yellow-400">
                 <Sparkles className="w-3 h-3" aria-hidden="true" /> {TOOL_FILTERS.find(f => f.id === tool.cat)?.label.replace(/^\S+\s/, '')}
               </span>
             </div>
@@ -1376,10 +1376,10 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
           <div className="bg-gray-900 border border-gray-800 rounded-[28px] p-5 text-center space-y-3">
             <span className="zeno-bob inline-block" aria-hidden="true"><Astronaut size={72} /></span>
             <p className="text-white font-bold">No tools in this sector.</p>
-            <p className="text-gray-400 text-sm">Nothing matches “{query}” — clear the scan and the whole bay comes back.</p>
+            <p className="break-words text-sm text-gray-400 [overflow-wrap:anywhere]">Nothing matches “{query}” — clear the scan and the whole bay comes back.</p>
             <button
               onClick={() => { setQuery(''); setFilter('all'); }}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-full text-sm"
+              className="min-h-[48px] max-w-full break-words rounded-full bg-emerald-500 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-600"
             >
               Show all tools
             </button>
@@ -1393,13 +1393,13 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
           In crisis, real humans are standing by — free, confidential, 24/7:
         </p>
         <div className="grid grid-cols-1 gap-2">
-          <a href="tel:988" className="flex items-center justify-center gap-2 min-h-[48px] bg-red-700 hover:bg-red-600 text-white rounded-full px-4 py-3 font-extrabold text-sm transition-all">
+          <a href="tel:988" className="flex min-h-[48px] items-center justify-center gap-2 break-words rounded-full bg-red-700 px-4 py-3 text-center text-sm font-extrabold text-white transition-all hover:bg-red-600">
             <Phone className="w-4 h-4" aria-hidden="true" /> Call or text 988 — Suicide &amp; Crisis Lifeline
           </a>
-          <a href="tel:18006624357" className="flex items-center justify-center gap-2 min-h-[48px] bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white rounded-full px-4 py-3 font-bold text-sm transition-all">
+          <a href="tel:18006624357" className="flex min-h-[48px] items-center justify-center gap-2 break-words rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-center text-sm font-bold text-white transition-all hover:bg-gray-700 [overflow-wrap:anywhere]">
             <Phone className="w-4 h-4" aria-hidden="true" /> SAMHSA Helpline: 1-800-662-4357
           </a>
-          <a href="sms:741741?&body=HOME" className="flex items-center justify-center gap-2 min-h-[48px] bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white rounded-full px-4 py-3 font-bold text-sm transition-all">
+          <a href="sms:741741?&body=HOME" className="flex min-h-[48px] items-center justify-center gap-2 break-words rounded-full border border-gray-700 bg-gray-800 px-4 py-3 text-center text-sm font-bold text-white transition-all hover:bg-gray-700 [overflow-wrap:anywhere]">
             <MessageSquare className="w-4 h-4" aria-hidden="true" /> Crisis Text Line: text HOME to 741741
           </a>
         </div>

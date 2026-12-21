@@ -34,9 +34,13 @@ export default function Confetti({ show }) {
     <div
       style={{
         position: 'fixed', inset: 0,
+        width: '100%',
+        maxWidth: '100vw',
+        height: '100dvh',
         pointerEvents: 'none',
         zIndex: 9999,
         overflow: 'hidden',
+        contain: 'layout paint',
       }}
       aria-hidden="true"
     >

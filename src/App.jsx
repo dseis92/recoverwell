@@ -22,7 +22,7 @@ const Resources = lazy(() => import('./tabs/Resources'));
 // Loading component for Suspense fallback
 function TabLoader() {
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-dvh w-full min-w-0 px-4">
       <div className="w-8 h-8 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
     </div>
   );
@@ -40,9 +40,9 @@ function SyncDot({ status }) {
   const colors = { synced: 'bg-cyan-300', syncing: 'bg-yellow-400 animate-pulse', error: 'bg-red-500', offline: 'bg-gray-500' };
   const labels = { synced: 'Synced', syncing: 'Saving…', error: 'Sync error', offline: 'Offline' };
   return (
-    <div className="fixed top-3 right-3 z-50 flex items-center gap-1.5 bg-[#2E1E52]/85 backdrop-blur rounded-full px-2.5 py-1 border border-white/15">
-      <div className={`w-1.5 h-1.5 rounded-full ${colors[status]}`} />
-      <span className="text-[#C9C2E0] text-xs">{labels[status]}</span>
+    <div className="sync-dot flex items-center gap-1.5 bg-[#2E1E52]/85 backdrop-blur rounded-full px-2.5 py-1 border border-white/15">
+      <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${colors[status]}`} />
+      <span className="text-[#C9C2E0] text-xs min-w-0">{labels[status]}</span>
     </div>
   );
 }
@@ -318,10 +318,10 @@ export default function App() {
   // ── Loading state ──────────────────────────────────────
   if (session === undefined) {
     return (
-      <div className="min-h-screen bg-[#17102E] flex items-center justify-center">
+      <div className="min-h-dvh w-full flex items-center justify-center px-4 py-10">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
-          <p className="text-[#C9C2E0] text-sm">Charting your course……</p>
+          <p className="text-[#C9C2E0] text-sm text-center">Charting your course……</p>
         </div>
       </div>
     );
@@ -335,10 +335,10 @@ export default function App() {
   // ── Authenticated but no profile → Setup ───────────────
   if (!userData) {
     return (
-      <div className="min-h-screen bg-[#17102E] flex items-center justify-center">
+      <div className="min-h-dvh w-full flex items-center justify-center px-4 py-10">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
-          <p className="text-[#C9C2E0] text-sm">Opening your mission log……</p>
+          <p className="text-[#C9C2E0] text-sm text-center">Opening your mission log……</p>
         </div>
       </div>
     );
@@ -363,8 +363,8 @@ export default function App() {
       }
     };
     return (
-      <div className="min-h-screen bg-[#17102E] flex flex-col items-center justify-center px-6 py-10">
-        <div className="w-full max-w-md fade-in space-y-4">
+      <div className="min-h-dvh w-full flex flex-col items-center px-4 sm:px-6 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+        <div className="w-full max-w-md min-w-0 my-auto fade-in space-y-4">
           <h1 className="text-2xl font-bold text-white text-center">Your ship is docked</h1>
           <p className="text-gray-400 text-sm text-center">Enter your 4-digit PIN to come back aboard.</p>
           <input
@@ -372,11 +372,11 @@ export default function App() {
             onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setPinError(''); }}
             onKeyDown={e => e.key === 'Enter' && tryUnlock()}
             placeholder="PIN" aria-label="App lock PIN"
-            className="w-full bg-white/10 border border-white/20 rounded-full backdrop-blur px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 text-center text-lg tracking-widest"
+            className="w-full min-w-0 min-h-[56px] bg-white/10 border border-white/20 rounded-full backdrop-blur px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 text-center text-lg tracking-widest"
           />
           {pinError && <p className="text-red-400 text-sm text-center" role="alert">{pinError}</p>}
-          <button onClick={tryUnlock} className="w-full bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] font-extrabold py-3.5 rounded-full transition-all">Unlock</button>
-          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-full px-4 py-2.5 font-bold text-sm transition-all w-full">
+          <button onClick={tryUnlock} className="w-full min-h-[52px] bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] font-extrabold px-4 py-3.5 rounded-full transition-all">Unlock</button>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-full px-4 py-3 min-h-[56px] font-bold text-sm text-center transition-all w-full">
             Crisis? Call or text 988 — no PIN needed
           </a>
         </div>
@@ -403,9 +403,9 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-[#17102E] text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
-      <div className="w-full max-w-md md:max-w-2xl min-h-screen relative flex flex-col">
-        <div className="flex-1 pb-20 tab-content" key={activeTab}>
+    <div className={`min-h-dvh w-full text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
+      <div className="w-full max-w-md md:max-w-2xl min-w-0 min-h-dvh relative flex flex-col">
+        <div className="flex-1 min-w-0 w-full pt-[env(safe-area-inset-top)] pb-[calc(10rem+env(safe-area-inset-bottom))] tab-content" key={activeTab}>
           <Suspense fallback={<TabLoader />}>
             {renderTab()}
           </Suspense>
@@ -414,30 +414,22 @@ export default function App() {
       </div>
 
       {installPrompt && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-[#2E1E52]/95 backdrop-blur border border-white/15 rounded-3xl shadow-2xl p-3 flex items-center gap-3">
-          <p className="text-gray-300 text-xs flex-1">Install RecoverWell to keep your mission deck one tap away, even offline.</p>
+        <div className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem-env(safe-area-inset-left)-env(safe-area-inset-right))] max-w-md max-h-[calc(100dvh-11rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto bg-[#2E1E52]/95 backdrop-blur border border-white/15 rounded-3xl shadow-2xl p-3 flex flex-wrap items-center gap-3">
+          <p className="text-gray-300 text-xs flex-1 min-w-[10rem]">Install RecoverWell to keep your mission deck one tap away, even offline.</p>
           <button
             onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
-            className="bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] text-xs font-extrabold px-3 py-2 rounded-full flex-shrink-0"
+            className="bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] text-xs font-extrabold px-4 min-h-[44px] rounded-full flex-shrink-0"
           >Install</button>
           <button
             onClick={() => { localStorage.setItem('recoverwell_install_dismissed', '1'); setInstallPrompt(null); }}
             aria-label="Dismiss install prompt"
-            className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0"
+            className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0 min-h-[44px] px-2"
           >Not now</button>
         </div>
       )}
       <CravingFollowUp userData={userData} onUpdateUser={saveUserData} onNavigate={navigate} />
       <SyncDot status={syncStatus} />
-      <div style={{
-        position: 'fixed',
-        bottom: '96px',
-        right: 'max(16px, calc(50vw - 208px))',
-        zIndex: 40,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '14px',
-      }}>
+      <div className="floating-actions">
         <QuickDialButton userData={userData} onUpdateUser={saveUserData} />
         <SOSButton />
       </div>
@@ -445,9 +437,9 @@ export default function App() {
 
       {/* Offline Banner */}
       {!isOnline && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-40 bg-[#3A2766]/95 backdrop-blur border border-[#F5C542]/50 rounded-full px-4 py-2 flex items-center gap-2 animate-pulse">
-          <div className="w-2 h-2 rounded-full bg-yellow-400" />
-          <span className="text-[#FFE1A8] text-xs font-medium">
+        <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-2rem-env(safe-area-inset-left)-env(safe-area-inset-right))] bg-[#3A2766]/95 backdrop-blur border border-[#F5C542]/50 rounded-3xl sm:rounded-full px-4 py-2 flex items-center justify-center gap-2 animate-pulse">
+          <div className="w-2 h-2 rounded-full bg-yellow-400 flex-shrink-0" />
+          <span className="text-[#FFE1A8] text-xs font-medium text-center min-w-0">
             {syncQueue.current.length > 0 ? 'Mission log will sync when you are back in range' : 'Off-grid mode'}
           </span>
         </div>
@@ -455,11 +447,13 @@ export default function App() {
 
       {showConfetti && (
         <div style={{
-          position: 'fixed', top: '60px', left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', top: 'calc(60px + env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)',
           zIndex: 9998, background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)',
           padding: '12px 24px', borderRadius: '999px', fontWeight: 700,
           fontSize: '15px', boxShadow: '0 4px 24px rgba(238,147,168,0.55)', color: '#3B1530',
-          animation: 'fade-in 0.3s ease-out', whiteSpace: 'nowrap',
+          animation: 'fade-in 0.3s ease-out', textAlign: 'center',
+          width: 'max-content', maxWidth: 'calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right))',
+          overflowWrap: 'anywhere',
         }}>
           {confettiMsg}
         </div>
@@ -467,14 +461,16 @@ export default function App() {
 
       {xpToast && (
         <div className="zeno-toast" role="status" style={{
-          position: 'fixed', top: '56px', left: '50%', zIndex: 9999,
-          display: 'flex', alignItems: 'center', gap: 8,
+          position: 'fixed', top: 'calc(56px + env(safe-area-inset-top))', left: '50%', zIndex: 9999,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          width: 'max-content', maxWidth: 'calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right))',
+          textAlign: 'center', overflowWrap: 'anywhere',
           background: 'rgba(46,30,82,.92)', backdropFilter: 'blur(12px)',
           border: '1px solid rgba(246,196,83,.55)', color: '#fff',
           padding: '10px 18px', borderRadius: 999, fontWeight: 800, fontSize: 14,
-          boxShadow: '0 8px 32px rgba(0,0,0,.45)', whiteSpace: 'nowrap',
+          boxShadow: '0 8px 32px rgba(0,0,0,.45)',
         }}>
-          <Star className="w-4 h-4" style={{ color: '#F6C453' }} fill="#F6C453" />
+          <Star className="w-4 h-4 flex-shrink-0" style={{ color: '#F6C453' }} fill="#F6C453" />
           +{xpToast.amount} XP{xpToast.label ? ` · ${xpToast.label}` : ''}
         </div>
       )}

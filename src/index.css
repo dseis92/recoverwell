@@ -7,6 +7,82 @@
   box-sizing: border-box;
 }
 
+/* ── Responsive foundation (mobile-first, 320px → desktop) ── */
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+#root { width: 100%; max-width: 100%; min-height: 100dvh; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+img, video { height: auto; }
+pre, code { max-width: 100%; }
+pre { overflow-x: auto; }
+.break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+.min-h-dvh { min-height: 100vh; min-height: 100dvh; }
+.h-dvh { height: 100vh; height: 100dvh; }
+.max-h-dvh { max-height: 100vh; max-height: 100dvh; }
+
+/* Safe-area utilities (notch / home indicator / landscape cutouts) */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe-area { padding-bottom: env(safe-area-inset-bottom); }
+.pl-safe { padding-left: env(safe-area-inset-left); }
+.pr-safe { padding-right: env(safe-area-inset-right); }
+.sheet-pad-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+@media (min-width: 640px) {
+  .sheet-pad-x {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+}
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* Floating SOS + quick-dial group: clears the bottom nav (incl. safe
+   area) and tracks the centered app column on tablet/desktop. */
+.floating-actions {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  right: max(calc(1rem + env(safe-area-inset-right)), calc(50vw - 13rem));
+}
+@media (min-width: 768px) {
+  .floating-actions { right: max(1rem, calc(50vw - 20rem)); }
+}
+@media (max-height: 500px) {
+  .floating-actions { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
+/* Sync pill: safe-area aware, aligned to the app column on desktop */
+.sync-dot {
+  position: fixed;
+  z-index: 50;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  right: max(calc(0.75rem + env(safe-area-inset-right)), calc(50vw - 13.25rem));
+  max-width: calc(100vw - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+@media (min-width: 768px) {
+  .sync-dot { right: max(0.75rem, calc(50vw - 20.25rem)); }
+}
+
 body {
   background-color: #17102E;
   background-image:
@@ -30,7 +106,7 @@ body {
 }
 
 ::-webkit-scrollbar { width: 0; }
-.tab-content { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tab-content { overflow-y: auto; -webkit-overflow-scrolling: touch; min-width: 0; }
 .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
 /* Glass surfaces for existing cards */
@@ -42,7 +118,12 @@ body {
 /* Pink CTAs get dark plum text (readable, matches reference) */
 button.bg-emerald-500, a.bg-emerald-500, button.bg-emerald-600, a.bg-emerald-600 { color: #3B1530 !important; font-weight: 800; }
 .bg-emerald-500 { background-image: linear-gradient(135deg, #F7C8C8, #EE93A8); }
-input, textarea, select { font-family: inherit; }
+input, textarea, select { font-family: inherit; font-size: 16px; max-width: 100%; min-width: 0; }
+/* >=16px on touch devices prevents iOS focus zoom (beats text-sm utilities) */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']),
+  textarea, select { font-size: 16px !important; }
+}
 input:focus, textarea:focus, select:focus { outline: 2px solid rgba(103,215,232,.65); outline-offset: 1px; }
 input[type='range'] { accent-color: #F2A9B8; }
 input[type='checkbox'], input[type='radio'] { accent-color: #67D7E8; }
@@ -96,7 +177,10 @@ input[type='checkbox'], input[type='radio'] { accent-color: #67D7E8; }
 .zeno-typing-dot { animation: zeno-typing 1.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .urge-wave, .zeno-bob, .zeno-float, .zeno-shimmer, .zeno-node-pulse, .zeno-breathe, .glow-green { animation: none !important; }
+  .urge-wave, .zeno-bob, .zeno-float, .zeno-shimmer, .zeno-node-pulse, .zeno-breathe, .glow-green,
+  .sos-pulse-btn, .quickdial-pulse-btn { animation: none !important; }
+  .sheet-slide { animation-duration: .01ms !important; }
+  html { scroll-behavior: auto !important; }
   .zeno-pop, .zeno-card-in, .zeno-coin, .zeno-toast, .fade-in, .milestone-pop { animation-duration: .01ms !important; }
 }
 

@@ -28,7 +28,7 @@ function PrimaryButton({ children, onClick, ariaLabel }) {
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className="w-full font-extrabold text-lg transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-4"
+      className="w-full break-words px-4 py-3 text-base font-extrabold leading-tight transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-4 min-[360px]:text-lg"
       style={{
         minHeight: 64,
         borderRadius: 24,
@@ -46,7 +46,7 @@ function PrimaryButton({ children, onClick, ariaLabel }) {
 function OrbitProgress({ step }) {
   return (
     <div
-      className="flex items-center justify-center gap-0"
+      className="flex min-w-0 flex-1 items-center justify-center gap-0 px-1"
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={STEPS.length}
@@ -58,7 +58,7 @@ function OrbitProgress({ step }) {
           {i > 0 && (
             <span
               aria-hidden="true"
-              className="h-[3px] w-8 rounded-full sm:w-12"
+              className="h-[3px] min-w-[6px] flex-1 rounded-full"
               style={{ background: i <= step ? GOLD : 'rgba(255,255,255,0.18)' }}
             />
           )}
@@ -142,7 +142,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
   return (
     <div
-      className="fixed inset-0 z-[70] overflow-y-auto"
+      className="fixed inset-0 z-[70] overflow-x-clip overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to RecoverWell"
@@ -175,9 +175,9 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         ))}
       </div>
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-md flex-col px-5 pb-10 pt-5">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] min-[360px]:px-5">
         {/* top bar: back · progress · skip */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           {step > 0 ? (
             <button
               type="button"
@@ -189,7 +189,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               <span aria-hidden="true">←</span> Back
             </button>
           ) : (
-            <span style={{ minWidth: 76 }} aria-hidden="true" />
+            <span className="w-[68px] shrink-0" aria-hidden="true" />
           )}
           <OrbitProgress step={step} />
           <button
@@ -207,7 +207,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         {step === 0 && (
           <div key="welcome" className="zeno-card-in flex flex-1 flex-col">
             <h1
-              className="mt-6 text-center text-5xl font-extrabold tracking-tight"
+              className="mt-6 break-words text-center text-[40px] font-extrabold leading-tight tracking-tight min-[390px]:text-5xl"
               style={{
                 background: 'linear-gradient(92deg, #F7C8C8 0%, #EE93A8 45%, #67D7E8 100%)',
                 WebkitBackgroundClip: 'text',
@@ -222,12 +222,12 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             </p>
 
             {/* guide speech bubble */}
-            <div className="relative mt-7 flex items-end gap-3">
-              <div className="zeno-bob shrink-0">
+            <div className="relative mt-7 flex items-end gap-2 min-[390px]:gap-3">
+              <div className="zeno-bob w-16 shrink-0 min-[390px]:w-[86px]">
                 <Astronaut size={86} />
               </div>
               <div
-                className="relative flex-1 p-4"
+                className="relative min-w-0 flex-1 break-words p-4"
                 style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}
               >
                 <p className="text-[15px] font-semibold leading-relaxed" style={{ color: INK }}>
@@ -243,17 +243,17 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
             {/* hero scene */}
             <div className="relative mx-auto mt-4 w-full max-w-[340px]" aria-hidden="true">
-              <div className="zeno-float absolute -left-2 top-6">
+              <div className="zeno-float absolute left-0 top-6 w-16 min-[390px]:w-[84px]">
                 <Planet size={84} color="#B07CC6" />
               </div>
-              <div className="zeno-bob absolute -right-1 top-0" style={{ animationDelay: '0.6s' }}>
+              <div className="zeno-bob absolute right-0 top-0 w-14 min-[390px]:w-[72px]" style={{ animationDelay: '0.6s' }}>
                 <GuideMascot size={72} pose="cheer" />
               </div>
               <div className="flex items-end justify-center">
-                <div className="zeno-bob z-10 -mr-6">
+                <div className="zeno-bob z-10 -mr-4 w-[52%] max-w-[168px] min-w-0">
                   <Astronaut size={168} />
                 </div>
-                <div className="zeno-float" style={{ animationDelay: '0.4s' }}>
+                <div className="zeno-float w-[46%] max-w-[150px] min-w-0" style={{ animationDelay: '0.4s' }}>
                   <Rocket size={150} />
                 </div>
               </div>
@@ -295,7 +295,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               placeholder="What should we call you?"
               autoComplete="nickname"
               maxLength={24}
-              className="mt-2 w-full px-5 text-lg font-bold focus:outline-none focus-visible:ring-4"
+              className="mt-2 w-full min-w-0 max-w-full px-5 text-lg font-bold focus:outline-none focus-visible:ring-4"
               style={{
                 ...GLASS,
                 minHeight: 60,
@@ -309,7 +309,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             <p className="mt-7 text-sm font-extrabold uppercase tracking-wide" style={{ color: MUTED }}>
               Choose your traveller
             </p>
-            <div className="mt-3 grid grid-cols-4 gap-3" role="group" aria-label="Avatar choices">
+            <div className="mt-3 grid grid-cols-3 gap-2 min-[390px]:grid-cols-4 min-[390px]:gap-3" role="group" aria-label="Avatar choices">
               {AVATARS.map((a) => {
                 const selected = avatar === a.id;
                 return (
@@ -319,7 +319,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     onClick={() => setAvatar(a.id)}
                     aria-pressed={selected}
                     aria-label={`${a.label}${selected ? ', selected' : ''}`}
-                    className="relative flex flex-col items-center gap-1.5 rounded-[24px] px-1 py-3 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                    className="relative flex min-w-0 flex-col items-center gap-1.5 rounded-[24px] px-1 py-3 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                     style={{
                       ...GLASS,
                       minHeight: 44,
@@ -328,11 +328,11 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       '--tw-ring-color': 'rgba(103,215,232,0.7)',
                     }}
                   >
-                    <span className={selected ? 'zeno-pop' : undefined}>
+                    <span className={selected ? 'zeno-pop block w-full max-w-[56px]' : 'block w-full max-w-[56px]'}>
                       <AvatarArt id={a.id} size={56} />
                     </span>
                     <span
-                      className="text-xs font-extrabold leading-tight"
+                      className="max-w-full break-words text-center text-xs font-extrabold leading-tight"
                       style={{ color: selected ? CYAN : BODY }}
                     >
                       {a.label}
@@ -340,7 +340,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     {selected && (
                       <span
                         aria-hidden="true"
-                        className="absolute -right-1.5 -top-1.5 flex items-center justify-center rounded-full text-xs font-extrabold"
+                        className="absolute -right-1 -top-1 flex items-center justify-center rounded-full text-xs font-extrabold"
                         style={{ width: 24, height: 24, background: CYAN, color: PLUM }}
                       >
                         ✓
@@ -363,7 +363,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         {step === 2 && (
           <div key="bingo" className="zeno-card-in flex flex-1 flex-col">
             <div className="mt-7 flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-3xl font-extrabold leading-tight" style={{ color: INK }}>
                   Struggle Bingo
                 </h2>
@@ -381,7 +381,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3" role="group" aria-label="Struggles, choose up to 6">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Struggles, choose up to 6">
               {STRUGGLES.map((s) => {
                 const selected = picked.includes(s.id);
                 const full = !selected && picked.length >= MAX_STRUGGLES;
@@ -392,7 +392,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     onClick={() => toggleStruggle(s.id)}
                     aria-pressed={selected}
                     aria-label={`${s.label}${selected ? ', selected' : ''}${full ? ', board full' : ''}`}
-                    className="relative flex items-center gap-2.5 px-4 py-3.5 text-left transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-4"
+                    className="relative flex min-w-0 items-center gap-2 px-3 py-3.5 text-left transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-4 min-[390px]:gap-2.5 min-[390px]:px-4"
                     style={{
                       minHeight: 64,
                       borderRadius: 24,
@@ -404,15 +404,15 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       '--tw-ring-color': 'rgba(103,215,232,0.7)',
                     }}
                   >
-                    <span aria-hidden="true" className="text-2xl leading-none">
+                    <span aria-hidden="true" className="shrink-0 text-xl leading-none min-[390px]:text-2xl">
                       {s.icon}
                     </span>
-                    <span className="flex-1 text-[15px] font-extrabold leading-snug">{s.label}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug min-[390px]:text-[15px]">{s.label}</span>
                     {selected && (
                       <span
                         aria-hidden="true"
                         className="zeno-pop flex shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
-                        style={{ width: 26, height: 26, background: PLUM, color: CYAN }}
+                        style={{ width: 22, height: 22, background: PLUM, color: CYAN }}
                       >
                         ✓
                       </span>
@@ -441,7 +441,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         {/* ── (d) Planet-map reveal + how it works ────── */}
         {step === 3 && (
           <div key="planetmap" className="zeno-card-in flex flex-1 flex-col">
-            <h2 className="mt-7 text-3xl font-extrabold leading-tight" style={{ color: INK }}>
+            <h2 className="mt-7 break-words text-3xl font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: INK }}>
               Your planet map, {displayName}
             </h2>
             <p className="mt-2 text-[15px] font-semibold leading-relaxed" style={{ color: BODY }}>
@@ -450,7 +450,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             </p>
 
             {/* mini orbit reveal */}
-            <div className="relative mx-auto mt-5" style={{ width: 300, height: 300, maxWidth: '86vw' }} aria-hidden="true">
+            <div className="relative mx-auto mt-5 aspect-square" style={{ width: 'min(300px, 86vw)' }} aria-hidden="true">
               {[86, 60].map((size) => (
                 <span
                   key={size}
@@ -458,7 +458,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                   style={{ width: `${size}%`, height: `${size}%`, border: '2px dashed rgba(255,255,255,0.25)' }}
                 />
               ))}
-              <span className="zeno-float absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <span className="zeno-float absolute left-1/2 top-1/2 w-[36%] max-w-[104px] -translate-x-1/2 -translate-y-1/2">
                 <Planet size={104} />
               </span>
               {WORLDS.flatMap((w) => w.lessons.slice(0, 3).map((l) => ({ ...l, color: w.color }))).map((node, i, all) => {
@@ -482,7 +482,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                   </span>
                 );
               })}
-              <span className="zeno-bob absolute -right-1 bottom-0">
+              <span className="zeno-bob absolute bottom-0 right-0 w-12 min-[390px]:w-16">
                 <GuideMascot size={64} pose="point" />
               </span>
             </div>
@@ -491,7 +491,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               {WORLDS.map((w) => (
                 <li
                   key={w.id}
-                  className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold"
+                  className="flex max-w-full items-center gap-1.5 break-words rounded-full px-3 py-1.5 text-center text-[11px] font-extrabold"
                   style={{ ...GLASS, color: INK }}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: w.color }} aria-hidden="true" />
@@ -524,11 +524,11 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         {/* ── (e) First check-in ──────────────────────── */}
         {step === 4 && (
           <div key="firstcheckin" className="zeno-card-in flex flex-1 flex-col">
-            <div className="mt-6 flex items-end gap-3">
-              <div className="zeno-bob shrink-0">
+            <div className="mt-6 flex items-end gap-2 min-[390px]:gap-3">
+              <div className="zeno-bob w-14 shrink-0 min-[390px]:w-[72px]">
                 <GuideMascot size={72} pose="think" />
               </div>
-              <div className="flex-1 p-4" style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}>
+              <div className="min-w-0 flex-1 break-words p-4" style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}>
                 <p className="text-[15px] font-semibold leading-relaxed" style={{ color: INK }}>
                   One honest reading before lift-off: how strong is the pull
                   right now? There is no wrong number on this scanner.
@@ -536,7 +536,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               </div>
             </div>
 
-            <div className="mt-6 p-5" style={{ ...GLASS, borderRadius: 28 }}>
+            <div className="mt-6 p-4 min-[390px]:p-5" style={{ ...GLASS, borderRadius: 28 }}>
               <div className="flex items-end justify-between">
                 <p className="text-5xl font-extrabold leading-none" style={{ color: INK }} aria-live="polite">
                   {firstPull}<span className="text-xl" style={{ color: MUTED }}>/10</span>
@@ -560,7 +560,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                 style={{ accentColor: CYAN, minHeight: 44 }}
                 aria-valuetext={`${firstPull} of 10`}
               />
-              <div className="flex justify-between text-[11px] font-bold" style={{ color: MUTED }}>
+              <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[11px] font-bold" style={{ color: MUTED }}>
                 <span>0 · barely a whisper</span>
                 <span>10 · full gravity</span>
               </div>
@@ -577,7 +577,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleFirstTrigger(t)}
-                      className="rounded-full px-3.5 text-sm font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                      className="max-w-full break-words rounded-full px-3.5 py-2 text-left text-sm font-extrabold leading-tight transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                       style={{
                         minHeight: 44,
                         background: selected ? CYAN : 'rgba(255,255,255,0.08)',
@@ -632,7 +632,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
         {/* ── (d) Confirm ─────────────────────────────── */}
         {step === 5 && (
           <div key="confirm" className="zeno-card-in flex flex-1 flex-col">
-            <h2 className="mt-7 text-3xl font-extrabold leading-tight" style={{ color: INK }}>
+            <h2 className="mt-7 break-words text-3xl font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: INK }}>
               Ready for lift-off, {displayName}?
             </h2>
             <p className="mt-2 text-[15px] font-semibold leading-relaxed" style={{ color: BODY }}>
@@ -640,9 +640,9 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               can be changed later in Settings.
             </p>
 
-            <div className="mt-6 p-5" style={{ ...GLASS, borderRadius: 32 }}>
-              <div className="flex items-center gap-4">
-                <div className="zeno-breathe shrink-0">
+            <div className="mt-6 p-4 min-[390px]:p-5" style={{ ...GLASS, borderRadius: 32 }}>
+              <div className="flex items-center gap-3 min-[390px]:gap-4">
+                <div className="zeno-breathe w-16 shrink-0 min-[390px]:w-[84px]">
                   <AvatarArt id={avatar} size={84} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -725,11 +725,11 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                 {firstCheckIn.triggers.length ? ` · ${firstCheckIn.triggers.join(', ')}` : ''}
               </p>
             )}
-            <div className="relative mx-auto mt-6" aria-hidden="true">
-              <div className="zeno-float">
+            <div className="relative mx-auto mt-6 w-full max-w-[200px]" aria-hidden="true">
+              <div className="zeno-float mx-auto w-[104px] max-w-[56%]">
                 <Rocket size={104} />
               </div>
-              <div className="zeno-bob absolute -right-16 top-2" style={{ animationDelay: '0.5s' }}>
+              <div className="zeno-bob absolute right-0 top-2 w-12 min-[390px]:w-14" style={{ animationDelay: '0.5s' }}>
                 <GuideMascot size={56} pose="wave" />
               </div>
             </div>

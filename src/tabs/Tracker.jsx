@@ -127,18 +127,18 @@ export default function Tracker({ userData, onUpdateUser }) {
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black text-white">Orbit log</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Orbit log</h1>
           <p className="text-[#A79BCB] text-sm font-semibold">Mission telemetry · day {elapsed.days} in orbit</p>
         </div>
-        <Rocket size={72} className="zeno-bob shrink-0" />
+        <Rocket size={72} className="zeno-bob h-auto w-[56px] shrink-0 min-[390px]:w-[72px]" />
       </div>
 
       {/* Section tabs */}
       <div className="grid grid-cols-5 bg-white/[0.08] backdrop-blur rounded-[24px] p-1 gap-0.5 border border-white/10" role="tablist" aria-label="Orbit log sections">
         {sections.map((s, i) => (
           <button key={s} onClick={() => setActiveSection(s)} role="tab" aria-selected={activeSection === s}
-            className={`min-h-[44px] py-2 rounded-2xl text-xs font-extrabold transition-all ${activeSection === s ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
+            className={`min-h-[44px] min-w-0 break-words rounded-2xl px-0.5 py-2 text-xs font-extrabold leading-tight transition-all ${activeSection === s ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
             style={activeSection === s ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}>
             {sectionLabels[i]}
           </button>
@@ -148,17 +148,17 @@ export default function Tracker({ userData, onUpdateUser }) {
       {/* ── Timer ──────────────────────────────────────────── */}
       {activeSection === 'timer' && (
         <div className="space-y-4">
-          <div className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-6 border border-white/15 text-center">
-            <div className="pointer-events-none absolute -left-5 -top-5 opacity-80" aria-hidden="true"><Planet size={92} color="#F2A9B8" className="zeno-float" /></div>
+          <div className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] border border-white/15 p-5 text-center min-[390px]:p-6">
+            <div className="pointer-events-none absolute -left-5 -top-5 opacity-80" aria-hidden="true"><Planet size={92} color="#F2A9B8" className="zeno-float h-auto w-[76px] max-w-full min-[390px]:w-[92px]" /></div>
             <div className="flex items-center justify-center gap-2 mb-4">
               <Clock className="w-4 h-4 text-[#F2A9B8]" />
               <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em]">Live mission clock · sober</p>
             </div>
-            <div className="relative text-7xl font-black text-white mb-2" aria-label={`${elapsed.days} days, ${elapsed.hours} hours sober`}>{elapsed.days}</div>
+            <div className="relative mb-2 break-words text-6xl font-black text-white [overflow-wrap:anywhere] min-[390px]:text-7xl" aria-label={`${elapsed.days} days, ${elapsed.hours} hours sober`}>{elapsed.days}</div>
             <div className="text-[#F2A9B8] text-lg font-extrabold mb-4">days in orbit</div>
-            <div className="flex justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-2 min-[390px]:gap-3">
               {[{ val: pad(elapsed.hours), label:'HRS' }, { val: pad(elapsed.minutes), label:'MIN' }, { val: pad(elapsed.seconds), label:'SEC' }].map(({ val, label }) => (
-                <div key={label} className="bg-white/10 border border-white/10 rounded-[24px] px-4 py-3 min-w-[64px]">
+                <div key={label} className="min-w-[64px] max-w-[96px] flex-1 rounded-[24px] border border-white/10 bg-white/10 px-2 py-3 min-[390px]:px-4">
                   <div className="text-2xl font-bold text-white font-mono">{val}</div>
                   <div className="text-[#A79BCB] text-xs mt-0.5">{label}</div>
                 </div>
@@ -166,14 +166,14 @@ export default function Tracker({ userData, onUpdateUser }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
-              <div className="flex items-center gap-2 mb-2"><DollarSign className="w-4 h-4 text-[#8FE3B0]" /><p className="text-[#C9C2E0] text-xs font-medium">Fuel saved</p></div>
-              <p className="text-2xl font-bold text-[#8FE3B0]">${moneySaved.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+            <div className="min-w-0 rounded-[24px] border border-white/10 bg-white/[0.08] p-4 backdrop-blur">
+              <div className="mb-2 flex items-center gap-2"><DollarSign className="w-4 h-4 text-[#8FE3B0]" /><p className="text-[#C9C2E0] text-xs font-medium">Fuel saved</p></div>
+              <p className="break-words text-xl font-bold text-[#8FE3B0] [overflow-wrap:anywhere] min-[390px]:text-2xl">${moneySaved.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             </div>
-            <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
-              <div className="flex items-center gap-2 mb-2"><Activity className="w-4 h-4 text-[#67D7E8]" /><p className="text-[#C9C2E0] text-xs font-medium">Saved this week</p></div>
-              <p className="text-2xl font-bold text-[#67D7E8]">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
+            <div className="min-w-0 rounded-[24px] border border-white/10 bg-white/[0.08] p-4 backdrop-blur">
+              <div className="mb-2 flex items-center gap-2"><Activity className="w-4 h-4 text-[#67D7E8]" /><p className="text-[#C9C2E0] text-xs font-medium">Saved this week</p></div>
+              <p className="break-words text-xl font-bold text-[#67D7E8] [overflow-wrap:anywhere] min-[390px]:text-2xl">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
             </div>
           </div>
 
@@ -182,7 +182,7 @@ export default function Tracker({ userData, onUpdateUser }) {
             <p className="text-white text-sm font-extrabold">Course correction</p>
             <p className="text-[#C9C2E0] text-xs leading-relaxed font-semibold">Had a slip? It doesn't erase your progress, your skills, or your history — every orbit so far still happened. Reset the clock when you're ready, keep your history, and note what you learned. Steering back is the mission.</p>
             {!showRelapse ? (
-              <button onClick={() => setShowRelapse(true)} className="w-full bg-white/10 hover:bg-white/20 text-[#E3DEF5] py-2.5 rounded-[24px] text-sm font-medium transition-all">
+              <button onClick={() => setShowRelapse(true)} className="min-h-[48px] w-full break-words rounded-[24px] bg-white/10 px-3 py-2.5 text-sm font-medium text-[#E3DEF5] transition-all hover:bg-white/20">
                 Reset my clock — keep my history
               </button>
             ) : (
@@ -190,17 +190,17 @@ export default function Tracker({ userData, onUpdateUser }) {
                 <div>
                   <label className="text-[#C9C2E0] text-xs font-medium mb-1.5 block">New launch date</label>
                   <input type="date" value={relapseDate} max={new Date().toISOString().slice(0, 10)} onChange={e => setRelapseDate(e.target.value)}
-                    className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2 text-white text-sm focus:outline-none focus:border-[#67D7E8]" />
+                    className="min-h-[48px] w-full min-w-0 rounded-[24px] border border-white/15 bg-white/10 px-3 py-2 text-base text-white focus:border-[#67D7E8] focus:outline-none" />
                 </div>
                 <div>
                   <label className="text-[#C9C2E0] text-xs font-medium mb-1.5 block">What did you learn? (optional)</label>
                   <textarea value={relapseLearned} onChange={e => setRelapseLearned(e.target.value)} rows={3}
                     placeholder="What pulled you off course? What support or plan helps next time?"
-                    className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2.5 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8] text-sm resize-none" />
+                    className="w-full min-w-0 resize-none rounded-[24px] border border-white/15 bg-white/10 px-3 py-2.5 text-base text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none" />
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={confirmRelapse} className="min-h-[48px] flex-1 py-2.5 rounded-[24px] text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Steer back on course</button>
-                  <button onClick={() => setShowRelapse(false)} className="px-4 bg-white/10 text-[#E3DEF5] rounded-[24px] text-sm">Cancel</button>
+                <div className="flex flex-col gap-2 min-[390px]:flex-row">
+                  <button onClick={confirmRelapse} className="min-h-[48px] min-w-0 flex-1 break-words px-3 py-2.5 rounded-[24px] text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Steer back on course</button>
+                  <button onClick={() => setShowRelapse(false)} className="min-h-[48px] shrink-0 rounded-[24px] bg-white/10 px-4 text-sm text-[#E3DEF5]">Cancel</button>
                 </div>
               </div>
             )}
@@ -208,7 +208,7 @@ export default function Tracker({ userData, onUpdateUser }) {
               <div className="pt-3 border-t border-white/10 space-y-1">
                 <p className="text-[#A79BCB] text-xs font-medium">Past course corrections (history kept, always)</p>
                 {[...userData.relapseHistory].reverse().map((r, i) => (
-                  <p key={i} className="text-[#C9C2E0] text-xs">
+                  <p key={i} className="break-words text-[#C9C2E0] text-xs [overflow-wrap:anywhere]">
                     {new Date(r.date).toLocaleDateString()} — after {r.daysSober} {r.daysSober === 1 ? 'day' : 'days'} in orbit{r.learned ? `: ${r.learned}` : ''}
                   </p>
                 ))}
@@ -218,7 +218,7 @@ export default function Tracker({ userData, onUpdateUser }) {
 
           <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
             <p className="text-[#C9C2E0] text-xs font-medium uppercase tracking-wide mb-1">Year of fuel saved</p>
-            <p className="text-3xl font-black text-[#F6C453]">${(parseFloat(userData.dailyCost||0)*365).toLocaleString()}/yr</p>
+            <p className="break-words text-2xl font-black text-[#F6C453] [overflow-wrap:anywhere] min-[390px]:text-3xl">${(parseFloat(userData.dailyCost||0)*365).toLocaleString()}/yr</p>
             <p className="text-[#A79BCB] text-xs mt-1">Based on ${userData.dailyCost}/day</p>
           </div>
         </div>
@@ -228,16 +228,16 @@ export default function Tracker({ userData, onUpdateUser }) {
       {activeSection === 'milestones' && (
         <div className="space-y-3">
           <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
-            <Chest size={74} locked={!nextMilestone} className="zeno-float shrink-0" />
-            <div>
+            <Chest size={74} locked={!nextMilestone} className="zeno-float h-auto w-[58px] shrink-0 min-[390px]:w-[74px]" />
+            <div className="min-w-0 flex-1">
               <p className="text-white font-extrabold">{earnedMilestones.length} of {MILESTONES.length} planets reached</p>
               <p className="text-[#C9C2E0] text-xs font-semibold leading-relaxed">{nextMilestone ? `${nextMilestone.label} is ${nextMilestone.days - elapsed.days} ${nextMilestone.days - elapsed.days === 1 ? 'day' : 'days'} ahead. Keep steering, traveler.` : 'Every planet on this chart reached. Extraordinary flying.'}</p>
             </div>
           </div>
           {nextMilestone && (
             <div className="bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-center gap-3">
-              <StarMascot size={54} className="zeno-bob shrink-0" />
-              <div>
+              <StarMascot size={54} className="zeno-bob h-auto w-[46px] shrink-0 min-[390px]:w-[54px]" />
+              <div className="min-w-0 flex-1">
                 <p className="text-[#F6C453] text-xs font-black uppercase tracking-wide">Next planet</p>
                 <p className="text-white font-semibold">{nextMilestone.label}</p>
                 <p className="text-[#C9C2E0] text-xs">{nextMilestone.days - elapsed.days} days away</p>
@@ -247,18 +247,18 @@ export default function Tracker({ userData, onUpdateUser }) {
           {MILESTONES.map(m => {
             const earned = elapsed.days >= m.days;
             return (
-              <div key={m.days} className={`flex items-center gap-4 p-4 rounded-[28px] border transition-all ${earned ? 'bg-white/10 border-[#67D7E8]/40 milestone-pop' : 'bg-white/[0.06] border-white/10 opacity-60'}`}>
+              <div key={m.days} className={`flex items-center gap-3 rounded-[28px] border p-3 transition-all min-[390px]:gap-4 min-[390px]:p-4 ${earned ? 'bg-white/10 border-[#67D7E8]/40 milestone-pop' : 'bg-white/[0.06] border-white/10 opacity-60'}`}>
                 <div className="relative shrink-0" aria-hidden="true">
-                  <Planet size={52} color={earned ? ['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][MILESTONES.indexOf(m) % 5] : '#5E4E8C'} />
+                  <Planet size={52} className="h-auto w-[44px] min-[390px]:w-[52px]" color={earned ? ['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][MILESTONES.indexOf(m) % 5] : '#5E4E8C'} />
                   {!earned && <span className="absolute inset-0 flex items-center justify-center"><Lock className="w-4 h-4 text-white/80" /></span>}
                 </div>
-                <div className="flex-1">
-                  <p className={`font-semibold ${earned ? 'text-white' : 'text-[#A79BCB]'}`}>{m.label}</p>
-                  <p className="text-[#C9C2E0] text-xs">{m.desc}</p>
+                <div className="min-w-0 flex-1">
+                  <p className={`break-words font-semibold ${earned ? 'text-white' : 'text-[#A79BCB]'}`}>{m.label}</p>
+                  <p className="break-words text-[#C9C2E0] text-xs">{m.desc}</p>
                 </div>
                 {earned
-                  ? <span className="flex items-center gap-1 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]"><Check className="w-3.5 h-3.5" /> Reached</span>
-                  : <span className="text-[11px] font-extrabold text-[#A79BCB]">{m.days - elapsed.days}d out</span>}
+                  ? <span className="flex shrink-0 items-center gap-1 rounded-full border border-[#67D7E8]/40 bg-[#67D7E8]/15 px-2.5 py-1 text-center text-[11px] font-extrabold text-[#67D7E8]"><Check className="w-3.5 h-3.5" /> Reached</span>
+                  : <span className="shrink-0 text-right text-[11px] font-extrabold text-[#A79BCB]">{m.days - elapsed.days}d out</span>}
               </div>
             );
           })}
@@ -270,7 +270,7 @@ export default function Tracker({ userData, onUpdateUser }) {
         <div className="space-y-3">
           <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-3 border border-white/10">
             <p className="text-[#C9C2E0] text-xs font-black uppercase tracking-wide mb-1">Today's quests</p>
-            <p className="text-white font-extrabold text-sm">{habits.length === 0 ? 'No quests yet — add your first below' : doneToday === habits.length ? `All ${habits.length} quests complete. Stellar flying ✦` : `${doneToday} / ${habits.length} quests complete`}</p>
+            <p className="break-words text-white font-extrabold text-sm">{habits.length === 0 ? 'No quests yet — add your first below' : doneToday === habits.length ? `All ${habits.length} quests complete. Stellar flying ✦` : `${doneToday} / ${habits.length} quests complete`}</p>
             <div className="mt-2 h-2.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={habits.length ? Math.round((doneToday / habits.length) * 100) : 0} aria-valuemin={0} aria-valuemax={100} aria-label="Daily quest progress">
               <div className="h-full rounded-full transition-all duration-700" style={{ width: `${habits.length ? (doneToday / habits.length) * 100 : 0}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
             </div>
@@ -280,7 +280,7 @@ export default function Tracker({ userData, onUpdateUser }) {
             const done = isHabitDoneToday(habit.id);
             const streak = getStreak(habit.id, userData.habitLog);
             return (
-              <div key={habit.id} className={`flex items-center gap-3 p-4 rounded-[24px] border transition-all ${done ? 'bg-white/[0.08] backdrop-blur border-white/15' : 'bg-white/[0.08] backdrop-blur border-white/10'}`}>
+              <div key={habit.id} className={`flex items-center gap-2 rounded-[24px] border p-3 transition-all min-[390px]:gap-3 min-[390px]:p-4 ${done ? 'bg-white/[0.08] backdrop-blur border-white/15' : 'bg-white/[0.08] backdrop-blur border-white/10'}`}>
                 <button
                   onClick={() => toggleHabit(habit.id)}
                   aria-label={`${done ? 'Mark quest not done' : 'Complete quest'}: ${habit.name}`}
@@ -289,9 +289,9 @@ export default function Tracker({ userData, onUpdateUser }) {
                 >
                   {done && <Check className="w-5 h-5 text-[#12303A]" strokeWidth={3.5} />}
                 </button>
-                <span className="text-xl">{habit.emoji}</span>
-                <div className="flex-1">
-                  <span className={`font-bold text-sm ${done ? 'text-[#A8E6F2]' : 'text-white'}`}>{habit.name}</span>
+                <span className="shrink-0 text-xl">{habit.emoji}</span>
+                <div className="min-w-0 flex-1">
+                  <span className={`break-words font-bold text-sm [overflow-wrap:anywhere] ${done ? 'text-[#A8E6F2]' : 'text-white'}`}>{habit.name}</span>
                   {streak > 0 && (
                     <div className="flex items-center gap-1 mt-0.5">
                       <Star className="w-3.5 h-3.5 text-[#F6C453]" fill="#F6C453" />
@@ -311,12 +311,12 @@ export default function Tracker({ userData, onUpdateUser }) {
               <input
                 type="text" value={newHabit} onChange={e => { setNewHabit(e.target.value); setHabitError(''); }}
                 placeholder="Quest name… e.g. Morning walk" aria-label="New quest name" autoFocus onKeyDown={e => e.key === 'Enter' && addHabit()}
-                className="w-full bg-white/10 border border-white/15 rounded-2xl px-3 py-2 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8]"
+                className="min-h-[48px] w-full min-w-0 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-base text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none"
               />
               {habitError && <p className="text-[#FF9E9E] text-xs" role="alert">{habitError}</p>}
-              <div className="flex gap-2">
-                <button onClick={addHabit} className="min-h-[48px] flex-1 py-2 rounded-2xl text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Add quest</button>
-                <button onClick={() => setAddingHabit(false)} className="px-4 bg-white/10 text-[#E3DEF5] rounded-2xl text-sm">Cancel</button>
+              <div className="flex flex-col gap-2 min-[390px]:flex-row">
+                <button onClick={addHabit} className="min-h-[48px] min-w-0 flex-1 break-words px-3 py-2 rounded-2xl text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Add quest</button>
+                <button onClick={() => setAddingHabit(false)} className="min-h-[48px] shrink-0 rounded-2xl bg-white/10 px-4 text-sm text-[#E3DEF5]">Cancel</button>
               </div>
             </div>
           ) : (
@@ -345,7 +345,7 @@ export default function Tracker({ userData, onUpdateUser }) {
             const isCurrent = elapsed.days >= bounds[i] && (i === bounds.length - 1 || elapsed.days < bounds[i + 1]);
             return (
               <div key={stage.phase} className={`zeno-card-in rounded-[28px] border p-4 ${c.bg} ${isCurrent ? 'border-[#67D7E8]/60' : c.border}`} style={{ animationDelay: `${i * 70}ms` }}>
-                {isCurrent && <p className="mb-2 inline-block rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/50 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]">You are in this sector · day {elapsed.days}</p>}
+                {isCurrent && <p className="mb-2 inline-block max-w-full break-words rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/50 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]">You are in this sector · day {elapsed.days}</p>}
                 <div className="flex items-center gap-2 mb-2">
                   <div className={`w-2 h-2 rounded-full ${c.dot}`} />
                   <span className={`text-xs font-semibold uppercase tracking-wide ${c.text}`}>{stage.phase}</span>
@@ -353,7 +353,7 @@ export default function Tracker({ userData, onUpdateUser }) {
                 <p className="text-white font-semibold mb-2">{stage.title}</p>
                 <ul className="space-y-1 mb-3">
                   {stage.symptoms.map(s => (
-                    <li key={s} className="text-[#E3DEF5] text-xs flex items-start gap-1.5">
+                    <li key={s} className="flex items-start gap-1.5 break-words text-[#E3DEF5] text-xs">
                       <span className="mt-1 w-1 h-1 rounded-full bg-[#9A92B8] flex-shrink-0" />{s}
                     </li>
                   ))}

@@ -25,7 +25,7 @@ const MUTED = '#C4BBDE';
 
 function Shell({ label, children, style }) {
   return (
-    <section className="zeno-card-in p-5" style={{ ...FONT, ...GLASS, color: INK, ...style }} aria-label={label}>
+    <section className="zeno-card-in min-w-0 max-w-full p-4 min-[390px]:p-5" style={{ ...FONT, ...GLASS, color: INK, ...style }} aria-label={label}>
       {children}
     </section>
   );
@@ -38,7 +38,7 @@ export function ZenoSkeleton({ rows = 3, label = 'Loading your orbit…' }) {
     <div role="status" aria-label={label} style={FONT}>
       <div className="flex items-center gap-3">
         <span className="zeno-skeleton-star" aria-hidden="true" />
-        <span className="text-sm font-extrabold" style={{ color: BODY }}>{label}</span>
+        <span className="min-w-0 break-words text-sm font-extrabold leading-snug" style={{ color: BODY }}>{label}</span>
       </div>
       <div className="mt-4 space-y-3" aria-hidden="true">
         {Array.from({ length: rows }, (_, i) => (
@@ -53,13 +53,13 @@ export function ZenoEmpty({ title = 'Nothing in this orbit yet', body, actionLab
   return (
     <div className="flex flex-col items-center px-4 py-6 text-center" style={FONT}>
       <div className="zeno-float"><GuideMascot size={76} pose="sleep" /></div>
-      <p className="mt-3 text-base font-black" style={{ color: INK }}>{title}</p>
-      {body && <p className="mt-1 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>}
+      <p className="mt-3 max-w-full break-words text-base font-black leading-tight" style={{ color: INK }}>{title}</p>
+      {body && <p className="mt-1 w-full max-w-xs break-words text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>}
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 flex min-h-[48px] items-center justify-center px-6 text-sm font-extrabold transition active:scale-[0.98]"
+          className="mt-4 flex min-h-[48px] max-w-full items-center justify-center break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           {actionLabel}
@@ -74,12 +74,12 @@ export function ZenoError({ title = 'A little space static', body = 'Something d
     <div className="flex flex-col items-center px-4 py-6 text-center" style={FONT} role="alert">
       <div className="zeno-bob"><Astronaut size={76} /></div>
       <p className="mt-3 text-base font-black" style={{ color: INK }}>{title}</p>
-      <p className="mt-1 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>
+      <p className="mt-1 w-full max-w-xs break-words text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 flex min-h-[48px] items-center justify-center gap-2 px-6 text-sm font-extrabold transition active:scale-[0.98]"
+          className="mt-4 flex min-h-[48px] max-w-full items-center justify-center gap-2 break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           <RotateCcw size={16} /> Try again
@@ -211,18 +211,18 @@ export function GuidedAudio({
 
   return (
     <Shell label={title}>
-      <div className="flex items-start gap-4">
-        <div className={playing ? 'zeno-breathe shrink-0' : 'zeno-float shrink-0'}>
+      <div className="flex items-start gap-3 min-[390px]:gap-4">
+        <div className={`${playing ? 'zeno-breathe' : 'zeno-float'} w-14 shrink-0 min-[390px]:w-[72px]`}>
           <Planet size={72} />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#67D7E8' }}>Guided audio lesson</p>
-          <h3 className="mt-1 text-xl font-black leading-tight">{title}</h3>
-          <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{subtitle}</p>
+          <h3 className="mt-1 break-words text-xl font-black leading-tight [overflow-wrap:anywhere]">{title}</h3>
+          <p className="mt-1 break-words text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{subtitle}</p>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-2.5 min-[390px]:gap-3">
         <button
           type="button"
           onClick={toggle}
@@ -234,11 +234,11 @@ export function GuidedAudio({
           {finished ? <RotateCcw size={22} /> : playing ? <Pause size={22} /> : <Play size={22} />}
         </button>
         <div className="min-w-0 flex-1">
-          <div className="flex h-9 items-center gap-[3px]" aria-hidden="true">
+          <div className="flex h-9 min-w-0 items-center gap-[2px] overflow-hidden min-[390px]:gap-[3px]" aria-hidden="true">
             {bars.map((h, i) => (
               <span
                 key={i}
-                className={playing ? 'zeno-wave-bar inline-block w-[3px] shrink-0 rounded-full' : 'inline-block w-[3px] shrink-0 rounded-full'}
+                className={`${playing ? 'zeno-wave-bar ' : ''}inline-block w-[3px] shrink-0 rounded-full ${i >= 12 ? 'hidden min-[390px]:inline-block' : ''}`}
                 style={{
                   height: `${Math.round(h * 32)}px`,
                   background: (i / bars.length) * 100 <= pct ? '#67D7E8' : 'rgba(255,255,255,0.3)',
@@ -247,7 +247,7 @@ export function GuidedAudio({
               />
             ))}
           </div>
-          <div className="mt-1 flex justify-between text-[11px] font-extrabold tabular-nums" style={{ color: MUTED }}>
+          <div className="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] font-extrabold tabular-nums" style={{ color: MUTED }}>
             <span>{fmt(elapsed)}</span>
             <span>{finished ? 'Complete' : playing ? 'Breathing with you…' : 'Paused'} · {fmt(durationSec)}</span>
           </div>
@@ -256,7 +256,7 @@ export function GuidedAudio({
           type="button"
           onClick={() => { const next = !muted; setMuted(next); if (next) stopAudio(); else if (playing) startAudio(true); }}
           aria-pressed={muted}
-          className="min-h-[44px] shrink-0 rounded-full px-3 text-xs font-extrabold transition active:scale-95"
+          className="min-h-[44px] shrink-0 break-words rounded-full px-2.5 py-2 text-center text-[11px] font-extrabold leading-tight transition active:scale-95 min-[390px]:px-3 min-[390px]:text-xs"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', color: BODY }}
         >
           {muted ? 'Tones off' : 'Tones on'}
@@ -276,7 +276,7 @@ export function GuidedAudio({
         {lines.map((line, i) => (
           <p
             key={i}
-            className="rounded-2xl px-3.5 py-2 text-sm font-semibold leading-relaxed transition-all"
+            className="break-words rounded-2xl px-3.5 py-2 text-sm font-semibold leading-relaxed transition-all [overflow-wrap:anywhere]"
             style={i === activeLine && (playing || elapsed > 0)
               ? { background: 'rgba(103,215,232,0.14)', border: '1px solid rgba(103,215,232,0.4)', color: INK }
               : { color: i < activeLine ? BODY : MUTED, border: '1px solid transparent' }}
@@ -333,12 +333,12 @@ export function StoryCards({ stories = DEFAULT_STORIES, onRead }) {
 
   return (
     <Shell label="Stories from the journey">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#F2A9B8' }}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="min-w-0 break-words text-[11px] font-black uppercase leading-snug tracking-[0.2em]" style={{ color: '#F2A9B8' }}>
           Stories from the journey
         </p>
         <span
-          className="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide"
+          className="max-w-full break-words rounded-full px-2.5 py-1 text-center text-[10px] font-black uppercase leading-tight tracking-wide"
           style={{ background: 'rgba(246,196,83,0.16)', border: '1px solid rgba(246,196,83,0.45)', color: '#F6C453' }}
         >
           Illustrative — not real testimonials
@@ -347,15 +347,15 @@ export function StoryCards({ stories = DEFAULT_STORIES, onRead }) {
 
       <div key={idx} className="zeno-card-in mt-4">
         <div className="flex items-center gap-3">
-          <div className="zeno-float shrink-0"><StarMascot size={52} /></div>
-          <div className="min-w-0">
-            <h3 className="text-lg font-black leading-tight">{story.title}</h3>
-            <p className="text-xs font-bold" style={{ color: MUTED }}>
+          <div className="zeno-float w-11 shrink-0 min-[390px]:w-[52px]"><StarMascot size={52} /></div>
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words text-lg font-black leading-tight [overflow-wrap:anywhere]">{story.title}</h3>
+            <p className="break-words text-xs font-bold leading-snug" style={{ color: MUTED }}>
               {story.name}{story.tag ? ` · ${story.tag}` : ''}
             </p>
           </div>
         </div>
-        <p className="mt-3 text-[15px] font-semibold leading-relaxed" style={{ color: BODY }}>{story.body}</p>
+        <p className="mt-3 break-words text-[15px] font-semibold leading-relaxed [overflow-wrap:anywhere]" style={{ color: BODY }}>{story.body}</p>
         <p className="mt-3 text-[11px] font-semibold leading-relaxed" style={{ color: MUTED }}>
           A made-up example written for RecoverWell to show what coping can look like —
           not a real person’s story or a promise of results.
@@ -370,7 +370,7 @@ export function StoryCards({ stories = DEFAULT_STORIES, onRead }) {
         >
           <ChevronLeft size={19} />
         </button>
-        <div className="flex gap-1.5" aria-hidden="true">
+        <div className="flex min-w-0 flex-1 flex-wrap justify-center gap-1.5 px-2" aria-hidden="true">
           {list.map((_, i) => (
             <span key={i} className="h-2 rounded-full transition-all" style={{ width: i === idx ? 22 : 8, background: i === idx ? '#F2A9B8' : 'rgba(255,255,255,0.25)' }} />
           ))}
@@ -434,11 +434,11 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
   return (
     <Shell label="Your week in orbit">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#67D7E8' }}>Weekly report</p>
+        <div className="min-w-0">
+          <p className="break-words text-[11px] font-black uppercase leading-snug tracking-[0.2em]" style={{ color: '#67D7E8' }}>Weekly report</p>
           <h3 className="mt-1 text-xl font-black leading-tight">Your week in orbit</h3>
         </div>
-        <div className="zeno-float shrink-0"><Astronaut size={54} /></div>
+        <div className="zeno-float w-11 shrink-0 min-[390px]:w-[54px]"><Astronaut size={54} /></div>
       </div>
 
       {weekCount === 0 ? (
@@ -451,7 +451,7 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
           <div className="mt-5 flex items-end justify-between gap-2" role="img"
             aria-label={`Daily average pull this week: ${bars.map((b) => b.avg === null ? 'no check-in' : `${b.avg.toFixed(1)} of 10`).join(', ')}`}>
             {bars.map((b, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+              <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                 <span className="text-[10px] font-extrabold tabular-nums" style={{ color: b.avg === null ? MUTED : '#F6C453' }}>
                   {b.avg === null ? '·' : b.avg.toFixed(0)}
                 </span>
@@ -479,21 +479,21 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
         </>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
         {[
           [`${weekCount}`, 'check-ins this week'],
           [avgPull === null ? '—' : `${avgPull}/10`, 'average pull'],
           [`${lessonCount}`, 'lessons & missions done'],
           [`Lv ${level.level} · ${Number(xp) || 0} XP`, `${level.pct}% to next level`],
         ].map(([big, small]) => (
-          <div key={small} className="p-3.5 text-center" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20 }}>
-            <p className="text-lg font-black leading-tight">{big}</p>
+          <div key={small} className="min-w-0 break-words p-3 text-center min-[390px]:p-3.5" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20 }}>
+            <p className="break-words text-base font-black leading-tight min-[390px]:text-lg">{big}</p>
             <p className="mt-0.5 text-[11px] font-bold" style={{ color: MUTED }}>{small}</p>
           </div>
         ))}
       </div>
 
-      <p className="mt-4 text-sm font-semibold leading-relaxed" style={{ color: BODY }}>
+      <p className="mt-4 break-words text-sm font-semibold leading-relaxed [overflow-wrap:anywhere]" style={{ color: BODY }}>
         {topTrigger
           ? <>Most-spotted trigger this week: <strong style={{ color: INK }}>{topTrigger}</strong>. Knowing its orbit is half of steering around it.</>
           : 'No triggers spotted this week — or none logged. Either way, the map gets clearer with every check-in.'}
@@ -539,7 +539,7 @@ export function ShareCard({ name, days = 0, xp = 0, level, message, onShare }) {
   return (
     <Shell label="Share your progress">
       <div
-        className="relative overflow-hidden p-5 text-center"
+        className="relative overflow-hidden p-4 text-center min-[390px]:p-5"
         style={{
           borderRadius: 24,
           background: 'linear-gradient(150deg,#4B2E83 0%,#241447 55%,#173F4A 100%)',
@@ -552,12 +552,12 @@ export function ShareCard({ name, days = 0, xp = 0, level, message, onShare }) {
           ))}
         </span>
         <div className="relative flex flex-col items-center">
-          <div className="zeno-bob"><Astronaut size={84} /></div>
+          <div className="zeno-bob w-[72px] max-w-full min-[390px]:w-[84px]"><Astronaut size={84} /></div>
           <p className="mt-2 text-[11px] font-black uppercase tracking-[0.22em]" style={{ color: '#A8E9F2' }}>RecoverWell</p>
-          <p className="mt-1 text-3xl font-black leading-tight">
+          <p className="mt-1 break-words text-[28px] font-black leading-tight min-[390px]:text-3xl">
             {days} {days === 1 ? 'day' : 'days'} in orbit
           </p>
-          <p className="mt-1 text-sm font-bold" style={{ color: BODY }}>
+          <p className="mt-1 max-w-full break-words text-sm font-bold leading-snug [overflow-wrap:anywhere]" style={{ color: BODY }}>
             {name ? `${name} · ` : ''}Level {lvl} · {xp} XP
           </p>
           <p className="mt-2 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: BODY }}>
@@ -565,17 +565,17 @@ export function ShareCard({ name, days = 0, xp = 0, level, message, onShare }) {
           </p>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
         <button
           type="button" onClick={share}
-          className="flex min-h-[52px] items-center justify-center gap-2 text-sm font-extrabold transition active:scale-[0.98]"
+          className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           <Share2 size={17} /> Share
         </button>
         <button
           type="button" onClick={copy} aria-live="polite"
-          className="flex min-h-[52px] items-center justify-center gap-2 text-sm font-extrabold transition active:scale-[0.98]"
+          className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 24, color: INK }}
         >
           {copied ? <><Check size={17} style={{ color: '#5ED6A5' }} /> Copied!</> : <><Copy size={17} /> Copy text</>}
@@ -602,16 +602,16 @@ export function HealingTimeline({ days = 0, milestones = MILESTONE_CHESTS }) {
   return (
     <Shell label="Healing timeline">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#F6C453' }}>Healing timeline</p>
-          <h3 className="mt-1 text-xl font-black leading-tight">Day {safeDays} — still steering</h3>
+        <div className="min-w-0">
+          <p className="break-words text-[11px] font-black uppercase leading-snug tracking-[0.2em]" style={{ color: '#F6C453' }}>Healing timeline</p>
+          <h3 className="mt-1 break-words text-xl font-black leading-tight">Day {safeDays} — still steering</h3>
           <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: BODY }}>
             {next
               ? `${next - safeDays} ${next - safeDays === 1 ? 'day' : 'days'} to your ${next}-day chest.`
               : 'Every milestone chest reached. Legend status, honestly earned.'}
           </p>
         </div>
-        <div className={next ? 'zeno-float shrink-0' : 'zeno-coin shrink-0'}>
+        <div className={`${next ? 'zeno-float' : 'zeno-coin'} w-[52px] shrink-0 min-[390px]:w-16`}>
           <Chest size={64} locked={Boolean(next)} />
         </div>
       </div>
@@ -644,10 +644,10 @@ export function HealingTimeline({ days = 0, milestones = MILESTONE_CHESTS }) {
                 <Star size={18} fill={reached ? '#3B1530' : 'none'} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-black" style={{ color: reached || isNext ? INK : MUTED }}>
+                <span className="block break-words text-sm font-black leading-snug" style={{ color: reached || isNext ? INK : MUTED }}>
                   {m}-day milestone{reached ? ' · reached' : isNext ? ' · next up' : ''}
                 </span>
-                <span className="block text-xs font-semibold" style={{ color: MUTED }}>
+                <span className="block break-words text-xs font-semibold leading-snug" style={{ color: MUTED }}>
                   {reached ? 'Chest unlocked on your journey path.' : `${m - safeDays} days to go — one orbit at a time.`}
                 </span>
               </span>

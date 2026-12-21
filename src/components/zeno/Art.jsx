@@ -16,7 +16,7 @@ function Svg({ size = 120, className, style, children, viewBox = '0 0 200 200' }
       height={size}
       viewBox={viewBox}
       className={className}
-      style={style}
+      style={{ maxWidth: '100%', height: 'auto', ...style }}
       aria-hidden="true"
       focusable="false"
       role="presentation"
@@ -267,11 +267,11 @@ export function StarMascot({ size = 140, className, style, pose = 'wave' }) {
 export function GuideMascot({ size = 140, className, style, pose = 'wave' }) {
   if (pose !== 'think') return <StarMascot size={size} className={className} style={style} pose={pose} />;
   return (
-    <span className={className} style={{ position: 'relative', display: 'inline-block', width: size, height: size, ...style }}>
+    <span className={className} style={{ position: 'relative', display: 'inline-block', width: size, maxWidth: '100%', aspectRatio: '1 / 1', ...style }}>
       <StarMascot size={size} pose="wave" />
       <svg
         width={size * 0.42} height={size * 0.42} viewBox="0 0 100 100" aria-hidden="true" focusable="false"
-        style={{ position: 'absolute', right: -size * 0.08, top: -size * 0.1 }}
+        style={{ position: 'absolute', right: 0, top: 0, maxWidth: '46%', height: 'auto' }}
       >
         <circle cx="34" cy="76" r="8" fill="#fff" opacity="0.9" />
         <circle cx="50" cy="58" r="12" fill="#fff" opacity="0.95" />

@@ -75,11 +75,11 @@ export default function MeetingFinder() {
   return (
     <div className="px-4 pt-6 pb-24 fade-in">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black text-white mb-1">Support stations</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="mb-1 break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Support stations</h1>
           <p className="text-[#A79BCB] text-sm font-semibold">Meetings near you, or beamed in online</p>
         </div>
-        <Planet size={74} color="#67D7E8" className="zeno-float shrink-0" />
+        <Planet size={74} color="#67D7E8" className="zeno-float h-auto w-[56px] shrink-0 min-[390px]:w-[74px]" />
       </div>
 
       {/* Quick Search */}
@@ -89,7 +89,7 @@ export default function MeetingFinder() {
           <h3 className="text-white font-extrabold text-sm">Chart a course</h3>
         </div>
         <p className="text-[#A79BCB] text-xs font-semibold mb-3">Add a ZIP to search the map near you, or open a program's official finder below.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 min-[390px]:flex-row">
           <input
             type="text"
             inputMode="numeric"
@@ -98,13 +98,13 @@ export default function MeetingFinder() {
             onChange={e => setSearchZip(e.target.value)}
             placeholder="ZIP code (optional)"
             aria-label="ZIP code for meeting search"
-            className="min-h-[52px] min-w-0 flex-1 bg-white/[0.06] border border-white/15 rounded-[24px] px-4 py-2.5 text-white font-semibold placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8]"
+            className="min-h-[52px] w-full min-w-0 flex-1 rounded-[24px] border border-white/15 bg-white/[0.06] px-4 py-2.5 text-base font-semibold text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none"
           />
           <button
             onClick={() => searchZip.trim()
               ? window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`recovery meeting near ${searchZip.trim()}`)}`, '_blank', 'noopener')
               : handleSearch(MEETING_TYPES[0].website)}
-            className="flex min-h-[52px] items-center gap-2 rounded-[24px] px-5 font-extrabold transition-all hover:brightness-110 active:scale-95"
+            className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-[24px] px-4 font-extrabold transition-all hover:brightness-110 active:scale-95 min-[390px]:px-5"
             style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
           >
             <Search className="w-4 h-4" />
@@ -127,10 +127,10 @@ export default function MeetingFinder() {
                 aria-expanded={expandedType === i}
                 className="flex min-h-[72px] w-full items-center gap-3 p-4 text-left"
               >
-                <Planet size={48} color={type.color} className="shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-white font-extrabold text-sm">{type.name}</p>
-                  <p className="text-[#A79BCB] text-xs font-semibold mt-0.5">{type.description}</p>
+                <Planet size={48} color={type.color} className="h-auto w-[42px] shrink-0 min-[390px]:w-[48px]" />
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm font-extrabold text-white">{type.name}</p>
+                  <p className="mt-0.5 break-words text-xs font-semibold text-[#A79BCB]">{type.description}</p>
                 </div>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-[#A79BCB] transition-transform ${expandedType === i ? 'rotate-180' : ''}`} />
               </button>
@@ -150,7 +150,7 @@ export default function MeetingFinder() {
 
                   <button
                     onClick={() => handleSearch(type.website)}
-                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-2.5 font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-3 py-2.5 text-center font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
                     style={{ background: type.color + '2e', color: '#fff', border: `1px solid ${type.color}66` }}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -159,8 +159,8 @@ export default function MeetingFinder() {
 
                   <a href={`tel:${type.phone.replace(/[^\d]/g, '')}`}
                     aria-label={`Call ${type.name}: ${type.phone}`}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-[24px] bg-white/[0.06] border border-white/15 text-sm font-extrabold text-white transition-all hover:bg-white/10 active:scale-[0.98]">
-                    <Phone className="w-4 h-4 text-[#F6C453]" />
+                    className="flex min-h-[48px] flex-wrap items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.06] px-3 text-center text-sm font-extrabold text-white transition-all hover:bg-white/10 active:scale-[0.98] [overflow-wrap:anywhere]">
+                    <Phone className="h-4 w-4 shrink-0 text-[#F6C453]" />
                     {type.phone}
                   </a>
                 </div>
@@ -183,9 +183,9 @@ export default function MeetingFinder() {
               onClick={() => window.open(platform.url, '_blank')}
               className="zeno-card-in flex min-h-[64px] w-full items-center justify-between gap-3 rounded-[24px] border border-white/15 bg-white/[0.08] backdrop-blur p-4 text-left transition-all hover:bg-white/[0.12] hover:border-[#67D7E8]/60 active:scale-[0.99]"
             >
-              <div className="flex-1">
-                <p className="text-white font-extrabold text-sm">{platform.name}</p>
-                <p className="text-[#C9C2E0] text-xs mt-0.5">{platform.desc}</p>
+              <div className="min-w-0 flex-1">
+                <p className="break-words text-sm font-extrabold text-white">{platform.name}</p>
+                <p className="mt-0.5 break-words text-xs text-[#C9C2E0]">{platform.desc}</p>
               </div>
               <ExternalLink className="w-4 h-4 text-[#A79BCB] flex-shrink-0" />
             </button>
@@ -196,8 +196,8 @@ export default function MeetingFinder() {
       {/* What to Expect */}
       <div className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 mb-4">
         <div className="flex items-center gap-3 mb-3">
-          <StarMascot size={52} className="zeno-bob shrink-0" />
-          <h3 className="text-white font-extrabold text-sm">First time docking at a meeting?</h3>
+          <StarMascot size={52} className="zeno-bob h-auto w-[46px] shrink-0 min-[390px]:w-[52px]" />
+          <h3 className="min-w-0 break-words text-sm font-extrabold text-white">First time docking at a meeting?</h3>
         </div>
         <ul className="space-y-2 text-[#E3DEF5] text-sm font-semibold leading-relaxed">
           <li className="flex gap-2">
@@ -228,15 +228,15 @@ export default function MeetingFinder() {
         <h3 className="text-[#F6C453] font-extrabold text-sm mb-1">Need a lifeline right now?</h3>
         <p className="text-[#E3DEF5] text-xs font-semibold mb-3">Free, confidential, 24/7. Signaling for help is steering.</p>
         <div className="space-y-2">
-          <a href="tel:988" className="flex min-h-[52px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
-            <Phone className="w-4 h-4 text-[#F6C453]" />
-            <span>Call <strong>988</strong> · Suicide & Crisis Lifeline</span>
+          <a href="tel:988" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+            <Phone className="h-4 w-4 shrink-0 text-[#F6C453]" />
+            <span className="min-w-0 break-words">Call <strong>988</strong> · Suicide & Crisis Lifeline</span>
           </a>
-          <a href="tel:18006624357" className="flex min-h-[52px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
-            <Phone className="w-4 h-4 text-[#67D7E8]" />
-            <span>Call <strong>1-800-662-4357</strong> · SAMHSA Helpline</span>
+          <a href="tel:18006624357" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98] [overflow-wrap:anywhere]">
+            <Phone className="h-4 w-4 shrink-0 text-[#67D7E8]" />
+            <span className="min-w-0 break-words">Call <strong>1-800-662-4357</strong> · SAMHSA Helpline</span>
           </a>
-          <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+          <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-center text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
             Text HOME to 741741
           </a>
         </div>

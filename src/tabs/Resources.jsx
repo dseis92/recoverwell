@@ -17,21 +17,21 @@ function TreatmentFinder() {
   return (
     <div className="space-y-4">
       <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
-        <Planet size={66} color="#67D7E8" className="zeno-float shrink-0" />
-        <p className="text-[#E3DEF5] text-sm font-semibold leading-relaxed">Chart a course to real treatment near you through SAMHSA's official locator — or call their free, confidential 24/7 helpline for referrals.</p>
+        <Planet size={66} color="#67D7E8" className="zeno-float h-auto w-[52px] shrink-0 min-[390px]:w-[66px]" />
+        <p className="min-w-0 break-words text-[#E3DEF5] text-sm font-semibold leading-relaxed">Chart a course to real treatment near you through SAMHSA's official locator — or call their free, confidential 24/7 helpline for referrals.</p>
       </div>
       <a
         href="https://findtreatment.gov"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-[52px] items-center gap-2 px-4 py-3 rounded-[24px] text-sm font-extrabold w-full justify-center transition-all hover:brightness-110 active:scale-[0.98]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-3 text-center text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
         style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
       >
         <ExternalLink className="w-4 h-4" /> Search SAMHSA Treatment Locator
       </a>
       <a
         href="tel:18006624357"
-        className="flex min-h-[52px] items-center gap-2 bg-white/[0.08] backdrop-blur hover:bg-white/15 border border-white/15 text-white px-4 py-3 rounded-[24px] text-sm font-extrabold w-full justify-center transition-all active:scale-[0.98]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.08] px-4 py-3 text-center text-sm font-extrabold text-white backdrop-blur transition-all hover:bg-white/15 active:scale-[0.98] [overflow-wrap:anywhere]"
       >
         <Phone className="w-4 h-4" /> Call SAMHSA: 1-800-662-4357
       </a>
@@ -59,26 +59,26 @@ function MeetingFinder() {
   return (
     <div className="space-y-3">
       <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
-        <StarMascot size={60} className="zeno-bob shrink-0" />
-        <p className="text-[#E3DEF5] text-sm font-semibold leading-relaxed">Support stations, charted. Each program's official site finds real meetings near you — in person or online.</p>
+        <StarMascot size={60} className="zeno-bob h-auto w-[48px] shrink-0 min-[390px]:w-[60px]" />
+        <p className="min-w-0 break-words text-[#E3DEF5] text-sm font-semibold leading-relaxed">Support stations, charted. Each program's official site finds real meetings near you — in person or online.</p>
       </div>
       {MEETINGS.map((m, i) => {
         const color = MEETING_COLORS[m.color];
         return (
           <div key={m.type} className="zeno-card-in rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4 space-y-2" style={{ animationDelay: `${i * 60}ms` }}>
             <div className="flex items-center gap-3">
-              <Planet size={46} color={color} className="shrink-0" />
-              <span className="flex-1 font-extrabold text-sm text-white">{m.name}</span>
-              <span className="text-[11px] font-black px-2.5 py-1 rounded-full border" style={{ color, borderColor: color + '66', background: color + '1f' }}>{m.type}</span>
+              <Planet size={46} color={color} className="h-auto w-[40px] shrink-0 min-[390px]:w-[46px]" />
+              <span className="min-w-0 flex-1 break-words font-extrabold text-sm text-white">{m.name}</span>
+              <span className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-black" style={{ color, borderColor: color + '66', background: color + '1f' }}>{m.type}</span>
             </div>
-            <p className="text-[#E3DEF5] text-xs font-semibold leading-relaxed">{m.desc}</p>
-            <p className="flex items-center gap-1.5 text-[#A79BCB] text-xs font-bold"><Calendar className="w-3.5 h-3.5" /> {m.schedule}</p>
+            <p className="break-words text-[#E3DEF5] text-xs font-semibold leading-relaxed">{m.desc}</p>
+            <p className="flex items-center gap-1.5 break-words text-[#A79BCB] text-xs font-bold"><Calendar className="h-3.5 w-3.5 shrink-0" /> {m.schedule}</p>
             <a
               href={m.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Find ${m.name} meetings on their official website (opens in a new tab)`}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-[24px] px-4 py-2 text-sm font-extrabold w-full transition-all hover:brightness-110 active:scale-[0.98]"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-2 text-center text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
               style={{ background: color + '2e', color: '#fff', border: `1px solid ${color}66` }}
             >
               <ExternalLink className="w-4 h-4" /> Find {m.type} meetings
@@ -149,12 +149,12 @@ function RecoveryArticles() {
           <ArrowLeft className="w-4 h-4" /> Back to star charts
         </button>
         <div className="space-y-3">
-          <Planet size={84} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(selected.id - 1) % 5]} className="zeno-float" />
+          <Planet size={84} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(selected.id - 1) % 5]} className="zeno-float h-auto max-w-full" />
           <span className="inline-block px-2.5 py-1 bg-[#F2A9B8]/15 border border-[#F2A9B8]/40 text-[#F7C8C8] rounded-full text-[11px] font-extrabold">{selected.category}</span>
-          <h2 className="text-xl font-bold text-white">{selected.title}</h2>
-          <p className="text-[#C9C2E0] text-xs">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
+          <h2 className="break-words text-xl font-bold text-white">{selected.title}</h2>
+          <p className="break-words text-[#C9C2E0] text-xs [overflow-wrap:anywhere]">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
           {selected.content.split('\n\n').map((para, i) => (
-            <p key={i} className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{para}</p>
+            <p key={i} className="whitespace-pre-wrap break-words text-[#EDE9FB] text-sm font-semibold leading-relaxed [overflow-wrap:anywhere]">{para}</p>
           ))}
         </div>
       </div>
@@ -170,15 +170,15 @@ function RecoveryArticles() {
           className="zeno-card-in w-full bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 text-left hover:bg-white/[0.12] hover:border-white/25 transition-all active:scale-[0.99]"
         >
           <div className="flex items-start gap-3">
-            <Planet size={52} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(article.id - 1) % 5]} className="shrink-0" />
+            <Planet size={52} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(article.id - 1) % 5]} className="h-auto w-[44px] shrink-0 min-[390px]:w-[52px]" />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] text-[#F2A9B8] font-black uppercase tracking-wide">{article.category}</span>
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <span className="break-words text-[11px] font-black uppercase tracking-wide text-[#F2A9B8]">{article.category}</span>
                 <span className="text-[#C9C2E0] text-xs">•</span>
                 <span className="text-[#A79BCB] text-xs">{Math.max(1, Math.round(article.content.split(/\s+/).length / 200))} min read</span>
               </div>
-              <p className="text-white font-extrabold text-sm mb-1">{article.title}</p>
-              <p className="text-[#C9C2E0] text-xs leading-snug line-clamp-2">{article.preview}</p>
+              <p className="mb-1 break-words text-white font-extrabold text-sm">{article.title}</p>
+              <p className="line-clamp-2 break-words text-[#C9C2E0] text-xs leading-snug">{article.preview}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-[#C9C2E0] flex-shrink-0 mt-1" />
           </div>
@@ -234,7 +234,7 @@ function TwelveStepResources() {
             key={v.id}
             onClick={() => setView(v.id)}
             aria-pressed={view === v.id}
-            className={`min-h-[44px] flex-1 py-2 rounded-2xl text-xs font-extrabold transition-all ${view === v.id ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
+            className={`min-h-[44px] min-w-0 flex-1 break-words rounded-2xl px-1 py-2 text-xs font-extrabold leading-tight transition-all ${view === v.id ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
             style={view === v.id ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
           >
             {v.label}
@@ -249,7 +249,7 @@ function TwelveStepResources() {
               <div className="w-9 h-9 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 flex items-center justify-center text-[#67D7E8] font-black text-sm flex-shrink-0">
                 {s.n}
               </div>
-              <p className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{s.text}</p>
+              <p className="min-w-0 break-words text-[#EDE9FB] text-sm font-semibold leading-relaxed">{s.text}</p>
             </div>
           ))}
         </div>
@@ -257,11 +257,11 @@ function TwelveStepResources() {
 
       {view === 'bigbook' && (
         <div className="space-y-3">
-          <p className="text-[#C9C2E0] text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
+          <p className="break-words text-[#C9C2E0] text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
           {BIG_BOOK_EXCERPTS.map((e, i) => (
             <div key={i} className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10 p-4 space-y-2">
               <p className="text-[#F6C453] text-xs font-black uppercase tracking-wide">{e.title}</p>
-              <p className="text-[#EDE9FB] text-sm leading-relaxed italic">{e.text}</p>
+              <p className="break-words text-[#EDE9FB] text-sm italic leading-relaxed">{e.text}</p>
             </div>
           ))}
         </div>
@@ -271,7 +271,7 @@ function TwelveStepResources() {
         <div className="space-y-4">
           <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10 p-6 text-center space-y-4">
             <p className="text-[#F6C453] text-xs font-black uppercase tracking-[0.18em]">The Serenity Prayer</p>
-            <p className="text-white text-lg leading-relaxed font-medium italic">
+            <p className="break-words text-base font-medium italic leading-relaxed text-white min-[390px]:text-lg">
               "God, grant me the serenity<br />
               to accept the things I cannot change,<br />
               courage to change the things I can,<br />
@@ -289,7 +289,7 @@ function TwelveStepResources() {
               ].map(p => (
                 <div key={p.label} className="flex items-start gap-2">
                   <div className="w-2 h-2 rounded-full bg-[#67D7E8] mt-1.5 flex-shrink-0" />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <span className="text-[#67D7E8] text-sm font-extrabold">{p.label}: </span>
                     <span className="text-[#E3DEF5] text-sm">{p.desc}</span>
                   </div>
@@ -320,27 +320,27 @@ export default function Resources({ initialSection }) {
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black text-white">Star charts & support</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Star charts & support</h1>
           <p className="text-[#A79BCB] text-sm font-semibold">Real stations, real people, charted for you</p>
         </div>
-        <Planet size={74} color="#F2A9B8" className="zeno-float shrink-0" />
+        <Planet size={74} color="#F2A9B8" className="zeno-float h-auto w-[56px] shrink-0 min-[390px]:w-[74px]" />
       </div>
 
       {/* Section tabs */}
-      <div className="grid grid-cols-6 gap-1 bg-white/[0.08] backdrop-blur rounded-[24px] p-1 border border-white/10" role="tablist" aria-label="Resource sections">
+      <div className="grid grid-cols-3 gap-1 rounded-[24px] border border-white/10 bg-white/[0.08] p-1 backdrop-blur min-[430px]:grid-cols-6" role="tablist" aria-label="Resource sections">
         {SECTIONS.map(s => (
           <button
             key={s.id}
             onClick={() => setActiveSection(s.id)}
             role="tab" aria-selected={activeSection === s.id}
-            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-2 rounded-2xl transition-all ${
+            className={`flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 transition-all ${
               activeSection === s.id ? 'text-[#12303A]' : 'hover:bg-white/10'
             }`}
             style={activeSection === s.id ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
           >
             <s.Icon className={`h-5 w-5 ${activeSection === s.id ? 'text-[#12303A]' : 'text-[#F2A9B8]'}`} />
-            <span className={`text-[11px] font-extrabold leading-tight text-center ${activeSection === s.id ? 'text-[#12303A]' : 'text-[#A79BCB]'}`}>
+            <span className={`max-w-full break-words text-center text-[11px] font-extrabold leading-tight ${activeSection === s.id ? 'text-[#12303A]' : 'text-[#A79BCB]'}`}>
               {s.label}
             </span>
           </button>
@@ -360,22 +360,22 @@ export default function Resources({ initialSection }) {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border" style={{ background: h.color + '22', borderColor: h.color + '55' }}>
                   <h.Icon className="w-5 h-5" style={{ color: h.color }} />
                 </span>
-                <div className="flex-1">
-                  <p className="text-white font-extrabold text-sm">{h.name}</p>
-                  <p className="text-[#C9C2E0] text-xs font-semibold mt-0.5">{h.desc}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-white font-extrabold text-sm">{h.name}</p>
+                  <p className="mt-0.5 break-words text-[#C9C2E0] text-xs font-semibold">{h.desc}</p>
                 </div>
               </div>
               {h.isText ? (
                 <a
                   href="sms:741741?&body=HOME"
-                  className="flex items-center justify-center gap-2 bg-white/15 hover:brightness-110 text-white rounded-[24px] px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-[24px] bg-white/15 px-4 py-2.5 text-center text-sm font-semibold text-white transition-all hover:brightness-110 [overflow-wrap:anywhere]"
                 >
                   {h.number}
                 </a>
               ) : (
                 <a
                   href={`tel:${h.number.replace(/\D/g, '')}`}
-                  className="flex items-center justify-center gap-2 bg-white/15 hover:brightness-110 text-white rounded-[24px] px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-[24px] bg-white/15 px-4 py-2.5 text-center text-sm font-semibold text-white transition-all hover:brightness-110 [overflow-wrap:anywhere]"
                 >
                   <Phone className="w-4 h-4" /> {h.number}
                 </a>

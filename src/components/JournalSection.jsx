@@ -144,34 +144,34 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
   return (
     <div className="space-y-4">
       <div className="zeno-card-in bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 space-y-3">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#B8A9E8]" />
-          <p className="text-white text-sm font-extrabold">Captain's Log · today's entry</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <BookOpen className="h-4 w-4 shrink-0 text-[#B8A9E8]" />
+          <p className="min-w-0 break-words text-white text-sm font-extrabold">Captain's Log · today's entry</p>
           {streak > 0 && (
-            <span className="ml-auto flex items-center gap-1 rounded-full bg-[#F6C453]/15 border border-[#F6C453]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#F6C453]"
+            <span className="ml-auto flex max-w-full items-center gap-1 rounded-full border border-[#F6C453]/40 bg-[#F6C453]/15 px-2.5 py-1 text-center text-[11px] font-extrabold text-[#F6C453]"
               aria-label={`${streak} day logging streak`}>
               <Star className="w-3 h-3" fill="#F6C453" /> {streak}-day streak
             </span>
           )}
           <span className={`${streak > 0 ? '' : 'ml-auto '}text-[#A79BCB] text-xs font-bold`}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
         </div>
-        <p className="text-[#F7C8C8] text-xs font-bold">{signal}</p>
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-[#C9C2E0] text-xs leading-relaxed">Today's transmission prompt — just a suggestion. Or write about anything on your mind.</p>
+        <p className="break-words text-[#F7C8C8] text-xs font-bold">{signal}</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="min-w-[150px] flex-1 break-words text-[#C9C2E0] text-xs leading-relaxed">Today's transmission prompt — just a suggestion. Or write about anything on your mind.</p>
           <button
             onClick={shufflePrompt}
             aria-label="Show a different journal prompt"
-            className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-[#E3DEF5] px-2.5 py-1.5 rounded-2xl text-xs font-medium transition-all flex-shrink-0"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Another prompt
           </button>
         </div>
-        <p key={promptIndex} className="zeno-pop text-[#D6CBF7] text-sm font-semibold italic">{journalPrompt}</p>
+        <p key={promptIndex} className="zeno-pop break-words text-[#D6CBF7] text-sm font-semibold italic">{journalPrompt}</p>
         <textarea
           value={journalText}
           onChange={e => setJournalText(e.target.value)}
           placeholder="Log whatever's on your mind, Captain — the prompt is just a starting point..." aria-label="Journal entry text"
-          className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-3 text-white placeholder-[#9A92B8] text-sm focus:outline-none focus:border-[#67D7E8] resize-none"
+          className="w-full min-w-0 resize-none rounded-[24px] border border-white/15 bg-white/10 px-3 py-3 text-base text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none"
           rows={5}
         />
         <button
@@ -197,24 +197,24 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
                   onClick={() => setExpandedEntry(expandedEntry === entry.date ? null : entry.date)}
                   aria-expanded={expandedEntry === entry.date}
                   aria-label={`Journal entry from ${formatJournalDate(entry.date)}`}
-                  className="w-full min-h-[52px] flex items-center justify-between px-4 py-3 text-left"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
                 >
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-3.5 h-3.5 text-[#A79BCB]" />
+                  <div className="flex shrink-0 items-center gap-2">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#A79BCB]" />
                     <span className="text-[#E3DEF5] text-sm">{formatJournalDate(entry.date)}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#C9C2E0] text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
-                    <ChevronDown className={`w-4 h-4 text-[#A79BCB] transition-transform ${expandedEntry === entry.date ? 'rotate-180' : ''}`} />
+                  <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                    <span className="min-w-0 truncate text-right text-[#C9C2E0] text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-[#A79BCB] transition-transform ${expandedEntry === entry.date ? 'rotate-180' : ''}`} />
                   </div>
                 </button>
                 {expandedEntry === entry.date && (
                   <div className="px-4 pb-4 space-y-3 border-t border-white/10 pt-3">
-                    {entry.prompt && <p className="text-[#B8A9E8] text-xs font-semibold italic">Prompt: {entry.prompt}</p>}
-                    <p className="text-[#EDE9FB] text-sm leading-relaxed whitespace-pre-wrap">{entry.text}</p>
+                    {entry.prompt && <p className="break-words text-[#B8A9E8] text-xs font-semibold italic [overflow-wrap:anywhere]">Prompt: {entry.prompt}</p>}
+                    <p className="whitespace-pre-wrap break-words text-[#EDE9FB] text-sm leading-relaxed [overflow-wrap:anywhere]">{entry.text}</p>
                     <button
                       onClick={() => deleteJournalEntry(entry.date)}
-                      className="min-h-[40px] text-[#FF9E9E] text-xs font-bold hover:text-[#FFC4C4] transition-colors" aria-label={`Delete journal entry from ${formatJournalDate(entry.date)}`}
+                      className="min-h-[44px] px-2 text-[#FF9E9E] text-xs font-bold hover:text-[#FFC4C4] transition-colors" aria-label={`Delete journal entry from ${formatJournalDate(entry.date)}`}
                     >
                       Delete entry
                     </button>
@@ -227,8 +227,8 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
 
       {!(userData.journalEntries?.length) && (
         <div className="flex flex-col items-center gap-1 py-3 text-center">
-          <StarMascot size={76} className="zeno-bob" />
-          <p className="text-[#C9C2E0] text-sm font-semibold">No transmissions yet, Captain. Your first log entry starts the constellation.</p>
+          <StarMascot size={76} className="zeno-bob h-auto max-w-full" />
+          <p className="max-w-full break-words text-[#C9C2E0] text-sm font-semibold">No transmissions yet, Captain. Your first log entry starts the constellation.</p>
         </div>
       )}
     </div>
