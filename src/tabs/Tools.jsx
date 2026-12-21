@@ -130,9 +130,24 @@ const CRAVING_TOOLS = {
   },
 };
 
-function CravingManager({ onBack }) {
+function CravingManager({ onBack, userData, onUpdateUser }) {
   const [trigger, setTrigger] = useState(null);
   const [step, setStep] = useState(0);
+  const [intensity, setIntensity] = useState(5);
+  const [logged, setLogged] = useState(false);
+
+  const logCraving = (outcome) => {
+    if (!onUpdateUser || logged) return;
+    const cravingLog = [...(userData?.cravingLog || []), {
+      date: new Date().toISOString(),
+      trigger,
+      intensity,
+      action: CRAVING_TOOLS[trigger]?.title || 'Craving Manager',
+      outcome,
+    }];
+    onUpdateUser({ cravingLog });
+    setLogged(true);
+  };
 
   const tool = trigger ? CRAVING_TOOLS[trigger] : null;
 
@@ -146,7 +161,7 @@ function CravingManager({ onBack }) {
         {CRAVING_TRIGGERS.map(t => (
           <button
             key={t.id}
-            onClick={() => setTrigger(t.id)}
+            onClick={() => { setTrigger(t.id); setStep(0); setLogged(false); }}
             className="w-full flex items-center gap-3 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-700/50 transition-all text-left"
           >
             <span className="text-2xl">{t.emoji}</span>
@@ -163,6 +178,10 @@ function CravingManager({ onBack }) {
       <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-4">
         <p className="text-red-300 text-sm font-semibold">{tool.title}</p>
         <p className="text-gray-400 text-xs mt-0.5">Step {step + 1} of {tool.steps.length}</p>
+        <label className="flex items-center gap-3 text-xs text-gray-400 mt-3">
+          <span className="w-28 flex-shrink-0">Intensity: {intensity}/10</span>
+          <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity" className="flex-1 accent-red-500" />
+        </label>
       </div>
 
       <div className="bg-gray-900 rounded-xl border border-gray-700 p-5">
@@ -192,13 +211,21 @@ function CravingManager({ onBack }) {
           </button>
         ) : (
           <button
-            onClick={() => { setTrigger(null); setStep(0); }}
+            onClick={() => { logCraving('rode-it-out'); setTrigger(null); setStep(0); }}
             className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
           >
             <Check className="w-4 h-4" /> I Made It Through
           </button>
         )}
       </div>
+      {step === tool.steps.length - 1 && (
+        <button
+          onClick={() => { logCraving('used'); setTrigger(null); setStep(0); }}
+          className="w-full text-gray-500 hover:text-gray-300 text-xs transition-colors"
+        >
+          I used — log it honestly (no judgment)
+        </button>
+      )}
     </div>
   );
 }
@@ -625,7 +652,7 @@ export default function Tools({ userData, onUpdateUser, initialTool }) {
         <h2 className="text-xl font-bold text-white mb-4">
           {TOOL_CARDS.find(t => t.id === activeTool)?.title}
         </h2>
-        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} />}
+        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} />}
         {activeTool === 'cbt' && <CBTExercises onBack={() => setActiveTool(null)} />}
         {activeTool === 'cba' && <CostBenefitAnalysis userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />}
         {activeTool === 'grounding' && <GroundingTools onBack={() => setActiveTool(null)} />}

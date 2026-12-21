@@ -127,6 +127,11 @@ export default function Analytics({ userData, onNavigate }) {
         triggerCount[t] = (triggerCount[t] || 0) + 1;
       });
     });
+    const cravingLog = (userData.cravingLog || []).filter(c => Date.now() - new Date(c.date).getTime() < 30 * 86400000);
+    cravingLog.forEach(c => {
+      if (c.trigger) triggerCount[c.trigger] = (triggerCount[c.trigger] || 0) + 1;
+    });
+    const cravingsRodeOut = cravingLog.filter(c => c.outcome === 'rode-it-out').length;
     const topTriggers = Object.entries(triggerCount)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
@@ -169,6 +174,8 @@ export default function Analytics({ userData, onNavigate }) {
       streakDays,
       moodDistribution,
       last7Days,
+      cravingCount: cravingLog.length,
+      cravingsRodeOut,
     };
   }, [moodLog]);
 
@@ -365,6 +372,8 @@ export default function Analytics({ userData, onNavigate }) {
             ? `Your mood has been challenging lately. Consider reaching out to your support network or reviewing your tools.`
             : analytics.streakDays >= 7
             ? `Amazing ${analytics.streakDays}-day check-in streak! Consistency is key to recovery.`
+            : analytics.cravingCount > 0
+            ? `You've logged ${analytics.cravingCount} craving${analytics.cravingCount === 1 ? '' : 's'} and rode out ${analytics.cravingsRodeOut} of them. Every one you get through is proof you can.`
             : `You've logged ${analytics.totalEntries} mood check-in${analytics.totalEntries === 1 ? '' : 's'}. Keep tracking to see patterns and progress!`}
         </p>
       </div>
