@@ -13,7 +13,11 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
-    if (file && file.type.startsWith('image/')) {
+    if (file && !file.type.startsWith('image/')) {
+      setFileError('Please choose an image file');
+      return;
+    }
+    if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setFileError('Image must be less than 5MB');
         return;
