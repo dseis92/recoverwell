@@ -170,13 +170,13 @@ function RecoveryArticles() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs text-emerald-400 font-medium">{article.category}</span>
-                <span className="text-gray-600 text-xs">•</span>
+                <span className="text-gray-400 text-xs">•</span>
                 <span className="text-gray-500 text-xs">{article.readTime}</span>
               </div>
               <p className="text-white font-semibold text-sm mb-1">{article.title}</p>
               <p className="text-gray-400 text-xs leading-snug line-clamp-2">{article.preview}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-600 flex-shrink-0 mt-1" />
+            <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0 mt-1" />
           </div>
         </button>
       ))}

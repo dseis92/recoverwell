@@ -244,7 +244,7 @@ export default function Setup({ onComplete }) {
             className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all ${
               canProceed()
                 ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
-                : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                : 'bg-gray-800 text-gray-400 cursor-not-allowed'
             }`}
           >
             {step === steps.length - 1 ? (

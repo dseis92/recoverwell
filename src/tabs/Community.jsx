@@ -203,7 +203,7 @@ export default function Community({ userData, onUpdateUser }) {
             value={postText}
             onChange={e => setPostText(e.target.value)}
             placeholder="Share your story, a victory, or offer support..."
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
             rows={4}
             autoFocus
           />
@@ -227,7 +227,7 @@ export default function Community({ userData, onUpdateUser }) {
             onClick={submitPost}
             disabled={!postText.trim()}
             className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-              postText.trim() ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+              postText.trim() ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'
             }`}
           >
             <Send className="w-4 h-4" /> Share

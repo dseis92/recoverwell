@@ -11,7 +11,7 @@ const tabs = [
 
 export default function Navigation({ activeTab, onTabChange }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900 border-t border-gray-800 z-50">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-gray-900 border-t border-gray-800 z-50">
       <div className="flex items-center justify-around px-2 py-2 pb-safe">
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;

@@ -135,6 +135,8 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
           <div className="flex gap-2">
             <button
               onClick={() => toggleFavorite(current)}
+              aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+              aria-pressed={isFavorite}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                 isFavorite ? 'bg-yellow-500/20 text-yellow-400' : 'bg-gray-800 text-gray-400 hover:text-yellow-400'
               }`}
@@ -143,6 +145,7 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
             </button>
             <button
               onClick={copyToClipboard}
+              aria-label="Copy affirmation"
               className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:text-white transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -176,7 +179,7 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
             value={newAffirmation}
             onChange={e => setNewAffirmation(e.target.value)}
             placeholder="Write your personal affirmation..."
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
           />
           <div className="flex gap-2 mt-3">
             <button

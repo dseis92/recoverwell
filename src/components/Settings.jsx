@@ -225,7 +225,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 value={form.sponsorName}
                 onChange={e => setForm(f => ({ ...f, sponsorName: e.target.value }))}
                 placeholder="e.g. John"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
@@ -235,7 +235,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 value={form.sponsorPhone}
                 onChange={e => setForm(f => ({ ...f, sponsorPhone: e.target.value }))}
                 placeholder="e.g. 555-0123"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div className="border-t border-gray-800 pt-4">
@@ -247,7 +247,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     value={form.emergencyName}
                     onChange={e => setForm(f => ({ ...f, emergencyName: e.target.value }))}
                     placeholder="e.g. Mom"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -257,7 +257,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     value={form.emergencyPhone}
                     onChange={e => setForm(f => ({ ...f, emergencyPhone: e.target.value }))}
                     placeholder="e.g. 555-4567"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -359,6 +359,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     <p className="text-gray-400 text-xs mt-0.5">What time should we remind you?</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!form.reminderEnabled} aria-label="Daily reminder"
                     onClick={() => save({ reminderEnabled: !form.reminderEnabled })}
                     className={`w-12 h-6 rounded-full relative transition-all ${form.reminderEnabled ? 'bg-emerald-500' : 'bg-gray-700'}`}
                   >
@@ -427,7 +428,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   value={newMilestone.name}
                   onChange={e => setNewMilestone(m => ({ ...m, name: e.target.value }))}
                   placeholder="e.g. Son's birthday sober, 100 days"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-pink-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-pink-500"
                 />
               </div>
               <div>
@@ -521,6 +522,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   </div>
                 </div>
                 <button
+                  role="switch" aria-checked={!!form.lightMode} aria-label="Light mode"
                   onClick={() => save({ lightMode: !form.lightMode })}
                   className={`w-12 h-6 rounded-full relative transition-all ${form.lightMode ? 'bg-yellow-400' : 'bg-blue-600'}`}
                 >
@@ -642,7 +644,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
           ) : (
             <h2 className="text-white font-bold text-lg">Settings</h2>
           )}
-          <button onClick={onClose}>
+          <button onClick={onClose} aria-label="Close settings">
             <X className="w-5 h-5 text-gray-400 hover:text-white" />
           </button>
         </div>
@@ -682,7 +684,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   <span className={`flex-1 font-medium text-sm ${s.id === 'danger' ? 'text-red-400' : 'text-white'}`}>
                     {s.label}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-gray-600" />
+                  <ChevronRight className="w-4 h-4 text-gray-400" />
                 </button>
               ))}
               {/* Sign out */}

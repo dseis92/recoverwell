@@ -326,7 +326,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen bg-gray-950 text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
-      <div className="w-full max-w-md min-h-screen relative flex flex-col">
+      <div className="w-full max-w-md md:max-w-2xl min-h-screen relative flex flex-col">
         <div className="flex-1 pb-20 tab-content" key={activeTab}>
           <Suspense fallback={<TabLoader />}>
             {renderTab()}

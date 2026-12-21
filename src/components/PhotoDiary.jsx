@@ -168,7 +168,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
                   value={newPhoto.caption}
                   onChange={e => setNewPhoto(prev => ({ ...prev, caption: e.target.value }))}
                   placeholder="What does this photo represent in your journey?"
-                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
+                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
                 />
               </div>
 
@@ -209,7 +209,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
       {photoDiary.length === 0 ? (
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
-            <Image className="w-8 h-8 text-gray-600" />
+            <Image className="w-8 h-8 text-gray-400" />
           </div>
           <h3 className="text-white font-semibold text-lg mb-2">No Photos Yet</h3>
           <p className="text-gray-400 text-sm">

@@ -313,7 +313,7 @@ function CBTExercises({ onBack }) {
           value={answers[step] || ''}
           onChange={e => { setAnswers(a => ({ ...a, [step]: e.target.value })); setError(''); }}
           placeholder={currentStep.placeholder}
-          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 text-sm resize-none"
+          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 text-sm resize-none"
           rows={4}
         />
       </div>
@@ -364,7 +364,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.pros_use}
             onChange={e => setCba(c => ({ ...c, pros_use: e.target.value }))}
             placeholder="e.g. Feel relaxed, escape pain..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -374,7 +374,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_use}
             onChange={e => setCba(c => ({ ...c, cons_use: e.target.value }))}
             placeholder="e.g. Health damage, cost money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -384,7 +384,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.pros_quit}
             onChange={e => setCba(c => ({ ...c, pros_quit: e.target.value }))}
             placeholder="e.g. Better health, save money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -394,7 +394,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_quit}
             onChange={e => setCba(c => ({ ...c, cons_quit: e.target.value }))}
             placeholder="e.g. Miss the ritual, withdrawal..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -570,7 +570,7 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
             value={plan[key]}
             onChange={e => setPlan(p => ({ ...p, [key]: e.target.value }))}
             placeholder={placeholder}
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
             rows={4}
           />
         </div>

@@ -231,6 +231,8 @@ export default function Tracker({ userData, onUpdateUser }) {
               <div key={habit.id} className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${done ? 'bg-emerald-900/30 border-emerald-700/40' : 'bg-gray-900 border-gray-800'}`}>
                 <button
                   onClick={() => toggleHabit(habit.id)}
+                  aria-label={`${done ? 'Mark not done' : 'Mark done'}: ${habit.name}`}
+                  aria-pressed={done}
                   className={`w-7 h-7 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${done ? 'bg-emerald-500 border-emerald-500' : 'border-gray-600 hover:border-emerald-500'}`}
                 >
                   {done && <Check className="w-4 h-4 text-white" />}
@@ -245,7 +247,7 @@ export default function Tracker({ userData, onUpdateUser }) {
                     </div>
                   )}
                 </div>
-                <button onClick={() => removeHabit(habit.id)} className="text-gray-600 hover:text-gray-400 flex-shrink-0">
+                <button onClick={() => removeHabit(habit.id)} aria-label={`Delete habit: ${habit.name}`} className="text-gray-400 hover:text-gray-400 flex-shrink-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -286,13 +288,13 @@ export default function Tracker({ userData, onUpdateUser }) {
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
               placeholder="How are you doing today? What's on your mind? What are you grateful for?"
-              className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-purple-500 resize-none"
+              className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
               rows={5}
             />
             <button
               onClick={saveJournal}
               disabled={!journalText.trim()}
-              className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-600 cursor-not-allowed'}`}
+              className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'}`}
             >
               Save Entry
             </button>
@@ -315,7 +317,7 @@ export default function Tracker({ userData, onUpdateUser }) {
                         <span className="text-gray-300 text-sm">{formatJournalDate(entry.date)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-gray-600 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
+                        <span className="text-gray-400 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
                         <span className="text-gray-500 text-xs">{expandedEntry === entry.date ? '▲' : '▼'}</span>
                       </div>
                     </button>
@@ -336,7 +338,7 @@ export default function Tracker({ userData, onUpdateUser }) {
           )}
 
           {!(userData.journalEntries?.length) && (
-            <p className="text-gray-600 text-sm text-center py-4">No past entries yet. Start writing!</p>
+            <p className="text-gray-400 text-sm text-center py-4">No past entries yet. Start writing!</p>
           )}
         </div>
       )}

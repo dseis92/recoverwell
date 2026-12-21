@@ -149,7 +149,7 @@ export default function Auth({ onAuth }) {
                     required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-11 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
                   />
-                  <button type="button" onClick={() => setShowPw(v => !v)}
+                  <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -188,7 +188,7 @@ export default function Auth({ onAuth }) {
 
               {/* Submit */}
               <button type="submit" disabled={loading || !email || !password}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all">
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all">
                 {loading
                   ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {mode === 'signup' ? 'Creating account…' : 'Signing in…'}</span>
                   : mode === 'signup' ? 'Create Account' : 'Sign In'
@@ -221,7 +221,7 @@ export default function Auth({ onAuth }) {
           <p className="text-red-300 text-xs text-center">In immediate danger, call 911.</p>
         </div>
 
-        <p className="text-gray-600 text-xs text-center mt-6">
+        <p className="text-gray-400 text-xs text-center mt-6">
           Your data is encrypted and only accessible to you.
         </p>
       </div>
