@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Zap, MapPin, TrendingUp, Star, ChevronRight, ChevronDown, Sun, Moon, Settings, BookOpen } from 'lucide-react';
+import { Zap, MapPin, TrendingUp, Star, ChevronRight, ChevronDown, Sun, Moon, Settings, BookOpen, LifeBuoy, Sparkles } from 'lucide-react';
+import JourneyPath from '../components/zeno/JourneyPath';
+import CheckIn from '../components/zeno/CheckIn';
+import SupportMenu from '../components/zeno/SupportMenu';
+import Games from '../components/zeno/Games';
+import { levelForXP } from '../lib/zeno';
 import JournalSection, { JOURNAL_PROMPTS, getDailyJournalPromptIndex } from '../components/JournalSection';
+import { Astronaut, Planet, StarMascot } from '../components/zeno/Art';
 
 const AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -21,11 +27,11 @@ const AFFIRMATIONS = [
 ];
 
 const MOODS = [
-  { id: 1, emoji: '😰', label: 'Struggling', color: '#ef4444' },
-  { id: 2, emoji: '😔', label: 'Low',       color: '#f97316' },
-  { id: 3, emoji: '😐', label: 'Okay',      color: '#eab308' },
-  { id: 4, emoji: '🙂', label: 'Good',      color: '#22c55e' },
-  { id: 5, emoji: '😊', label: 'Great',     color: '#10b981' },
+  { id: 1, emoji: '😰', label: 'Struggling', color: '#EE93A8' },
+  { id: 2, emoji: '😔', label: 'Low',       color: '#F5B26B' },
+  { id: 3, emoji: '😐', label: 'Okay',      color: '#F6C453' },
+  { id: 4, emoji: '🙂', label: 'Good',      color: '#8FE3B0' },
+  { id: 5, emoji: '😊', label: 'Great',     color: '#67D7E8' },
 ];
 
 const MILESTONES = [
@@ -50,19 +56,19 @@ function MoodChart({ moodLog }) {
     const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d;
   });
   const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-  const MOOD_COLORS = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+  const MOOD_COLORS = ['', '#EE93A8', '#F5B26B', '#F6C453', '#8FE3B0', '#67D7E8'];
 
   return (
-    <svg width="100%" viewBox="0 0 245 68" preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" viewBox="0 0 245 68" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mood over the last seven days">
       {days.map((day, i) => {
         const entry = moodLog?.find(m => new Date(m.date).toDateString() === day.toDateString());
         const mood = entry?.mood || 0;
         const barH = mood ? Math.max(8, (mood / 5) * 44) : 4;
-        const color = mood ? MOOD_COLORS[mood] : '#1f2937';
+        const color = mood ? MOOD_COLORS[mood] : 'rgba(255,255,255,0.14)';
         return (
           <g key={i}>
-            <rect x={i * 35 + 2} y={52 - barH} width={28} height={barH} rx={4} fill={color} opacity={mood ? 1 : 0.4} />
-            <text x={i * 35 + 16} y={66} textAnchor="middle" fill="#6b7280" fontSize={9}>
+            <rect x={i * 35 + 2} y={52 - barH} width={28} height={barH} rx={7} fill={color} opacity={mood ? 1 : 0.4} />
+            <text x={i * 35 + 16} y={66} textAnchor="middle" fill="#A79BCB" fontSize={9}>
               {DAY_LABELS[day.getDay()]}
             </text>
             {mood > 0 && (
@@ -77,7 +83,7 @@ function MoodChart({ moodLog }) {
   );
 }
 
-// Habit completion this week
+// Quest completion this week
 function weeklyHabitRate(habits, habitLog) {
   if (!habits?.length) return 0;
   let total = 0, done = 0;
@@ -97,6 +103,58 @@ function avgMood(moodLog) {
   return (week.reduce((s, m) => s + m.mood, 0) / week.length).toFixed(1);
 }
 
+// Count-up for the hero day counter (respects reduced motion).
+function useCountUp(target, ms = 900) {
+  const [val, setVal] = useState(0);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setDone(true); return; }
+    let raf; const start = performance.now();
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / ms);
+      setVal(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else setDone(true);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return done ? target : Math.max(val, 0);
+}
+
+// Milestones as planets on an orbit line (log scale so early wins show).
+function MilestoneOrbit({ days }) {
+  const pos = (d) => 4 + (Math.log10(d + 1) / Math.log10(1826)) * 92;
+  const next = MILESTONES.find(m => m.days > days);
+  return (
+    <div className="relative mt-5 mb-1" role="img"
+      aria-label={next ? `${days} days in orbit. Next milestone ${next.label} in ${next.days - days} days.` : `${days} days in orbit. Every milestone reached.`}>
+      <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-white/20" aria-hidden="true" />
+      <div className="relative flex h-9 items-center">
+        {MILESTONES.map(m => {
+          const earned = days >= m.days;
+          const isNext = next && m.days === next.days;
+          return (
+            <span key={m.days} title={`${m.label}${earned ? ' — reached' : ''}`}
+              className={`absolute -translate-x-1/2 rounded-full ${isNext ? 'zeno-node-pulse' : ''}`}
+              style={{
+                left: `${pos(m.days)}%`,
+                width: earned || isNext ? 14 : 9, height: earned || isNext ? 14 : 9,
+                background: earned ? '#67D7E8' : isNext ? '#F6C453' : 'rgba(255,255,255,0.25)',
+                border: '2px solid rgba(255,255,255,0.55)',
+                boxShadow: earned ? '0 0 12px rgba(103,215,232,0.7)' : 'none',
+              }} />
+          );
+        })}
+      </div>
+      <div className="flex justify-between text-[10px] font-bold text-[#A79BCB]" aria-hidden="true">
+        <span>Launch</span><span>1 wk</span><span>1 mo</span><span>3 mo</span><span>1 yr</span><span>5 yr</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSettings }) {
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [todayMood, setTodayMood] = useState(null);
@@ -106,6 +164,11 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [sleep, setSleep] = useState(5);
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalPromptIndex, setJournalPromptIndex] = useState(getDailyJournalPromptIndex);
+  const [showCheckIn, setShowCheckIn] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
+  const [game, setGame] = useState(null);
+  const lvl = levelForXP(userData.zenoXP || 0);
+  const checkedInToday = (userData.zenoCheckIns || []).some(c => new Date(c.date).toDateString() === new Date().toDateString());
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -115,6 +178,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const milestoneProgress = nextMilestone.days === prevMilestone.days ? 100
     : Math.round(((elapsed.days - prevMilestone.days) / (nextMilestone.days - prevMilestone.days)) * 100);
   const habitRate = weeklyHabitRate(userData.habits, userData.habitLog);
+  const shownDays = useCountUp(elapsed.days);
   const avg = avgMood(userData.moodLog);
 
   useEffect(() => {
@@ -145,82 +209,109 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-1.5 text-gray-400 text-sm">
+          <div className="flex items-center gap-1.5 text-[#C9C2E0] text-sm">
             <GreetingIcon className="w-4 h-4" />
             <span>{greeting}</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">{userData.name}</h1>
+          <h1 className="text-2xl font-black text-white">{userData.name}</h1>
+          <p className="text-[#A79BCB] text-xs font-bold">Mission control · day {elapsed.days} in orbit</p>
         </div>
-        <button
-          onClick={onOpenSettings}
-          aria-label="Open settings"
-          className="w-10 h-10 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center hover:bg-gray-700 transition-all"
-        >
-          <Settings className="w-5 h-5 text-gray-400" />
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
+            <Star className="w-3.5 h-3.5" style={{ color: '#F6C453' }} fill="#F6C453" /> {userData.zenoXP || 0} XP · Lv {lvl.level}
+          </span>
+          <button onClick={() => setShowSupport(true)} aria-label="Open support station"
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
+            style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 4px 18px rgba(245,197,66,.4)' }}>
+            <LifeBuoy className="w-4 h-4" /> Support
+          </button>
+          <button onClick={onOpenSettings} aria-label="Open headquarters settings"
+            className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center hover:bg-white/20 transition-all">
+            <Settings className="w-5 h-5 text-[#C9C2E0]" />
+          </button>
+        </div>
       </div>
 
+      {/* 15-second check-in banner */}
+      <button onClick={() => setShowCheckIn(true)}
+        className="zeno-shimmer w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
+        style={{ background: 'linear-gradient(120deg,#F7C8C8,#F2A9B8,#F7C8C8)', color: '#3B1530', boxShadow: '0 10px 32px rgba(238,147,168,.35)' }}>
+        <span className="flex items-center gap-2 font-extrabold text-base"><Sparkles className="w-5 h-5" /> {checkedInToday ? 'Check in again, traveler' : "Today's check-in"}</span>
+        <span className="block text-sm font-semibold opacity-80 mt-0.5">{checkedInToday ? 'Notice the pull, name it, steer on.' : 'Fifteen seconds. How strong is the pull right now?'}</span>
+      </button>
+
+      {/* Journey scene: dotted path, planet, chest, daily action */}
+      <JourneyPath userData={userData} days={elapsed.days} onOpenCheckIn={() => setShowCheckIn(true)}
+        onOpenGame={(g) => setGame(g)} onNavigate={onNavigate} onUpdateUser={onUpdateUser} />
+
       {/* Main sobriety card */}
-      <div className="bg-gradient-to-br from-emerald-900/60 to-emerald-800/30 rounded-2xl p-5 border border-emerald-700/40 glow-green">
-        <p className="text-emerald-300 text-sm font-medium mb-1">Time Sober</p>
-        <div className="flex items-baseline gap-3">
-          <span className="text-6xl font-black text-white">{elapsed.days}</span>
-          <span className="text-xl text-emerald-400 font-semibold">days</span>
+      <section aria-label="Time sober" className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-5 border border-white/15 glow-green">
+        <div className="pointer-events-none absolute -right-4 -top-4 opacity-90" aria-hidden="true">
+          <Planet size={104} color="#67D7E8" className="zeno-float" />
+        </div>
+        <p className="relative text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1">Time in orbit · sober</p>
+        <div className="relative flex items-baseline gap-3">
+          <span className="text-6xl font-black text-white" aria-label={`${elapsed.days} days sober`}>{shownDays}</span>
+          <span className="text-xl text-[#F2A9B8] font-extrabold">days</span>
         </div>
         <div className="flex gap-3 mt-1 flex-wrap items-center">
-          <span className="text-gray-300 text-sm">{elapsed.hours}h {elapsed.minutes}m</span>
-          <span className="text-gray-500 text-sm">•</span>
+          <span className="text-[#E3DEF5] text-sm">{elapsed.hours}h {elapsed.minutes}m</span>
+          <span className="text-[#A79BCB] text-sm">•</span>
           <div className="flex flex-wrap gap-1.5">
             {(userData.substance || '').split(', ').filter(Boolean).map((sub, i) => (
-              <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700">
+              <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-[#E3DEF5] border border-white/15">
                 {sub}
               </span>
             ))}
           </div>
         </div>
         <div className="mt-4">
-          <div className="flex justify-between text-xs text-gray-400 mb-1">
+          <div className="flex justify-between text-xs text-[#C9C2E0] mb-1">
             <span>{prevMilestone.label}</span>
-            <span className="text-emerald-400 font-medium">{nextMilestone.label} in {nextMilestone.days - elapsed.days}d</span>
+            <span className="text-[#F2A9B8] font-medium">{nextMilestone.label} in {nextMilestone.days - elapsed.days}d</span>
           </div>
-          <div className="h-2 bg-gray-800/60 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000" style={{ width: `${milestoneProgress}%` }} />
+          <div className="h-2.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={milestoneProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${nextMilestone.label}`}>
+            <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${milestoneProgress}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
           </div>
-          <p className="text-right text-xs text-gray-500 mt-1">{milestoneProgress}% to next milestone</p>
+          <p className="text-right text-xs text-[#A79BCB] mt-1">{milestoneProgress}% of the way to {nextMilestone.label}</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-emerald-700/40">
+        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/15">
           <div>
-            <p className="text-emerald-300/80 text-xs font-medium mb-1">Money Saved</p>
-            <p className="text-2xl font-bold text-emerald-400">${parseFloat(moneySaved).toLocaleString()}</p>
-            <p className="text-gray-400 text-xs mt-0.5">at ${userData.dailyCost}/day</p>
+            <p className="text-[#F7C8C8] text-xs font-medium mb-1">Fuel saved · money kept</p>
+            <p className="text-2xl font-bold text-[#F2A9B8]">${parseFloat(moneySaved).toLocaleString()}</p>
+            <p className="text-[#C9C2E0] text-xs mt-0.5">at ${userData.dailyCost}/day</p>
           </div>
           <div>
-            <p className="text-emerald-300/80 text-xs font-medium mb-1">Next Milestone</p>
-            <p className="text-2xl font-bold text-blue-400">{nextMilestone.days - elapsed.days}</p>
-            <p className="text-gray-400 text-xs mt-0.5">days to {nextMilestone.label}</p>
+            <p className="text-[#F7C8C8] text-xs font-medium mb-1">Next planet</p>
+            <p className="text-2xl font-bold text-[#67D7E8]">{nextMilestone.days - elapsed.days}</p>
+            <p className="text-[#C9C2E0] text-xs mt-0.5">days to {nextMilestone.label} milestone</p>
           </div>
         </div>
-      </div>
+        <MilestoneOrbit days={elapsed.days} />
+      </section>
 
       {/* Daily affirmation */}
-      <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-        <div className="flex items-center gap-2 mb-2">
-          <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
-          <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Today's Affirmation</p>
+      <section aria-label="Today's affirmation" className="zeno-card-in relative overflow-hidden rounded-[28px] p-5 border border-white/15"
+        style={{ background: 'linear-gradient(135deg, rgba(242,169,184,0.22), rgba(103,215,232,0.14))' }}>
+        <div className="flex items-start gap-3">
+          <StarMascot size={58} className="zeno-bob shrink-0" />
+          <div>
+            <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1.5">Signal for today</p>
+            <p className="text-white text-base font-bold leading-relaxed">"{affirmation}"</p>
+          </div>
         </div>
-        <p className="text-white text-sm leading-relaxed italic">"{affirmation}"</p>
-      </div>
+      </section>
 
       {/* Journal — visible prompt with inline editor */}
-      <div className="bg-purple-900/30 border border-purple-700/40 rounded-xl p-4 space-y-3">
+      <section aria-label="Captain's Log journal" className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-purple-400" />
-          <p className="text-white text-sm font-semibold">Journal</p>
+          <BookOpen className="w-4 h-4 text-[#B8A9E8]" />
+          <p className="text-white text-sm font-extrabold">Captain's Log</p>
           {journalOpen && (
             <button
               onClick={() => setJournalOpen(false)}
               aria-expanded={journalOpen}
-              className="ml-auto flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all"
+              className="ml-auto flex items-center gap-1 bg-white/10 hover:bg-white/20 text-[#E3DEF5] px-2.5 py-1.5 rounded-2xl text-xs font-medium transition-all"
             >
               Close <ChevronDown className="w-3.5 h-3.5 rotate-180" />
             </button>
@@ -228,14 +319,14 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         </div>
         {!journalOpen && (
           <>
-            <p className="text-gray-400 text-xs leading-relaxed">Today's prompt — just a suggestion. Or write about anything on your mind.</p>
-            <p className="text-purple-300 text-sm italic">{JOURNAL_PROMPTS[journalPromptIndex]}</p>
+            <p className="text-[#C9C2E0] text-xs leading-relaxed">Today's transmission prompt — just a suggestion. Or log anything on your mind.</p>
+            <p className="text-[#D6CBF7] text-sm font-semibold italic">{JOURNAL_PROMPTS[journalPromptIndex]}</p>
             <button
               onClick={() => setJournalOpen(true)}
               aria-expanded={journalOpen}
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] hover:brightness-110 py-2.5 rounded-[24px] font-extrabold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
             >
-              <BookOpen className="w-4 h-4" /> {hasTodayJournalEntry ? "Open today's entry" : "Write today's entry"}
+              <BookOpen className="w-4 h-4" /> {hasTodayJournalEntry ? "Open today's log entry" : "Write today's log entry"}
             </button>
           </>
         )}
@@ -247,59 +338,62 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             onPromptIndexChange={setJournalPromptIndex}
           />
         </div>
-      </div>
+      </section>
 
       {/* Mood check-in */}
-      <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-        <p className="text-white text-sm font-semibold mb-3">How are you feeling today?</p>
+      <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
+        <p className="text-white text-sm font-extrabold mb-1">Crew check · how are you feeling today?</p>
+        <p className="text-[#A79BCB] text-xs font-semibold mb-3">No wrong answer. Honest telemetry steers the ship.</p>
         <input
           type="date"
           value={moodDate}
           max={new Date().toISOString().slice(0, 10)}
           onChange={e => setMoodDate(e.target.value)}
           aria-label="Check-in date"
-          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 mb-3"
+          className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2 text-white text-sm focus:outline-none focus:border-[#67D7E8] mb-3"
         />
         <div className="flex justify-between">
           {MOODS.map(m => (
             <button
               key={m.id}
               onClick={() => saveMood(m.id)}
-              className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
-                todayMood === m.id ? 'scale-110' : 'hover:bg-gray-800 active:scale-95'
+              aria-label={`Log mood: ${m.label}`}
+              aria-pressed={todayMood === m.id}
+              className={`flex min-h-[64px] min-w-[52px] flex-col items-center justify-center gap-1 p-2 rounded-[24px] transition-all ${
+                todayMood === m.id ? 'scale-110' : 'hover:bg-white/15 active:scale-95'
               }`}
               style={todayMood === m.id ? { backgroundColor: m.color + '22' } : {}}
             >
               <span className="text-2xl">{m.emoji}</span>
-              <span className="text-gray-400 text-xs">{m.label}</span>
+              <span className="text-[#C9C2E0] text-xs">{m.label}</span>
             </button>
           ))}
         </div>
         <div className="mt-3 space-y-2">
-          <label className="flex items-center gap-3 text-xs text-gray-400">
+          <label className="flex items-center gap-3 text-xs text-[#C9C2E0]">
             <span className="w-24 flex-shrink-0">Energy: {energy}/10</span>
-            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="flex-1 accent-emerald-500" />
+            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="flex-1 accent-[#F2A9B8]" />
           </label>
-          <label className="flex items-center gap-3 text-xs text-gray-400">
+          <label className="flex items-center gap-3 text-xs text-[#C9C2E0]">
             <span className="w-24 flex-shrink-0">Sleep quality: {sleep}/10</span>
-            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="flex-1 accent-emerald-500" />
+            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="flex-1 accent-[#F2A9B8]" />
           </label>
           {moodSaved && (
-            <button onClick={() => saveMood(todayMood)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium py-2 rounded-xl transition-all">
+            <button onClick={() => saveMood(todayMood)} className="w-full bg-white/10 hover:bg-white/20 text-[#E3DEF5] text-xs font-medium py-2 rounded-[24px] transition-all">
               Save energy &amp; sleep for this check-in
             </button>
           )}
         </div>
-        {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged — tap another mood to change it</p>}
+        {moodSaved && <p className="text-[#8FE3B0] text-xs font-bold text-center mt-2" role="status">Telemetry logged — tap another mood to change it</p>}
         {moodHistory.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-gray-800 space-y-1">
-            <p className="text-gray-500 text-xs font-medium">Recent check-ins</p>
+          <div className="mt-3 pt-3 border-t border-white/10 space-y-1">
+            <p className="text-[#A79BCB] text-xs font-bold">Recent signals</p>
             {moodHistory.map((entry, i) => {
               const mood = MOODS.find(m => m.id === entry.mood);
               return (
                 <div key={i} className="flex items-center justify-between text-xs">
-                  <span className="text-gray-400">{new Date(entry.date).toLocaleDateString()}</span>
-                  <span className="text-gray-300">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
+                  <span className="text-[#C9C2E0]">{new Date(entry.date).toLocaleDateString()}</span>
+                  <span className="text-[#E3DEF5]">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
                 </div>
               );
             })}
@@ -308,16 +402,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       </div>
 
       {/* Analytics */}
-      <div className="bg-gray-900 rounded-xl p-4 border border-gray-800 space-y-3">
-        <p className="text-white text-sm font-semibold">7-Day Mood Trend</p>
-        <MoodChart moodLog={userData.moodLog} />
-        <div className="grid grid-cols-2 gap-3 pt-1 border-t border-gray-800">
+      <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10 space-y-3">
+        <p className="text-white text-sm font-extrabold">7-day signal trend</p>
+        {(userData.moodLog || []).length === 0 ? (
+          <div className="flex items-center gap-3 py-1">
+            <Astronaut size={64} className="zeno-float shrink-0" />
+            <p className="text-[#C9C2E0] text-sm font-semibold leading-relaxed">No signals yet, traveler. Log a mood above and your first constellation appears here.</p>
+          </div>
+        ) : <MoodChart moodLog={userData.moodLog} />}
+        <div className="grid grid-cols-2 gap-3 pt-1 border-t border-white/10">
           <div>
-            <p className="text-gray-500 text-xs">Avg mood this week</p>
+            <p className="text-[#A79BCB] text-xs">Avg signal this week</p>
             <p className="text-white font-bold text-lg">{avg ? `${avg}/5` : '—'}</p>
           </div>
           <div>
-            <p className="text-gray-500 text-xs">Habit completion</p>
+            <p className="text-[#A79BCB] text-xs">Habit completion</p>
             <p className="text-white font-bold text-lg">{habitRate}%</p>
           </div>
         </div>
@@ -325,31 +424,37 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
 
       {/* Quick actions */}
       <div className="space-y-2">
-        <p className="text-gray-400 text-xs font-medium uppercase tracking-wide px-1">Quick Actions</p>
+        <p className="text-[#C9C2E0] text-xs font-black uppercase tracking-[0.18em] px-1">Mission shortcuts</p>
         {[
-          { tab: 'tools', section: 'craving', bg: 'bg-red-900/30', border: 'border-red-700/40', hoverBg: 'hover:bg-red-900/50', iconBg: 'bg-red-500/20', iconColor: 'text-red-400', Icon: Zap, title: "I'm Having a Craving", sub: 'Get immediate support' },
-          { tab: 'resources', section: 'meetings', bg: 'bg-blue-900/30', border: 'border-blue-700/40', hoverBg: 'hover:bg-blue-900/50', iconBg: 'bg-blue-500/20', iconColor: 'text-blue-400', Icon: MapPin, title: 'Find Support Near Me', sub: 'Meetings, counselors, facilities' },
-          { tab: 'tracker', bg: 'bg-purple-900/30', border: 'border-purple-700/40', hoverBg: 'hover:bg-purple-900/50', iconBg: 'bg-purple-500/20', iconColor: 'text-purple-400', Icon: TrendingUp, title: 'View My Progress', sub: 'Milestones, habits, journal' },
+          { tab: 'tools', section: 'craving', bg: 'bg-white/[0.08] backdrop-blur', border: 'border-white/15', hoverBg: 'hover:bg-white/15', iconBg: 'bg-[#F6C453]/20', iconColor: 'text-[#F6C453]', Icon: Zap, title: "I'm Having a Craving", sub: 'Ride the wave — support station, now' },
+          { tab: 'resources', section: 'meetings', bg: 'bg-white/[0.08] backdrop-blur', border: 'border-white/15', hoverBg: 'hover:bg-white/15', iconBg: 'bg-[#67D7E8]/20', iconColor: 'text-[#67D7E8]', Icon: MapPin, title: 'Find a Support Station', sub: 'Meetings, counselors, facilities near you' },
+          { tab: 'tracker', bg: 'bg-white/[0.08] backdrop-blur', border: 'border-white/15', hoverBg: 'hover:bg-white/15', iconBg: 'bg-[#F2A9B8]/20', iconColor: 'text-[#F2A9B8]', Icon: TrendingUp, title: 'View My Orbit Log', sub: 'Milestones, quests, Captain\'s Log' },
         ].map(({ tab, section, bg, border, hoverBg, iconBg, iconColor, Icon, title, sub }) => (
           <button
             key={tab}
             onClick={() => onNavigate(tab, section)}
-            className={`w-full flex items-center justify-between ${bg} border ${border} rounded-xl px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
+            className={`w-full min-h-[64px] flex items-center justify-between ${bg} border ${border} rounded-[24px] px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
           >
             <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 rounded-full ${iconBg} flex items-center justify-center`}>
+              <div className={`w-10 h-10 rounded-full ${iconBg} flex items-center justify-center shrink-0`}>
                 <Icon className={`w-4 h-4 ${iconColor}`} />
               </div>
               <div className="text-left">
                 <p className="text-white text-sm font-semibold">{title}</p>
-                <p className="text-gray-400 text-xs">{sub}</p>
+                <p className="text-[#C9C2E0] text-xs">{sub}</p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-500" />
+            <ChevronRight className="w-4 h-4 text-[#A79BCB]" />
           </button>
         ))}
       </div>
 
+      {showCheckIn && <CheckIn userData={userData} onUpdateUser={onUpdateUser} onClose={() => setShowCheckIn(false)}
+        onNavigate={onNavigate} onOpenGame={(g) => { setShowCheckIn(false); setGame(g); }} />}
+      {showSupport && <SupportMenu userData={userData} onUpdateUser={onUpdateUser} onClose={() => setShowSupport(false)} onNavigate={onNavigate}
+        onOpenCheckIn={() => { setShowSupport(false); setShowCheckIn(true); }} />}
+      {game && <Games initialGame={game} onClose={() => setGame(null)} onNavigate={onNavigate}
+        onOpenChat={() => { setGame(null); onNavigate('community'); }} />}
     </div>
   );
 }

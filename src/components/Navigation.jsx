@@ -1,37 +1,33 @@
 import React from 'react';
-import { Home, BarChart2, Activity, Wrench, Users, BookOpen } from 'lucide-react';
+import { Orbit, Wrench, MessageCircleHeart, BarChart2, UserRound } from 'lucide-react';
 
+// Cosmic nav: Journey / Tools / Companion / Tracker / Headquarters.
+// Analytics + Resources stay reachable from Headquarters, Support, and
+// Journey quick actions (hash routes unchanged).
 const tabs = [
-  { id: 'home', label: 'Home', Icon: Home },
-  { id: 'tracker', label: 'Tracker', Icon: BarChart2 },
-  { id: 'analytics', label: 'Analytics', Icon: Activity },
+  { id: 'home', label: 'Journey', Icon: Orbit },
   { id: 'tools', label: 'Tools', Icon: Wrench },
-  { id: 'community', label: 'Community', Icon: Users },
-  { id: 'resources', label: 'Resources', Icon: BookOpen },
+  { id: 'community', label: 'Companion', Icon: MessageCircleHeart },
+  { id: 'tracker', label: 'Tracker', Icon: BarChart2 },
+  { id: 'hq', label: 'Headquarters', Icon: UserRound },
 ];
 
-export default function Navigation({ activeTab, onTabChange }) {
+export default function Navigation({ activeTab, onTabChange, onOpenSettings }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-gray-900 border-t border-gray-800 z-50">
-      <div className="flex items-center justify-around px-2 py-2 pb-safe">
+    <nav aria-label="Main" className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl z-50"
+      style={{ background: 'rgba(23,16,46,.88)', backdropFilter: 'blur(16px)', borderTop: '1px solid rgba(255,255,255,.12)', borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
+      <div className="flex items-end justify-around px-2 pt-2 pb-safe">
         {tabs.map(({ id, label, Icon }) => {
-          const active = activeTab === id;
+          const active = activeTab === id || (id === 'tracker' && activeTab === 'analytics') || (id === 'tools' && activeTab === 'resources');
           return (
-            <button
-              key={id}
-              onClick={() => onTabChange(id)}
-              className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all"
-            >
-              <Icon
-                className={`w-5 h-5 transition-colors ${active ? 'text-emerald-400' : 'text-gray-500'}`}
-                strokeWidth={active ? 2.5 : 1.5}
-              />
-              <span className={`text-xs font-medium transition-colors ${active ? 'text-emerald-400' : 'text-gray-500'}`}>
-                {label}
-              </span>
-              {active && (
-                <div className="w-1 h-1 rounded-full bg-emerald-400 mt-0.5" />
-              )}
+            <button key={id}
+              onClick={() => id === 'hq' ? onOpenSettings() : onTabChange(id)}
+              aria-label={label} aria-current={active ? 'page' : undefined}
+              className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[28px] transition-all min-w-[60px] min-h-[52px] justify-center active:scale-95"
+              style={active ? { background: 'rgba(103,215,232,.18)', boxShadow: '0 0 20px rgba(103,215,232,.45), inset 0 0 0 1px rgba(103,215,232,.45)' } : {}}>
+              <Icon className={`w-6 h-6 transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`} strokeWidth={active ? 2.4 : 1.7} />
+              <span className={`text-[10px] font-extrabold transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`}>{label}</span>
+              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full transition-all ${active ? 'bg-yellow-300 shadow-[0_0_8px_rgba(246,196,83,.9)]' : 'bg-transparent'}`} />
             </button>
           );
         })}

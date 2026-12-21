@@ -1,5 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, RefreshCw } from 'lucide-react';
+import { BookOpen, RefreshCw, Star, ChevronDown } from 'lucide-react';
+import { StarMascot } from './zeno/Art';
+import { awardXP } from '../lib/zeno';
+
+// Original mission lines tying the log to the daily affirmation.
+const LOG_SIGNALS = [
+  'Signal for today: small honest entries steer big journeys.',
+  'Signal for today: you showed up. That is the mission working.',
+  'Signal for today: progress, not perfection — log it as it is.',
+  'Signal for today: future you is reading this with gratitude.',
+  'Signal for today: one orbit at a time, Captain.',
+];
+
+function logStreak(entries) {
+  const days = new Set((entries || []).map(e => new Date(e.date).toDateString()));
+  let streak = 0;
+  const d = new Date();
+  if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+  while (days.has(d.toDateString())) { streak += 1; d.setDate(d.getDate() - 1); }
+  return streak;
+}
 
 function formatJournalDate(isoStr) {
   const d = new Date(isoStr);
@@ -77,6 +97,7 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
   const [journalText, setJournalText] = useState('');
   const [internalPromptIndex, setInternalPromptIndex] = useState(getDailyJournalPromptIndex);
   const [expandedEntry, setExpandedEntry] = useState(null);
+  const [justSaved, setJustSaved] = useState(false);
   const promptIndex = controlledPromptIndex ?? internalPromptIndex;
   const setPromptIndex = (updater) => {
     const next = typeof updater === 'function' ? updater(promptIndex) : updater;
@@ -101,10 +122,19 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
 
   const saveJournal = () => {
     if (!journalText.trim()) return;
+    const isFirstToday = !(userData.journalEntries || []).some(e => new Date(e.date).toDateString() === today);
     const entries = (userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today);
     entries.unshift({ date: new Date().toISOString(), text: journalText.trim(), prompt: journalPrompt });
     onUpdateUser({ journalEntries: entries });
+    // XP hook: existing zeno-xp event (App listens + persists zenoXP).
+    // First entry of the day only, so editing never farms XP.
+    if (isFirstToday) awardXP(10, "Captain's Log entry");
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2600);
   };
+
+  const streak = logStreak(userData.journalEntries);
+  const signal = LOG_SIGNALS[new Date().getDate() % LOG_SIGNALS.length];
 
   const deleteJournalEntry = (dateStr) => {
     const entries = (userData.journalEntries || []).filter(e => e.date !== dateStr);
@@ -113,66 +143,78 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
 
   return (
     <div className="space-y-4">
-      <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+      <div className="zeno-card-in bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-purple-400" />
-          <p className="text-white text-sm font-semibold">Today's Entry</p>
-          <span className="text-gray-500 text-xs ml-auto">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+          <BookOpen className="w-4 h-4 text-[#B8A9E8]" />
+          <p className="text-white text-sm font-extrabold">Captain's Log · today's entry</p>
+          {streak > 0 && (
+            <span className="ml-auto flex items-center gap-1 rounded-full bg-[#F6C453]/15 border border-[#F6C453]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#F6C453]"
+              aria-label={`${streak} day logging streak`}>
+              <Star className="w-3 h-3" fill="#F6C453" /> {streak}-day streak
+            </span>
+          )}
+          <span className={`${streak > 0 ? '' : 'ml-auto '}text-[#A79BCB] text-xs font-bold`}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
         </div>
+        <p className="text-[#F7C8C8] text-xs font-bold">{signal}</p>
         <div className="flex items-start justify-between gap-2">
-          <p className="text-gray-400 text-xs leading-relaxed">Today's prompt — just a suggestion. Or write about anything on your mind.</p>
+          <p className="text-[#C9C2E0] text-xs leading-relaxed">Today's transmission prompt — just a suggestion. Or write about anything on your mind.</p>
           <button
             onClick={shufflePrompt}
             aria-label="Show a different journal prompt"
-            className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex-shrink-0"
+            className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-[#E3DEF5] px-2.5 py-1.5 rounded-2xl text-xs font-medium transition-all flex-shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Another prompt
           </button>
         </div>
-        <p className="text-purple-300 text-sm italic">{journalPrompt}</p>
+        <p key={promptIndex} className="zeno-pop text-[#D6CBF7] text-sm font-semibold italic">{journalPrompt}</p>
         <textarea
           value={journalText}
           onChange={e => setJournalText(e.target.value)}
-          placeholder="Write whatever's on your mind — the prompt is just a starting point..."
-          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
+          placeholder="Log whatever's on your mind, Captain — the prompt is just a starting point..." aria-label="Journal entry text"
+          className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-3 text-white placeholder-[#9A92B8] text-sm focus:outline-none focus:border-[#67D7E8] resize-none"
           rows={5}
         />
         <button
           onClick={saveJournal}
           disabled={!journalText.trim()}
-          className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'}`}
+          className={`w-full min-h-[48px] py-2.5 rounded-[24px] font-extrabold text-sm transition-all active:scale-[0.98] ${journalText.trim() ? 'hover:brightness-110' : 'bg-white/10 text-[#C9C2E0] cursor-not-allowed'}`}
+          style={journalText.trim() ? { background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' } : undefined}
         >
-          Save Entry
+          {justSaved ? 'Logged to the ship ✦' : "Save to Captain's Log"}
         </button>
+        {justSaved && <p className="text-[#8FE3B0] text-xs font-bold text-center" role="status">Entry saved. Future you says thanks.</p>}
       </div>
 
       {/* Past entries */}
       {(userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today).length > 0 && (
         <div className="space-y-2">
-          <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Past Entries</p>
+          <p className="text-[#C9C2E0] text-xs font-black uppercase tracking-[0.18em]">Past transmissions</p>
           {(userData.journalEntries || [])
             .filter(e => new Date(e.date).toDateString() !== today)
             .map(entry => (
-              <div key={entry.date} className="bg-gray-900 rounded-xl border border-gray-800">
+              <div key={entry.date} className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10">
                 <button
                   onClick={() => setExpandedEntry(expandedEntry === entry.date ? null : entry.date)}
-                  className="w-full flex items-center justify-between px-4 py-3 text-left"
+                  aria-expanded={expandedEntry === entry.date}
+                  aria-label={`Journal entry from ${formatJournalDate(entry.date)}`}
+                  className="w-full min-h-[52px] flex items-center justify-between px-4 py-3 text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-3.5 h-3.5 text-gray-500" />
-                    <span className="text-gray-300 text-sm">{formatJournalDate(entry.date)}</span>
+                    <BookOpen className="w-3.5 h-3.5 text-[#A79BCB]" />
+                    <span className="text-[#E3DEF5] text-sm">{formatJournalDate(entry.date)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-400 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
-                    <span className="text-gray-500 text-xs">{expandedEntry === entry.date ? '▲' : '▼'}</span>
+                    <span className="text-[#C9C2E0] text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
+                    <ChevronDown className={`w-4 h-4 text-[#A79BCB] transition-transform ${expandedEntry === entry.date ? 'rotate-180' : ''}`} />
                   </div>
                 </button>
                 {expandedEntry === entry.date && (
-                  <div className="px-4 pb-4 space-y-3 border-t border-gray-800 pt-3">
-                    <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{entry.text}</p>
+                  <div className="px-4 pb-4 space-y-3 border-t border-white/10 pt-3">
+                    {entry.prompt && <p className="text-[#B8A9E8] text-xs font-semibold italic">Prompt: {entry.prompt}</p>}
+                    <p className="text-[#EDE9FB] text-sm leading-relaxed whitespace-pre-wrap">{entry.text}</p>
                     <button
                       onClick={() => deleteJournalEntry(entry.date)}
-                      className="text-red-500 text-xs hover:text-red-400 transition-colors"
+                      className="min-h-[40px] text-[#FF9E9E] text-xs font-bold hover:text-[#FFC4C4] transition-colors" aria-label={`Delete journal entry from ${formatJournalDate(entry.date)}`}
                     >
                       Delete entry
                     </button>
@@ -184,7 +226,10 @@ export default function JournalSection({ userData, onUpdateUser, promptIndex: co
       )}
 
       {!(userData.journalEntries?.length) && (
-        <p className="text-gray-400 text-sm text-center py-4">No past entries yet. Start writing!</p>
+        <div className="flex flex-col items-center gap-1 py-3 text-center">
+          <StarMascot size={76} className="zeno-bob" />
+          <p className="text-[#C9C2E0] text-sm font-semibold">No transmissions yet, Captain. Your first log entry starts the constellation.</p>
+        </div>
       )}
     </div>
   );

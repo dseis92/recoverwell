@@ -1,37 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, MapPin, Calendar, BookOpen, Search, ChevronRight, ArrowLeft, ExternalLink } from 'lucide-react';
+import { Phone, MapPin, Calendar, BookOpen, Search, ChevronRight, ArrowLeft, ExternalLink, LifeBuoy, MessageCircle, Heart, Users, Leaf, Star } from 'lucide-react';
+import { Planet, StarMascot } from '../components/zeno/Art';
+import { GuidedAudio, StoryCards } from '../components/zeno/Extras';
 
 // ─── Crisis Hotlines (always visible) ──────────────────────────────────────────
 const HOTLINES = [
-  { name: 'SAMHSA National Helpline', number: '1-800-662-4357', desc: 'Substance use treatment referrals — Free, 24/7', emoji: '🆘' },
-  { name: 'Suicide & Crisis Lifeline', number: '988', desc: 'Mental health & crisis support — Free, 24/7', emoji: '💙' },
-  { name: 'Crisis Text Line', number: 'Text HOME to 741741', desc: 'Text-based crisis support — Free, 24/7', emoji: '💬', isText: true },
-  { name: 'AA Meeting Hotline', number: '1-800-839-1686', desc: 'Find an AA meeting near you', emoji: '🤝' },
-  { name: 'NA Meeting Hotline', number: '1-818-773-9999', desc: 'Narcotics Anonymous helpline', emoji: '🌿' },
+  { name: 'SAMHSA National Helpline', number: '1-800-662-4357', desc: 'Substance use treatment referrals — free, confidential, 24/7', Icon: LifeBuoy, color: '#F6C453' },
+  { name: 'Suicide & Crisis Lifeline', number: '988', desc: 'Mental health & crisis support — free, 24/7', Icon: Heart, color: '#F2A9B8' },
+  { name: 'Crisis Text Line', number: 'Text HOME to 741741', desc: 'Text-based crisis support — free, 24/7', Icon: MessageCircle, color: '#67D7E8', isText: true },
+  { name: 'AA Meeting Hotline', number: '1-800-839-1686', desc: 'Find an AA meeting near you', Icon: Users, color: '#8FE3B0' },
+  { name: 'NA Meeting Hotline', number: '1-818-773-9999', desc: 'Narcotics Anonymous helpline', Icon: Leaf, color: '#B8A9E8' },
 ];
 
 // ─── Treatment Finder (real SAMHSA locator, no sample directory) ──────────────
 function TreatmentFinder() {
   return (
     <div className="space-y-4">
-      <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
-        <p className="text-blue-300 text-xs">Find real treatment near you through SAMHSA's official treatment locator, or call their free, confidential 24/7 helpline for referrals.</p>
+      <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
+        <Planet size={66} color="#67D7E8" className="zeno-float shrink-0" />
+        <p className="text-[#E3DEF5] text-sm font-semibold leading-relaxed">Chart a course to real treatment near you through SAMHSA's official locator — or call their free, confidential 24/7 helpline for referrals.</p>
       </div>
       <a
         href="https://findtreatment.gov"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl text-sm font-semibold w-full justify-center transition-all"
+        className="flex min-h-[52px] items-center gap-2 px-4 py-3 rounded-[24px] text-sm font-extrabold w-full justify-center transition-all hover:brightness-110 active:scale-[0.98]"
+        style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
       >
         <ExternalLink className="w-4 h-4" /> Search SAMHSA Treatment Locator
       </a>
       <a
         href="tel:18006624357"
-        className="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white px-4 py-3 rounded-xl text-sm font-semibold w-full justify-center transition-all"
+        className="flex min-h-[52px] items-center gap-2 bg-white/[0.08] backdrop-blur hover:bg-white/15 border border-white/15 text-white px-4 py-3 rounded-[24px] text-sm font-extrabold w-full justify-center transition-all active:scale-[0.98]"
       >
         <Phone className="w-4 h-4" /> Call SAMHSA: 1-800-662-4357
       </a>
-      <p className="text-gray-500 text-xs text-center">Free, confidential, 24/7 — in English and Spanish.</p>
+      <p className="text-[#A79BCB] text-xs text-center">Free, confidential, 24/7 — in English and Spanish.</p>
     </div>
   );
 }
@@ -47,37 +51,37 @@ const MEETINGS = [
 ];
 
 const MEETING_COLORS = {
-  blue: 'bg-blue-500/10 border-blue-700/40 text-blue-400',
-  emerald: 'bg-emerald-500/10 border-emerald-700/40 text-emerald-400',
-  orange: 'bg-orange-500/10 border-orange-700/40 text-orange-400',
-  purple: 'bg-purple-500/10 border-purple-700/40 text-purple-400',
-  pink: 'bg-pink-500/10 border-pink-700/40 text-pink-400',
-  yellow: 'bg-yellow-500/10 border-yellow-700/40 text-yellow-400',
+  blue: '#67D7E8', emerald: '#8FE3B0', orange: '#F5B26B',
+  purple: '#B8A9E8', pink: '#F2A9B8', yellow: '#F6C453',
 };
 
 function MeetingFinder() {
   return (
     <div className="space-y-3">
-      <div className="bg-gray-900 rounded-xl border border-gray-800 p-3">
-        <p className="text-gray-400 text-xs">Find meetings near you through each program's official website or call their helpline.</p>
+      <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
+        <StarMascot size={60} className="zeno-bob shrink-0" />
+        <p className="text-[#E3DEF5] text-sm font-semibold leading-relaxed">Support stations, charted. Each program's official site finds real meetings near you — in person or online.</p>
       </div>
-      {MEETINGS.map(m => {
-        const colors = MEETING_COLORS[m.color];
+      {MEETINGS.map((m, i) => {
+        const color = MEETING_COLORS[m.color];
         return (
-          <div key={m.type} className={`rounded-xl border p-4 space-y-2 ${colors}`}>
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-sm">{m.name}</span>
-              <span className="text-xs opacity-70 bg-white/10 px-2 py-0.5 rounded-full">{m.type}</span>
+          <div key={m.type} className="zeno-card-in rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4 space-y-2" style={{ animationDelay: `${i * 60}ms` }}>
+            <div className="flex items-center gap-3">
+              <Planet size={46} color={color} className="shrink-0" />
+              <span className="flex-1 font-extrabold text-sm text-white">{m.name}</span>
+              <span className="text-[11px] font-black px-2.5 py-1 rounded-full border" style={{ color, borderColor: color + '66', background: color + '1f' }}>{m.type}</span>
             </div>
-            <p className="text-gray-300 text-xs leading-relaxed">{m.desc}</p>
-            <p className="text-gray-400 text-xs">📅 {m.schedule}</p>
+            <p className="text-[#E3DEF5] text-xs font-semibold leading-relaxed">{m.desc}</p>
+            <p className="flex items-center gap-1.5 text-[#A79BCB] text-xs font-bold"><Calendar className="w-3.5 h-3.5" /> {m.schedule}</p>
             <a
               href={m.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 bg-gray-900/60 hover:bg-gray-900 text-white rounded-lg px-4 py-2 text-xs font-semibold w-full transition-all"
+              aria-label={`Find ${m.name} meetings on their official website (opens in a new tab)`}
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-[24px] px-4 py-2 text-sm font-extrabold w-full transition-all hover:brightness-110 active:scale-[0.98]"
+              style={{ background: color + '2e', color: '#fff', border: `1px solid ${color}66` }}
             >
-              <ExternalLink className="w-3.5 h-3.5" /> Find {m.type} meetings
+              <ExternalLink className="w-4 h-4" /> Find {m.type} meetings
             </a>
           </div>
         );
@@ -141,16 +145,16 @@ function RecoveryArticles() {
   if (selected) {
     return (
       <div className="space-y-4">
-        <button onClick={() => setSelected(null)} className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm">
-          <ArrowLeft className="w-4 h-4" /> Back to Articles
+        <button onClick={() => setSelected(null)} className="flex min-h-[44px] items-center gap-2 text-[#C9C2E0] hover:text-white transition-colors text-sm font-bold">
+          <ArrowLeft className="w-4 h-4" /> Back to star charts
         </button>
         <div className="space-y-3">
-          <div className="text-4xl">{selected.emoji}</div>
-          <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs">{selected.category}</span>
+          <Planet size={84} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(selected.id - 1) % 5]} className="zeno-float" />
+          <span className="inline-block px-2.5 py-1 bg-[#F2A9B8]/15 border border-[#F2A9B8]/40 text-[#F7C8C8] rounded-full text-[11px] font-extrabold">{selected.category}</span>
           <h2 className="text-xl font-bold text-white">{selected.title}</h2>
-          <p className="text-gray-400 text-xs">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
+          <p className="text-[#C9C2E0] text-xs">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
           {selected.content.split('\n\n').map((para, i) => (
-            <p key={i} className="text-gray-200 text-sm leading-relaxed">{para}</p>
+            <p key={i} className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{para}</p>
           ))}
         </div>
       </div>
@@ -163,20 +167,20 @@ function RecoveryArticles() {
         <button
           key={article.id}
           onClick={() => setSelected(article)}
-          className="w-full bg-gray-900 rounded-xl border border-gray-800 p-4 text-left hover:border-gray-700 transition-all"
+          className="zeno-card-in w-full bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 text-left hover:bg-white/[0.12] hover:border-white/25 transition-all active:scale-[0.99]"
         >
           <div className="flex items-start gap-3">
-            <span className="text-2xl">{article.emoji}</span>
+            <Planet size={52} color={['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][(article.id - 1) % 5]} className="shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-emerald-400 font-medium">{article.category}</span>
-                <span className="text-gray-400 text-xs">•</span>
-                <span className="text-gray-500 text-xs">{Math.max(1, Math.round(article.content.split(/\s+/).length / 200))} min read</span>
+                <span className="text-[11px] text-[#F2A9B8] font-black uppercase tracking-wide">{article.category}</span>
+                <span className="text-[#C9C2E0] text-xs">•</span>
+                <span className="text-[#A79BCB] text-xs">{Math.max(1, Math.round(article.content.split(/\s+/).length / 200))} min read</span>
               </div>
-              <p className="text-white font-semibold text-sm mb-1">{article.title}</p>
-              <p className="text-gray-400 text-xs leading-snug line-clamp-2">{article.preview}</p>
+              <p className="text-white font-extrabold text-sm mb-1">{article.title}</p>
+              <p className="text-[#C9C2E0] text-xs leading-snug line-clamp-2">{article.preview}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0 mt-1" />
+            <ChevronRight className="w-4 h-4 text-[#C9C2E0] flex-shrink-0 mt-1" />
           </div>
         </button>
       ))}
@@ -220,7 +224,7 @@ function TwelveStepResources() {
 
   return (
     <div className="space-y-4">
-      <div className="flex bg-gray-900 rounded-xl p-1 gap-1">
+      <div className="flex bg-white/[0.08] backdrop-blur rounded-[24px] p-1 gap-1">
         {[
           { id: 'steps', label: '12 Steps' },
           { id: 'bigbook', label: 'Big Book' },
@@ -229,7 +233,9 @@ function TwelveStepResources() {
           <button
             key={v.id}
             onClick={() => setView(v.id)}
-            className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${view === v.id ? 'bg-emerald-500 text-white' : 'text-gray-400'}`}
+            aria-pressed={view === v.id}
+            className={`min-h-[44px] flex-1 py-2 rounded-2xl text-xs font-extrabold transition-all ${view === v.id ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
+            style={view === v.id ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
           >
             {v.label}
           </button>
@@ -239,11 +245,11 @@ function TwelveStepResources() {
       {view === 'steps' && (
         <div className="space-y-2">
           {TWELVE_STEPS.map(s => (
-            <div key={s.n} className="flex gap-3 bg-gray-900 rounded-xl border border-gray-800 p-4">
-              <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold text-sm flex-shrink-0">
+            <div key={s.n} className="zeno-card-in flex gap-3 bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4" style={{ animationDelay: `${s.n * 40}ms` }}>
+              <div className="w-9 h-9 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 flex items-center justify-center text-[#67D7E8] font-black text-sm flex-shrink-0">
                 {s.n}
               </div>
-              <p className="text-gray-200 text-sm leading-relaxed">{s.text}</p>
+              <p className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{s.text}</p>
             </div>
           ))}
         </div>
@@ -251,11 +257,11 @@ function TwelveStepResources() {
 
       {view === 'bigbook' && (
         <div className="space-y-3">
-          <p className="text-gray-400 text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
+          <p className="text-[#C9C2E0] text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
           {BIG_BOOK_EXCERPTS.map((e, i) => (
-            <div key={i} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
-              <p className="text-emerald-400 text-xs font-semibold">{e.title}</p>
-              <p className="text-gray-200 text-sm leading-relaxed italic">{e.text}</p>
+            <div key={i} className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10 p-4 space-y-2">
+              <p className="text-[#F6C453] text-xs font-black uppercase tracking-wide">{e.title}</p>
+              <p className="text-[#EDE9FB] text-sm leading-relaxed italic">{e.text}</p>
             </div>
           ))}
         </div>
@@ -263,17 +269,17 @@ function TwelveStepResources() {
 
       {view === 'serenity' && (
         <div className="space-y-4">
-          <div className="bg-gray-900 rounded-xl border border-gray-800 p-6 text-center space-y-4">
-            <p className="text-emerald-400 text-xs font-semibold uppercase tracking-wide">The Serenity Prayer</p>
+          <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10 p-6 text-center space-y-4">
+            <p className="text-[#F6C453] text-xs font-black uppercase tracking-[0.18em]">The Serenity Prayer</p>
             <p className="text-white text-lg leading-relaxed font-medium italic">
               "God, grant me the serenity<br />
               to accept the things I cannot change,<br />
               courage to change the things I can,<br />
               and wisdom to know the difference."
             </p>
-            <p className="text-gray-500 text-xs">— Reinhold Niebuhr</p>
+            <p className="text-[#A79BCB] text-xs">— Reinhold Niebuhr</p>
           </div>
-          <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
+          <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/10 p-4">
             <p className="text-white font-semibold text-sm mb-2">The 3 Principles</p>
             <div className="space-y-2">
               {[
@@ -282,10 +288,10 @@ function TwelveStepResources() {
                 { label: 'Wisdom', desc: 'Knowing the difference between the two' },
               ].map(p => (
                 <div key={p.label} className="flex items-start gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-[#67D7E8] mt-1.5 flex-shrink-0" />
                   <div>
-                    <span className="text-emerald-400 text-sm font-medium">{p.label}: </span>
-                    <span className="text-gray-300 text-sm">{p.desc}</span>
+                    <span className="text-[#67D7E8] text-sm font-extrabold">{p.label}: </span>
+                    <span className="text-[#E3DEF5] text-sm">{p.desc}</span>
                   </div>
                 </div>
               ))}
@@ -299,11 +305,12 @@ function TwelveStepResources() {
 
 // ─── Main Resources Tab ─────────────────────────────────────────────────────────
 const SECTIONS = [
-  { id: 'crisis', label: 'Crisis Lines', emoji: '🆘', color: 'red' },
-  { id: 'treatment', label: 'Find Treatment', emoji: '🏥', color: 'blue' },
-  { id: 'meetings', label: 'Meetings', emoji: '🤝', color: 'emerald' },
-  { id: 'articles', label: 'Articles', emoji: '📖', color: 'purple' },
-  { id: 'twelve', label: '12 Steps', emoji: '⭐', color: 'yellow' },
+  { id: 'crisis', label: 'Lifelines', Icon: LifeBuoy },
+  { id: 'treatment', label: 'Treatment', Icon: MapPin },
+  { id: 'meetings', label: 'Meetings', Icon: Users },
+  { id: 'articles', label: 'Star Charts', Icon: BookOpen },
+  { id: 'twelve', label: '12 Steps', Icon: Star },
+  { id: 'lessons', label: 'Lessons', Icon: Leaf },
 ];
 
 export default function Resources({ initialSection }) {
@@ -312,20 +319,28 @@ export default function Resources({ initialSection }) {
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
-      <h1 className="text-2xl font-bold text-white">Resources</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-white">Star charts & support</h1>
+          <p className="text-[#A79BCB] text-sm font-semibold">Real stations, real people, charted for you</p>
+        </div>
+        <Planet size={74} color="#F2A9B8" className="zeno-float shrink-0" />
+      </div>
 
       {/* Section tabs */}
-      <div className="grid grid-cols-5 gap-1 bg-gray-900 rounded-xl p-1">
+      <div className="grid grid-cols-6 gap-1 bg-white/[0.08] backdrop-blur rounded-[24px] p-1 border border-white/10" role="tablist" aria-label="Resource sections">
         {SECTIONS.map(s => (
           <button
             key={s.id}
             onClick={() => setActiveSection(s.id)}
-            className={`flex flex-col items-center gap-1 py-2 rounded-lg transition-all ${
-              activeSection === s.id ? 'bg-gray-700' : 'hover:bg-gray-800'
+            role="tab" aria-selected={activeSection === s.id}
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-2 rounded-2xl transition-all ${
+              activeSection === s.id ? 'text-[#12303A]' : 'hover:bg-white/10'
             }`}
+            style={activeSection === s.id ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
           >
-            <span className="text-lg">{s.emoji}</span>
-            <span className={`text-xs font-medium leading-tight text-center ${activeSection === s.id ? 'text-white' : 'text-gray-500'}`}>
+            <s.Icon className={`h-5 w-5 ${activeSection === s.id ? 'text-[#12303A]' : 'text-[#F2A9B8]'}`} />
+            <span className={`text-[11px] font-extrabold leading-tight text-center ${activeSection === s.id ? 'text-[#12303A]' : 'text-[#A79BCB]'}`}>
               {s.label}
             </span>
           </button>
@@ -335,29 +350,32 @@ export default function Resources({ initialSection }) {
       {/* Crisis section */}
       {activeSection === 'crisis' && (
         <div className="space-y-3">
-          <div className="bg-red-900/30 border border-red-700/50 rounded-xl p-3">
-            <p className="text-red-300 text-sm font-semibold">If you are in immediate danger, call 911.</p>
+          <div className="rounded-[24px] border border-[#F6C453]/50 bg-[#F6C453]/10 p-4">
+            <p className="text-[#F6C453] text-sm font-extrabold">If you are in immediate danger, call <a href="tel:911" className="underline underline-offset-2">911</a> now.</p>
+            <p className="text-[#E3DEF5] text-xs font-semibold mt-1">Reaching out is steering, not failing. Every line below is free and confidential.</p>
           </div>
           {HOTLINES.map((h, i) => (
-            <div key={i} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
+            <div key={i} className="zeno-card-in bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 space-y-3" style={{ animationDelay: `${i * 60}ms` }}>
               <div className="flex items-start gap-3">
-                <span className="text-2xl">{h.emoji}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border" style={{ background: h.color + '22', borderColor: h.color + '55' }}>
+                  <h.Icon className="w-5 h-5" style={{ color: h.color }} />
+                </span>
                 <div className="flex-1">
-                  <p className="text-white font-semibold text-sm">{h.name}</p>
-                  <p className="text-gray-400 text-xs mt-0.5">{h.desc}</p>
+                  <p className="text-white font-extrabold text-sm">{h.name}</p>
+                  <p className="text-[#C9C2E0] text-xs font-semibold mt-0.5">{h.desc}</p>
                 </div>
               </div>
               {h.isText ? (
                 <a
                   href="sms:741741?&body=HOME"
-                  className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                  className="flex items-center justify-center gap-2 bg-white/15 hover:brightness-110 text-white rounded-[24px] px-4 py-2.5 font-semibold text-sm transition-all w-full"
                 >
                   {h.number}
                 </a>
               ) : (
                 <a
                   href={`tel:${h.number.replace(/\D/g, '')}`}
-                  className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                  className="flex items-center justify-center gap-2 bg-white/15 hover:brightness-110 text-white rounded-[24px] px-4 py-2.5 font-semibold text-sm transition-all w-full"
                 >
                   <Phone className="w-4 h-4" /> {h.number}
                 </a>
@@ -371,6 +389,12 @@ export default function Resources({ initialSection }) {
       {activeSection === 'meetings' && <MeetingFinder />}
       {activeSection === 'articles' && <RecoveryArticles />}
       {activeSection === 'twelve' && <TwelveStepResources />}
+      {activeSection === 'lessons' && (
+        <div className="space-y-4">
+          <GuidedAudio />
+          <StoryCards />
+        </div>
+      )}
     </div>
   );
 }

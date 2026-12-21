@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, DollarSign, Activity, Check, Plus, X, Flame } from 'lucide-react';
+import { Clock, DollarSign, Activity, Check, Plus, X, Star, Lock } from 'lucide-react';
+import { Planet, Chest, Rocket, StarMascot } from '../components/zeno/Art';
 import JournalSection from '../components/JournalSection';
 
 const MILESTONES = [
-  { days: 1,    label: '24 Hours', emoji: '🌱', desc: 'Your first day is the hardest.' },
-  { days: 3,    label: '3 Days',   emoji: '💪', desc: 'Acute withdrawal often peaks here.' },
-  { days: 7,    label: '1 Week',   emoji: '⭐', desc: 'One full week of freedom.' },
-  { days: 14,   label: '2 Weeks',  emoji: '🔥', desc: 'Your brain is healing rapidly.' },
+  { days: 1,    label: '24 Hours', emoji: '🌱', desc: 'First full orbit. Launch day counts.' },
+  { days: 3,    label: '3 Days',   emoji: '💪', desc: 'Three orbits in. Rough weather can pass through — support helps.' },
+  { days: 7,    label: '1 Week',   emoji: '⭐', desc: 'One full week in orbit.' },
+  { days: 14,   label: '2 Weeks',  emoji: '✦', desc: 'Two weeks of steering your own ship.' },
   { days: 30,   label: '1 Month',  emoji: '🏆', desc: '30 days — a true milestone.' },
   { days: 60,   label: '2 Months', emoji: '💎', desc: 'New habits are forming.' },
-  { days: 90,   label: '3 Months', emoji: '🌟', desc: 'Significant cognitive improvement.' },
-  { days: 180,  label: '6 Months', emoji: '🦋', desc: 'Transformation is well underway.' },
+  { days: 90,   label: '3 Months', emoji: '🌟', desc: 'A whole season of showing up.' },
+  { days: 180,  label: '6 Months', emoji: '🦋', desc: 'Half a year around your new sun.' },
   { days: 365,  label: '1 Year',   emoji: '👑', desc: 'A full year — extraordinary.' },
   { days: 730,  label: '2 Years',  emoji: '🚀', desc: 'You are an inspiration.' },
   { days: 1825, label: '5 Years',  emoji: '🌈', desc: 'A life completely transformed.' },
@@ -26,12 +27,12 @@ const WITHDRAWAL_STAGES = [
 ];
 
 const COLOR_MAP = {
-  yellow: { bg:'bg-yellow-500/10', border:'border-yellow-500/30', text:'text-yellow-400', dot:'bg-yellow-400' },
-  red:    { bg:'bg-red-500/10',    border:'border-red-500/30',    text:'text-red-400',    dot:'bg-red-400'    },
-  orange: { bg:'bg-orange-500/10', border:'border-orange-500/30', text:'text-orange-400', dot:'bg-orange-400' },
-  blue:   { bg:'bg-blue-500/10',   border:'border-blue-500/30',   text:'text-blue-400',   dot:'bg-blue-400'   },
-  emerald:{ bg:'bg-emerald-500/10',border:'border-emerald-500/30',text:'text-emerald-400',dot:'bg-emerald-400'},
-  purple: { bg:'bg-purple-500/10', border:'border-purple-500/30', text:'text-purple-400', dot:'bg-purple-400' },
+  yellow: { bg:'bg-white/10', border:'border-white/15', text:'text-[#F6C453]', dot:'bg-[#F6C453]' },
+  red:    { bg:'bg-white/10',    border:'border-white/15',    text:'text-[#FF9E9E]',    dot:'bg-[#FF9E9E]'    },
+  orange: { bg:'bg-white/10', border:'border-white/15', text:'text-[#F5B26B]', dot:'bg-[#F5B26B]' },
+  blue:   { bg:'bg-white/10',   border:'border-white/15',   text:'text-[#67D7E8]',   dot:'bg-[#67D7E8]'   },
+  emerald:{ bg:'bg-white/10',border:'border-white/15',text:'text-[#F2A9B8]',dot:'bg-[#8FE3B0]'},
+  purple: { bg:'bg-white/10', border:'border-white/15', text:'text-[#B8A9E8]', dot:'bg-[#B8A9E8]' },
 };
 
 function getElapsed(sobrietyDate) {
@@ -88,7 +89,7 @@ export default function Tracker({ userData, onUpdateUser }) {
   };
 
   const addHabit = () => {
-    if (!newHabit.trim()) { setHabitError('Give your habit a name first.'); return; }
+    if (!newHabit.trim()) { setHabitError('Give your quest a name first, Captain.'); return; }
     setHabitError('');
     const habits = [...(userData.habits || [])];
     habits.push({ id: Date.now(), name: newHabit.trim(), emoji: '✨' });
@@ -121,17 +122,24 @@ export default function Tracker({ userData, onUpdateUser }) {
   const doneToday = habits.filter(h => isHabitDoneToday(h.id)).length;
 
   const sections = ['timer', 'milestones', 'habits', 'journal', 'withdrawal'];
-  const sectionLabels = ['Timer', 'Badges', 'Habits', 'Journal', 'Timeline'];
+  const sectionLabels = ['Clock', 'Badges', 'Quests', 'Log', 'Healing'];
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
-      <h1 className="text-2xl font-bold text-white">My Progress</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-white">Orbit log</h1>
+          <p className="text-[#A79BCB] text-sm font-semibold">Mission telemetry · day {elapsed.days} in orbit</p>
+        </div>
+        <Rocket size={72} className="zeno-bob shrink-0" />
+      </div>
 
       {/* Section tabs */}
-      <div className="grid grid-cols-5 bg-gray-900 rounded-xl p-1 gap-0.5">
+      <div className="grid grid-cols-5 bg-white/[0.08] backdrop-blur rounded-[24px] p-1 gap-0.5 border border-white/10" role="tablist" aria-label="Orbit log sections">
         {sections.map((s, i) => (
-          <button key={s} onClick={() => setActiveSection(s)}
-            className={`py-2 rounded-lg text-xs font-semibold transition-all ${activeSection === s ? 'bg-emerald-500 text-white' : 'text-gray-400'}`}>
+          <button key={s} onClick={() => setActiveSection(s)} role="tab" aria-selected={activeSection === s}
+            className={`min-h-[44px] py-2 rounded-2xl text-xs font-extrabold transition-all ${activeSection === s ? 'text-[#12303A]' : 'text-[#C9C2E0]'}`}
+            style={activeSection === s ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}>
             {sectionLabels[i]}
           </button>
         ))}
@@ -140,77 +148,78 @@ export default function Tracker({ userData, onUpdateUser }) {
       {/* ── Timer ──────────────────────────────────────────── */}
       {activeSection === 'timer' && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border border-gray-700 text-center">
+          <div className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-6 border border-white/15 text-center">
+            <div className="pointer-events-none absolute -left-5 -top-5 opacity-80" aria-hidden="true"><Planet size={92} color="#F2A9B8" className="zeno-float" /></div>
             <div className="flex items-center justify-center gap-2 mb-4">
-              <Clock className="w-4 h-4 text-emerald-400" />
-              <p className="text-emerald-400 text-sm font-medium">Live Sobriety Counter</p>
+              <Clock className="w-4 h-4 text-[#F2A9B8]" />
+              <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em]">Live mission clock · sober</p>
             </div>
-            <div className="text-7xl font-black text-white mb-2">{elapsed.days}</div>
-            <div className="text-emerald-400 text-lg font-semibold mb-4">days</div>
+            <div className="relative text-7xl font-black text-white mb-2" aria-label={`${elapsed.days} days, ${elapsed.hours} hours sober`}>{elapsed.days}</div>
+            <div className="text-[#F2A9B8] text-lg font-extrabold mb-4">days in orbit</div>
             <div className="flex justify-center gap-3">
               {[{ val: pad(elapsed.hours), label:'HRS' }, { val: pad(elapsed.minutes), label:'MIN' }, { val: pad(elapsed.seconds), label:'SEC' }].map(({ val, label }) => (
-                <div key={label} className="bg-gray-800 rounded-xl px-4 py-3 min-w-[60px]">
+                <div key={label} className="bg-white/10 border border-white/10 rounded-[24px] px-4 py-3 min-w-[64px]">
                   <div className="text-2xl font-bold text-white font-mono">{val}</div>
-                  <div className="text-gray-500 text-xs mt-0.5">{label}</div>
+                  <div className="text-[#A79BCB] text-xs mt-0.5">{label}</div>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-              <div className="flex items-center gap-2 mb-2"><DollarSign className="w-4 h-4 text-green-400" /><p className="text-gray-400 text-xs font-medium">Total Saved</p></div>
-              <p className="text-2xl font-bold text-green-400">${moneySaved.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
+              <div className="flex items-center gap-2 mb-2"><DollarSign className="w-4 h-4 text-[#8FE3B0]" /><p className="text-[#C9C2E0] text-xs font-medium">Fuel saved</p></div>
+              <p className="text-2xl font-bold text-[#8FE3B0]">${moneySaved.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             </div>
-            <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-              <div className="flex items-center gap-2 mb-2"><Activity className="w-4 h-4 text-blue-400" /><p className="text-gray-400 text-xs font-medium">This Week</p></div>
-              <p className="text-2xl font-bold text-blue-400">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
+            <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
+              <div className="flex items-center gap-2 mb-2"><Activity className="w-4 h-4 text-[#67D7E8]" /><p className="text-[#C9C2E0] text-xs font-medium">Saved this week</p></div>
+              <p className="text-2xl font-bold text-[#67D7E8]">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
             </div>
           </div>
 
           {/* Compassionate relapse reset — history is kept, never erased */}
-          <div className="bg-gray-900 rounded-xl p-4 border border-gray-800 space-y-3">
-            <p className="text-white text-sm font-semibold">Had a slip?</p>
-            <p className="text-gray-400 text-xs leading-relaxed">A relapse doesn't erase your progress. Reset your date, keep your history, and note what you learned. One day at a time — starting again counts.</p>
+          <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10 space-y-3">
+            <p className="text-white text-sm font-extrabold">Course correction</p>
+            <p className="text-[#C9C2E0] text-xs leading-relaxed font-semibold">Had a slip? It doesn't erase your progress, your skills, or your history — every orbit so far still happened. Reset the clock when you're ready, keep your history, and note what you learned. Steering back is the mission.</p>
             {!showRelapse ? (
-              <button onClick={() => setShowRelapse(true)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 py-2.5 rounded-xl text-sm font-medium transition-all">
-                I relapsed — reset my date
+              <button onClick={() => setShowRelapse(true)} className="w-full bg-white/10 hover:bg-white/20 text-[#E3DEF5] py-2.5 rounded-[24px] text-sm font-medium transition-all">
+                Reset my clock — keep my history
               </button>
             ) : (
               <div className="space-y-3">
                 <div>
-                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">New sobriety start date</label>
+                  <label className="text-[#C9C2E0] text-xs font-medium mb-1.5 block">New launch date</label>
                   <input type="date" value={relapseDate} max={new Date().toISOString().slice(0, 10)} onChange={e => setRelapseDate(e.target.value)}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500" />
+                    className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2 text-white text-sm focus:outline-none focus:border-[#67D7E8]" />
                 </div>
                 <div>
-                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">What did you learn? (optional)</label>
+                  <label className="text-[#C9C2E0] text-xs font-medium mb-1.5 block">What did you learn? (optional)</label>
                   <textarea value={relapseLearned} onChange={e => setRelapseLearned(e.target.value)} rows={3}
-                    placeholder="What triggered it? What will you do differently?"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm resize-none" />
+                    placeholder="What pulled you off course? What support or plan helps next time?"
+                    className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2.5 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8] text-sm resize-none" />
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={confirmRelapse} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold">Start again</button>
-                  <button onClick={() => setShowRelapse(false)} className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm">Cancel</button>
+                  <button onClick={confirmRelapse} className="min-h-[48px] flex-1 py-2.5 rounded-[24px] text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Steer back on course</button>
+                  <button onClick={() => setShowRelapse(false)} className="px-4 bg-white/10 text-[#E3DEF5] rounded-[24px] text-sm">Cancel</button>
                 </div>
               </div>
             )}
             {(userData.relapseHistory || []).length > 0 && (
-              <div className="pt-3 border-t border-gray-800 space-y-1">
-                <p className="text-gray-500 text-xs font-medium">Past resets (your history is kept)</p>
+              <div className="pt-3 border-t border-white/10 space-y-1">
+                <p className="text-[#A79BCB] text-xs font-medium">Past course corrections (history kept, always)</p>
                 {[...userData.relapseHistory].reverse().map((r, i) => (
-                  <p key={i} className="text-gray-400 text-xs">
-                    {new Date(r.date).toLocaleDateString()} — after {r.daysSober} {r.daysSober === 1 ? 'day' : 'days'} sober{r.learned ? `: ${r.learned}` : ''}
+                  <p key={i} className="text-[#C9C2E0] text-xs">
+                    {new Date(r.date).toLocaleDateString()} — after {r.daysSober} {r.daysSober === 1 ? 'day' : 'days'} in orbit{r.learned ? `: ${r.learned}` : ''}
                   </p>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-            <p className="text-gray-400 text-xs font-medium uppercase tracking-wide mb-1">Annual Savings Projection</p>
-            <p className="text-3xl font-bold text-emerald-400">${(parseFloat(userData.dailyCost||0)*365).toLocaleString()}/yr</p>
-            <p className="text-gray-500 text-xs mt-1">Based on ${userData.dailyCost}/day</p>
+          <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
+            <p className="text-[#C9C2E0] text-xs font-medium uppercase tracking-wide mb-1">Year of fuel saved</p>
+            <p className="text-3xl font-black text-[#F6C453]">${(parseFloat(userData.dailyCost||0)*365).toLocaleString()}/yr</p>
+            <p className="text-[#A79BCB] text-xs mt-1">Based on ${userData.dailyCost}/day</p>
           </div>
         </div>
       )}
@@ -218,28 +227,38 @@ export default function Tracker({ userData, onUpdateUser }) {
       {/* ── Milestones ─────────────────────────────────────── */}
       {activeSection === 'milestones' && (
         <div className="space-y-3">
+          <div className="zeno-card-in flex items-center gap-3 rounded-[28px] border border-white/15 bg-white/[0.08] backdrop-blur p-4">
+            <Chest size={74} locked={!nextMilestone} className="zeno-float shrink-0" />
+            <div>
+              <p className="text-white font-extrabold">{earnedMilestones.length} of {MILESTONES.length} planets reached</p>
+              <p className="text-[#C9C2E0] text-xs font-semibold leading-relaxed">{nextMilestone ? `${nextMilestone.label} is ${nextMilestone.days - elapsed.days} ${nextMilestone.days - elapsed.days === 1 ? 'day' : 'days'} ahead. Keep steering, traveler.` : 'Every planet on this chart reached. Extraordinary flying.'}</p>
+            </div>
+          </div>
           {nextMilestone && (
-            <div className="bg-emerald-900/30 border border-emerald-700/40 rounded-xl p-4 flex items-center gap-3">
-              <span className="text-3xl">{nextMilestone.emoji}</span>
+            <div className="bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-center gap-3">
+              <StarMascot size={54} className="zeno-bob shrink-0" />
               <div>
-                <p className="text-emerald-400 text-xs font-medium">Next milestone</p>
+                <p className="text-[#F6C453] text-xs font-black uppercase tracking-wide">Next planet</p>
                 <p className="text-white font-semibold">{nextMilestone.label}</p>
-                <p className="text-gray-400 text-xs">{nextMilestone.days - elapsed.days} days away</p>
+                <p className="text-[#C9C2E0] text-xs">{nextMilestone.days - elapsed.days} days away</p>
               </div>
             </div>
           )}
           {MILESTONES.map(m => {
             const earned = elapsed.days >= m.days;
             return (
-              <div key={m.days} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${earned ? 'bg-gray-800 border-emerald-700/50 milestone-pop' : 'bg-gray-900/50 border-gray-800 opacity-50'}`}>
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl ${earned ? 'bg-gray-700' : 'bg-gray-800'}`}>
-                  {earned ? m.emoji : '🔒'}
+              <div key={m.days} className={`flex items-center gap-4 p-4 rounded-[28px] border transition-all ${earned ? 'bg-white/10 border-[#67D7E8]/40 milestone-pop' : 'bg-white/[0.06] border-white/10 opacity-60'}`}>
+                <div className="relative shrink-0" aria-hidden="true">
+                  <Planet size={52} color={earned ? ['#67D7E8','#F2A9B8','#F6C453','#8FE3B0','#B8A9E8'][MILESTONES.indexOf(m) % 5] : '#5E4E8C'} />
+                  {!earned && <span className="absolute inset-0 flex items-center justify-center"><Lock className="w-4 h-4 text-white/80" /></span>}
                 </div>
                 <div className="flex-1">
-                  <p className={`font-semibold ${earned ? 'text-white' : 'text-gray-500'}`}>{m.label}</p>
-                  <p className="text-gray-400 text-xs">{m.desc}</p>
+                  <p className={`font-semibold ${earned ? 'text-white' : 'text-[#A79BCB]'}`}>{m.label}</p>
+                  <p className="text-[#C9C2E0] text-xs">{m.desc}</p>
                 </div>
-                {earned && <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center"><Check className="w-3.5 h-3.5 text-white" /></div>}
+                {earned
+                  ? <span className="flex items-center gap-1 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]"><Check className="w-3.5 h-3.5" /> Reached</span>
+                  : <span className="text-[11px] font-extrabold text-[#A79BCB]">{m.days - elapsed.days}d out</span>}
               </div>
             );
           })}
@@ -249,11 +268,11 @@ export default function Tracker({ userData, onUpdateUser }) {
       {/* ── Habits ─────────────────────────────────────────── */}
       {activeSection === 'habits' && (
         <div className="space-y-3">
-          <div className="bg-gray-900 rounded-xl p-3 border border-gray-800">
-            <p className="text-gray-400 text-xs mb-1">Today's Progress</p>
-            <p className="text-white font-semibold text-sm">{doneToday} / {habits.length} completed</p>
-            <div className="mt-2 h-2 bg-gray-700 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${habits.length ? (doneToday / habits.length) * 100 : 0}%` }} />
+          <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-3 border border-white/10">
+            <p className="text-[#C9C2E0] text-xs font-black uppercase tracking-wide mb-1">Today's quests</p>
+            <p className="text-white font-extrabold text-sm">{habits.length === 0 ? 'No quests yet — add your first below' : doneToday === habits.length ? `All ${habits.length} quests complete. Stellar flying ✦` : `${doneToday} / ${habits.length} quests complete`}</p>
+            <div className="mt-2 h-2.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={habits.length ? Math.round((doneToday / habits.length) * 100) : 0} aria-valuemin={0} aria-valuemax={100} aria-label="Daily quest progress">
+              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${habits.length ? (doneToday / habits.length) * 100 : 0}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
             </div>
           </div>
 
@@ -261,26 +280,26 @@ export default function Tracker({ userData, onUpdateUser }) {
             const done = isHabitDoneToday(habit.id);
             const streak = getStreak(habit.id, userData.habitLog);
             return (
-              <div key={habit.id} className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${done ? 'bg-emerald-900/30 border-emerald-700/40' : 'bg-gray-900 border-gray-800'}`}>
+              <div key={habit.id} className={`flex items-center gap-3 p-4 rounded-[24px] border transition-all ${done ? 'bg-white/[0.08] backdrop-blur border-white/15' : 'bg-white/[0.08] backdrop-blur border-white/10'}`}>
                 <button
                   onClick={() => toggleHabit(habit.id)}
-                  aria-label={`${done ? 'Mark not done' : 'Mark done'}: ${habit.name}`}
+                  aria-label={`${done ? 'Mark quest not done' : 'Complete quest'}: ${habit.name}`}
                   aria-pressed={done}
-                  className={`w-7 h-7 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${done ? 'bg-emerald-500 border-emerald-500' : 'border-gray-600 hover:border-emerald-500'}`}
+                  className={`w-11 h-11 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all active:scale-90 ${done ? 'border-[#67D7E8] zeno-pop' : 'border-white/25 hover:border-[#67D7E8]'}`} style={done ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
                 >
-                  {done && <Check className="w-4 h-4 text-white" />}
+                  {done && <Check className="w-5 h-5 text-[#12303A]" strokeWidth={3.5} />}
                 </button>
                 <span className="text-xl">{habit.emoji}</span>
                 <div className="flex-1">
-                  <span className={`font-medium text-sm ${done ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-white'}`}>{habit.name}</span>
+                  <span className={`font-bold text-sm ${done ? 'text-[#A8E6F2]' : 'text-white'}`}>{habit.name}</span>
                   {streak > 0 && (
                     <div className="flex items-center gap-1 mt-0.5">
-                      <Flame className="w-3 h-3 text-orange-400" />
-                      <span className="text-orange-400 text-xs font-semibold">{streak} day streak</span>
+                      <Star className="w-3.5 h-3.5 text-[#F6C453]" fill="#F6C453" />
+                      <span className="text-[#F6C453] text-xs font-extrabold">{streak}-day star streak</span>
                     </div>
                   )}
                 </div>
-                <button onClick={() => removeHabit(habit.id)} aria-label={`Delete habit: ${habit.name}`} className="text-gray-400 hover:text-gray-400 flex-shrink-0">
+                <button onClick={() => removeHabit(habit.id)} aria-label={`Remove quest: ${habit.name}`} className="flex h-11 w-11 items-center justify-center rounded-full text-[#A79BCB] hover:bg-white/10 hover:text-white flex-shrink-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -288,21 +307,21 @@ export default function Tracker({ userData, onUpdateUser }) {
           })}
 
           {addingHabit ? (
-            <div className="bg-gray-900 rounded-xl border border-gray-700 p-4 space-y-3">
+            <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/15 p-4 space-y-3">
               <input
                 type="text" value={newHabit} onChange={e => { setNewHabit(e.target.value); setHabitError(''); }}
-                placeholder="Habit name..." autoFocus onKeyDown={e => e.key === 'Enter' && addHabit()}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+                placeholder="Quest name… e.g. Morning walk" aria-label="New quest name" autoFocus onKeyDown={e => e.key === 'Enter' && addHabit()}
+                className="w-full bg-white/10 border border-white/15 rounded-2xl px-3 py-2 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8]"
               />
-              {habitError && <p className="text-red-400 text-xs" role="alert">{habitError}</p>}
+              {habitError && <p className="text-[#FF9E9E] text-xs" role="alert">{habitError}</p>}
               <div className="flex gap-2">
-                <button onClick={addHabit} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold">Add</button>
-                <button onClick={() => setAddingHabit(false)} className="px-4 bg-gray-800 text-gray-300 rounded-lg text-sm">Cancel</button>
+                <button onClick={addHabit} className="min-h-[48px] flex-1 py-2 rounded-2xl text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Add quest</button>
+                <button onClick={() => setAddingHabit(false)} className="px-4 bg-white/10 text-[#E3DEF5] rounded-2xl text-sm">Cancel</button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setAddingHabit(true)} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-gray-700 text-gray-400 hover:border-emerald-500 hover:text-emerald-400 transition-all">
-              <Plus className="w-4 h-4" /> Add Custom Habit
+            <button onClick={() => setAddingHabit(true)} className="w-full min-h-[52px] flex items-center justify-center gap-2 py-3 rounded-[24px] border border-dashed border-white/25 text-[#C9C2E0] font-bold hover:border-[#67D7E8] hover:text-[#67D7E8] transition-all">
+              <Plus className="w-4 h-4" /> Add a daily quest
             </button>
           )}
         </div>
@@ -316,13 +335,17 @@ export default function Tracker({ userData, onUpdateUser }) {
       {/* ── Withdrawal Timeline ─────────────────────────────── */}
       {activeSection === 'withdrawal' && (
         <div className="space-y-3">
-          <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
-            <p className="text-blue-300 text-xs">General guidance only — varies by substance and individual. Always consult a medical professional.</p>
+          <div className="bg-[#F6C453]/10 border border-[#F6C453]/40 rounded-[24px] p-4">
+            <p className="text-[#F6C453] text-sm font-extrabold">What heals over time — sector by sector</p>
+            <p className="text-[#E3DEF5] text-xs font-semibold leading-relaxed mt-1">General wellness guidance only — every body and substance differs, and this is not medical advice. Withdrawal can be dangerous; always talk to a medical professional, especially early on.</p>
           </div>
-          {WITHDRAWAL_STAGES.map(stage => {
+          {WITHDRAWAL_STAGES.map((stage, i) => {
             const c = COLOR_MAP[stage.color];
+            const bounds = [0, 1, 4, 14, 30, 180];
+            const isCurrent = elapsed.days >= bounds[i] && (i === bounds.length - 1 || elapsed.days < bounds[i + 1]);
             return (
-              <div key={stage.phase} className={`rounded-xl border p-4 ${c.bg} ${c.border}`}>
+              <div key={stage.phase} className={`zeno-card-in rounded-[28px] border p-4 ${c.bg} ${isCurrent ? 'border-[#67D7E8]/60' : c.border}`} style={{ animationDelay: `${i * 70}ms` }}>
+                {isCurrent && <p className="mb-2 inline-block rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/50 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]">You are in this sector · day {elapsed.days}</p>}
                 <div className="flex items-center gap-2 mb-2">
                   <div className={`w-2 h-2 rounded-full ${c.dot}`} />
                   <span className={`text-xs font-semibold uppercase tracking-wide ${c.text}`}>{stage.phase}</span>
@@ -330,12 +353,12 @@ export default function Tracker({ userData, onUpdateUser }) {
                 <p className="text-white font-semibold mb-2">{stage.title}</p>
                 <ul className="space-y-1 mb-3">
                   {stage.symptoms.map(s => (
-                    <li key={s} className="text-gray-300 text-xs flex items-start gap-1.5">
-                      <span className="mt-1 w-1 h-1 rounded-full bg-gray-500 flex-shrink-0" />{s}
+                    <li key={s} className="text-[#E3DEF5] text-xs flex items-start gap-1.5">
+                      <span className="mt-1 w-1 h-1 rounded-full bg-[#9A92B8] flex-shrink-0" />{s}
                     </li>
                   ))}
                 </ul>
-                <p className="text-gray-400 text-xs italic">{stage.note}</p>
+                <p className="text-[#C9C2E0] text-xs italic">{stage.note}</p>
               </div>
             );
           })}

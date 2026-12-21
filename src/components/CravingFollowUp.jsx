@@ -33,7 +33,7 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
     try {
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         new Notification('RecoverWell check-in', {
-          body: 'How is that craving now? A quick check-in can help.',
+          body: 'Mission debrief: how is that craving now? A quick check-in can help.',
         });
       }
     } catch {
@@ -73,34 +73,34 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
   };
 
   return (
-    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-purple-700/50 rounded-2xl p-4 space-y-3 shadow-2xl fade-in" role="dialog" aria-label="Craving follow-up check-in">
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-cyan-400/40 rounded-[28px] p-5 space-y-3 shadow-2xl fade-in zeno-card-in" role="dialog" aria-label="Mission debrief — craving follow-up check-in">
       <div className="flex items-start gap-2">
-        <Clock className="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0" />
+        <Clock className="w-5 h-5 text-cyan-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <p className="text-white text-sm font-semibold">How is that craving now?</p>
-          <p className="text-gray-400 text-xs mt-0.5">No judgment either way — checking in is the win.</p>
+          <p className="text-white text-sm font-semibold">🛰️ Mission debrief: how's the pull now?</p>
+          <p className="text-gray-400 text-xs mt-0.5">No judgment either way — reporting back is the win. Re-rate the gravitational pull:</p>
         </div>
         <button
           onClick={() => onUpdateUser({ cravingFollowUp: null })}
           aria-label="Dismiss follow-up"
-          className="text-gray-500 hover:text-gray-300 flex-shrink-0"
+          className="w-11 h-11 -mr-2 -mt-2 rounded-full flex items-center justify-center text-gray-400 hover:text-white flex-shrink-0 transition-all active:scale-95"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       <label className="flex items-center gap-3 text-xs text-gray-400">
-        <span className="w-28 flex-shrink-0">Intensity now: {intensity}/10</span>
+        <span className="w-28 flex-shrink-0">Pull now: {intensity}/10</span>
         <input
           type="range" min="1" max="10" value={intensity}
           onChange={e => setIntensity(Number(e.target.value))}
-          aria-label="Craving intensity now"
-          className="flex-1 accent-purple-500"
+          aria-label="Gravitational pull of the craving now, 1 to 10"
+          className="flex-1"
         />
       </label>
 
-      <div className="bg-purple-900/20 border border-purple-700/30 rounded-xl p-3">
-        <p className="text-purple-300 text-xs italic leading-relaxed">Journal prompt: {prompt}</p>
+      <div className="bg-purple-900/20 border border-purple-700/30 rounded-[24px] p-3.5">
+        <p className="text-purple-300 text-xs italic leading-relaxed">Captain's log prompt: {prompt}</p>
         <button
           onClick={() => onNavigate && onNavigate('tools', 'journal')}
           className="mt-2 flex items-center gap-1.5 text-purple-300 hover:text-purple-200 text-xs font-semibold"
@@ -110,14 +110,14 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
       </div>
 
       <div className="flex gap-2">
-        <button onClick={snooze} className="px-3 py-2.5 bg-gray-800 text-gray-300 rounded-xl text-xs font-medium">
+        <button onClick={snooze} className="px-4 py-3 min-h-[48px] bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-xs font-extrabold">
           Snooze 15 min
         </button>
         <button
           onClick={saveUpdate}
-          className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 min-h-[48px] rounded-full text-sm font-extrabold flex items-center justify-center gap-2"
         >
-          <Check className="w-4 h-4" /> Save check-in
+          <Check className="w-4 h-4" /> Log debrief
         </button>
       </div>
     </div>

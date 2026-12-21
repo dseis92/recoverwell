@@ -5,7 +5,7 @@ import { Phone, X, MessageSquare } from 'lucide-react';
 const LINES = [
   { name: 'SAMHSA Helpline', number: '18006624357', display: '1-800-662-4357', desc: 'Free, confidential, 24/7', color: '#ef4444' },
   { name: 'Suicide & Crisis Lifeline', number: '988', display: '988', desc: 'Call or text, 24/7', color: '#3b82f6' },
-  { name: 'AA Hotline', number: '18008391686', display: '1-800-839-1686', desc: 'Find an AA meeting now', color: '#10b981' },
+  { name: 'AA Hotline', number: '18008391686', display: '1-800-839-1686', desc: 'Find an AA meeting now', color: '#67D7E8' },
 ];
 
 export default function SOSButton() {
@@ -28,7 +28,7 @@ export default function SOSButton() {
           boxShadow: '0 4px 20px rgba(220,38,38,0.5)',
           animation: 'sos-pulse 2s ease-in-out infinite',
         }}
-        aria-label="Emergency crisis lines"
+        aria-label="SOS — emergency crisis lines, free 24/7"
       >
         <Phone style={{ width: '22px', height: '22px', color: 'white' }} />
       </button>
@@ -37,7 +37,7 @@ export default function SOSButton() {
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 50,
-            backgroundColor: 'rgba(0,0,0,0.85)',
+            backgroundColor: 'rgba(18,11,38,0.85)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'flex-end',
           }}
           onClick={e => e.target === e.currentTarget && setOpen(false)}
@@ -47,20 +47,21 @@ export default function SOSButton() {
               width: '100%',
               maxWidth: '448px',
               margin: '0 auto',
-              backgroundColor: '#111827',
-              borderRadius: '20px 20px 0 0',
+              backgroundColor: 'rgba(36,20,71,0.96)',
+              border: '1px solid rgba(255,255,255,0.14)', borderBottom: 'none',
+              borderRadius: '32px 32px 0 0',
               padding: '24px',
               animation: 'slide-up 0.25s ease-out',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h3 style={{ color: 'white', fontSize: '18px', fontWeight: 700, margin: 0 }}>Get Help Now</h3>
-              <button onClick={() => setOpen(false)} aria-label="Close crisis lines" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
-                <X style={{ color: '#9ca3af', width: '20px', height: '20px' }} />
+              <h3 style={{ color: 'white', fontSize: '18px', fontWeight: 700, margin: 0 }}>🆘 Ground Control — Get Help Now</h3>
+              <button onClick={() => setOpen(false)} aria-label="Close crisis lines" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <X style={{ color: '#C9BEE8', width: '20px', height: '20px' }} />
               </button>
             </div>
-            <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '20px', marginTop: 0 }}>
-              You are not alone. Reach out right now.
+            <p style={{ color: '#C9BEE8', fontSize: '13px', marginBottom: '20px', marginTop: 0 }}>
+              You are not alone out there. Real humans, free and confidential, 24/7 — reach out right now.
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
@@ -70,10 +71,10 @@ export default function SOSButton() {
                   href={`tel:${l.number}`}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '14px',
-                    backgroundColor: '#1f2937',
-                    borderRadius: '14px', padding: '14px',
+                    backgroundColor: 'rgba(255,255,255,0.07)',
+                    borderRadius: '24px', padding: '16px', minHeight: '64px',
                     textDecoration: 'none',
-                    border: '1px solid #374151',
+                    border: '1px solid rgba(255,255,255,0.14)',
                   }}
                 >
                   <div style={{
@@ -86,7 +87,7 @@ export default function SOSButton() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0 }}>{l.name}</p>
-                    <p style={{ color: '#9ca3af', fontSize: '12px', margin: '2px 0 0' }}>{l.desc}</p>
+                    <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0' }}>{l.desc}</p>
                   </div>
                   <span style={{ color: l.color, fontWeight: 700, fontSize: '15px' }}>{l.display}</span>
                 </a>
@@ -94,8 +95,8 @@ export default function SOSButton() {
 
               <a href="sms:741741?&body=HOME" style={{
                 display: 'flex', alignItems: 'center', gap: '14px',
-                backgroundColor: '#1f2937', borderRadius: '14px', padding: '14px',
-                border: '1px solid #374151', textDecoration: 'none',
+                backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: '24px', padding: '16px', minHeight: '64px',
+                border: '1px solid rgba(255,255,255,0.14)', textDecoration: 'none',
               }}>
                 <div style={{
                   width: '40px', height: '40px', borderRadius: '50%',
@@ -106,13 +107,13 @@ export default function SOSButton() {
                 </div>
                 <div>
                   <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0 }}>Crisis Text Line</p>
-                  <p style={{ color: '#9ca3af', fontSize: '12px', margin: '2px 0 0' }}>Text HOME to 741741</p>
+                  <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0' }}>Text HOME to 741741</p>
                 </div>
               </a>
             </div>
 
-            <p style={{ color: '#9ca3af', fontSize: '11px', textAlign: 'center', margin: 0 }}>
-              If you are in immediate danger, call 911
+            <p style={{ color: '#C9BEE8', fontSize: '11px', textAlign: 'center', margin: 0 }}>
+              If you are in immediate danger, call 911.
             </p>
           </div>
         </div>
