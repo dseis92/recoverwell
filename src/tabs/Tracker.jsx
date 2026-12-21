@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, DollarSign, Activity, Check, Plus, X, BookOpen, Flame } from 'lucide-react';
+import { Clock, DollarSign, Activity, Check, Plus, X, BookOpen, Flame, RefreshCw } from 'lucide-react';
 
 const MILESTONES = [
   { days: 1,    label: '24 Hours', emoji: '🌱', desc: 'Your first day is the hardest.' },
@@ -132,6 +132,9 @@ export default function Tracker({ userData, onUpdateUser }) {
   const [addingHabit, setAddingHabit] = useState(false);
   const [habitError, setHabitError] = useState('');
   const [journalText, setJournalText] = useState('');
+  const [promptIndex, setPromptIndex] = useState(
+    () => Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length
+  );
   const [expandedEntry, setExpandedEntry] = useState(null);
   const [showRelapse, setShowRelapse] = useState(false);
   const [relapseDate, setRelapseDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -145,13 +148,18 @@ export default function Tracker({ userData, onUpdateUser }) {
   // Pre-fill today's journal entry if it exists
   useEffect(() => {
     const today = new Date().toDateString();
-  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
     const entry = (userData.journalEntries || []).find(e => new Date(e.date).toDateString() === today);
     if (entry) setJournalText(entry.text);
   }, []);
 
   const today = new Date().toDateString();
-  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
+  const journalPrompt = JOURNAL_PROMPTS[promptIndex];
+
+  const shufflePrompt = () => {
+    // Offset by 1..length-1 so the new prompt is never the one already shown.
+    const offset = 1 + Math.floor(Math.random() * (JOURNAL_PROMPTS.length - 1));
+    setPromptIndex(i => (i + offset) % JOURNAL_PROMPTS.length);
+  };
   const moneySaved = elapsed.days * parseFloat(userData.dailyCost || 0);
 
   const isHabitDoneToday = id => (userData.habitLog?.[today] || []).includes(id);
@@ -407,11 +415,21 @@ export default function Tracker({ userData, onUpdateUser }) {
               <p className="text-white text-sm font-semibold">Today's Entry</p>
               <span className="text-gray-500 text-xs ml-auto">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
             </div>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-gray-400 text-xs leading-relaxed">Today's prompt — just a suggestion. Or write about anything on your mind.</p>
+              <button
+                onClick={shufflePrompt}
+                aria-label="Show a different journal prompt"
+                className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex-shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Another prompt
+              </button>
+            </div>
             <p className="text-purple-300 text-sm italic">{journalPrompt}</p>
             <textarea
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
-              placeholder={journalPrompt}
+              placeholder="Write whatever's on your mind — the prompt is just a starting point..."
               className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
               rows={5}
             />
