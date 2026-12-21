@@ -41,7 +41,7 @@ function MiniLineChart({ data, height = 60, color = CHART.mood, label = 'Trend c
 
   const area = `${padding},${height - padding} ${points} ${width - padding},${height - padding}`;
   return (
-    <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={label}>
+    <svg width="100%" height={height} className="block max-w-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={label}>
       <polygon points={area} fill={color} opacity="0.16" />
       <polyline
         points={points}
@@ -50,11 +50,12 @@ function MiniLineChart({ data, height = 60, color = CHART.mood, label = 'Trend c
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
       />
       {data.map((val, i) => {
         const x = (i / (data.length - 1 || 1)) * (width - padding * 2) + padding;
         const y = height - padding - ((val - min) / range) * (height - padding * 2);
-        return <circle key={i} cx={x} cy={y} r="2.4" fill="#241447" stroke={color} strokeWidth="1.6" />;
+        return <circle key={i} cx={x} cy={y} r="2.4" fill="#241447" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
   );
@@ -62,21 +63,21 @@ function MiniLineChart({ data, height = 60, color = CHART.mood, label = 'Trend c
 
 function StatCard({ icon: Icon, label, value, sublabel, trend, color = '#10b981' }) {
   return (
-    <div className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4">
-      <div className="flex items-start justify-between mb-2">
+    <div className="zeno-card-in min-w-0 rounded-[28px] border border-white/15 bg-white/[0.08] p-3 backdrop-blur min-[390px]:p-4">
+      <div className="mb-2 flex items-start justify-between gap-2">
         <div className={`w-9 h-9 rounded-[24px] flex items-center justify-center`} style={{ backgroundColor: color + '22' }}>
           <Icon className="w-4 h-4" style={{ color }} />
         </div>
         {trend && (
-          <div className={`flex items-center gap-1 text-xs font-medium ${trend > 0 ? 'text-[#8FE3B0]' : trend < 0 ? 'text-[#F5B26B]' : 'text-[#C9C2E0]'}`}>
+          <div className={`flex shrink-0 items-center gap-1 text-xs font-medium ${trend > 0 ? 'text-[#8FE3B0]' : trend < 0 ? 'text-[#F5B26B]' : 'text-[#C9C2E0]'}`}>
             <TrendingUp className={`w-3 h-3 ${trend < 0 ? 'rotate-180' : ''}`} />
             {Math.abs(trend)}%
           </div>
         )}
       </div>
-      <p className="text-white text-2xl font-black">{value}</p>
-      <p className="text-[#C9C2E0] text-xs mt-1">{label}</p>
-      {sublabel && <p className="text-[#A79BCB] text-xs mt-0.5">{sublabel}</p>}
+      <p className="break-words text-xl font-black leading-tight text-white [overflow-wrap:anywhere] min-[390px]:text-2xl">{value}</p>
+      <p className="mt-1 break-words text-[#C9C2E0] text-xs">{label}</p>
+      {sublabel && <p className="mt-0.5 break-words text-[#A79BCB] text-xs">{sublabel}</p>}
     </div>
   );
 }
@@ -99,24 +100,24 @@ function HealingTimeline({ days }) {
   const current = HEALING_SECTORS.reduce((acc, sec, i) => (days >= sec.from ? i : acc), 0);
   return (
     <section aria-label="What heals over time" className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 mb-4">
-      <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="w-4 h-4 text-[#F6C453]" />
-        <h3 className="text-white font-extrabold text-sm">What heals over time</h3>
-        <span className="ml-auto rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]">Day {days}</span>
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <Sparkles className="h-4 w-4 shrink-0 text-[#F6C453]" />
+        <h3 className="min-w-0 break-words text-white font-extrabold text-sm">What heals over time</h3>
+        <span className="ml-auto shrink-0 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#67D7E8]">Day {days}</span>
       </div>
       <p className="text-[#A79BCB] text-xs font-semibold leading-relaxed mb-4">General wellness framing, not medical advice — every journey differs. Talk to a clinician about your own body and symptoms.</p>
       <ol className="relative space-y-4 border-l-2 border-dashed border-white/15 ml-2 pl-5">
         {HEALING_SECTORS.map((sec, i) => {
           const state = i < current ? 'done' : i === current ? 'current' : 'ahead';
           return (
-            <li key={sec.range} className={`relative ${state === 'ahead' ? 'opacity-55' : ''}`}>
+            <li key={sec.range} className={`relative min-w-0 ${state === 'ahead' ? 'opacity-55' : ''}`}>
               <span aria-hidden="true" className={`absolute -left-[27px] top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white/60 ${state === 'current' ? 'zeno-node-pulse' : ''}`}
                 style={{ background: state === 'done' ? '#67D7E8' : state === 'current' ? '#F6C453' : 'rgba(255,255,255,0.25)' }} />
               <p className="text-[11px] font-black uppercase tracking-wide" style={{ color: state === 'current' ? '#F6C453' : '#A79BCB' }}>
                 {sec.range}{state === 'current' ? ' · you are here' : state === 'done' ? ' · flown through' : ''}
               </p>
-              <p className="text-white text-sm font-extrabold">{sec.title}</p>
-              <p className="text-[#C9C2E0] text-xs font-semibold leading-relaxed">{sec.body}</p>
+              <p className="break-words text-white text-sm font-extrabold">{sec.title}</p>
+              <p className="break-words text-[#C9C2E0] text-xs font-semibold leading-relaxed">{sec.body}</p>
             </li>
           );
         })}
@@ -155,16 +156,16 @@ function WeeklySectorReport({ userData }) {
   return (
     <section aria-label="Weekly sector report" className="zeno-card-in rounded-[28px] border border-white/15 p-4 mb-4"
       style={{ background: 'linear-gradient(135deg, rgba(103,215,232,0.16), rgba(242,169,184,0.14))' }}>
-      <div className="flex items-center gap-2 mb-3">
-        <Star className="w-4 h-4 text-[#F6C453]" fill="#F6C453" />
-        <h3 className="text-white font-extrabold text-sm">Weekly sector report</h3>
-        <span className="ml-auto text-[11px] font-extrabold text-[#A79BCB]">LAST 7 DAYS</span>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Star className="h-4 w-4 shrink-0 text-[#F6C453]" fill="#F6C453" />
+        <h3 className="min-w-0 break-words text-white font-extrabold text-sm">Weekly sector report</h3>
+        <span className="ml-auto shrink-0 text-[11px] font-extrabold text-[#A79BCB]">LAST 7 DAYS</span>
       </div>
       <dl className="space-y-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3">
-            <dt className="text-[#E3DEF5] text-sm font-semibold">{label}</dt>
-            <dd className="text-white text-sm font-black">{value}</dd>
+            <dt className="min-w-0 break-words text-[#E3DEF5] text-sm font-semibold">{label}</dt>
+            <dd className="shrink-0 break-words text-right text-white text-sm font-black">{value}</dd>
           </div>
         ))}
       </dl>
@@ -199,12 +200,12 @@ function ShareCard({ userData }) {
         <Share2 className="w-4 h-4 text-[#F2A9B8]" />
         <h3 className="text-white font-extrabold text-sm">Share your orbit</h3>
       </div>
-      <div className="relative overflow-hidden rounded-[24px] border border-white/15 p-5"
+      <div className="relative overflow-hidden rounded-[24px] border border-white/15 p-4 min-[390px]:p-5"
         style={{ background: 'linear-gradient(140deg,#241447 0%,#3B2566 55%,#5B3A8E 100%)' }}>
-        <div className="pointer-events-none absolute -right-3 -top-3" aria-hidden="true"><Planet size={96} color="#F6C453" className="zeno-float" /></div>
-        <p className="relative text-[11px] font-black uppercase tracking-[0.22em] text-[#F7C8C8]">RecoverWell · mission progress</p>
-        <p className="relative mt-2 text-5xl font-black text-white">{days}<span className="ml-2 text-lg font-extrabold text-[#F2A9B8]">{days === 1 ? 'day' : 'days'} in orbit</span></p>
-        <p className="relative mt-2 text-sm font-bold text-[#E3DEF5]">
+        <div className="pointer-events-none absolute -right-3 -top-3" aria-hidden="true"><Planet size={96} color="#F6C453" className="zeno-float h-auto w-[76px] max-w-full min-[390px]:w-[96px]" /></div>
+        <p className="relative break-words text-[11px] font-black uppercase tracking-[0.14em] text-[#F7C8C8] min-[390px]:tracking-[0.22em]">RecoverWell · mission progress</p>
+        <p className="relative mt-2 break-words text-4xl font-black text-white [overflow-wrap:anywhere] min-[390px]:text-5xl">{days}<span className="block text-lg font-extrabold text-[#F2A9B8] min-[390px]:ml-2 min-[390px]:inline">{days === 1 ? 'day' : 'days'} in orbit</span></p>
+        <p className="relative mt-2 break-words text-sm font-bold text-[#E3DEF5] [overflow-wrap:anywhere]">
           {money > 0 ? `$${money.toLocaleString()} kept for better things` : 'Every day counts'}
           {next ? ` · next milestone day ${next}` : ' · every milestone reached'}
         </p>
@@ -259,16 +260,16 @@ export default function Analytics({ userData, onNavigate }) {
 
   const cravingCard = (
     <div className="bg-white/[0.08] backdrop-blur border border-white/10 rounded-[28px] p-4 mb-4">
-      <div className="flex items-center gap-2 mb-3">
-        <Zap className="w-4 h-4 text-[#F6C453]" />
-        <h3 className="text-white font-extrabold text-sm">Craving weather patterns (30d)</h3>
+      <div className="mb-3 flex items-center gap-2">
+        <Zap className="h-4 w-4 shrink-0 text-[#F6C453]" />
+        <h3 className="min-w-0 break-words text-white font-extrabold text-sm">Craving weather patterns (30d)</h3>
       </div>
       {cravingStats.count === 0 ? (
         <div className="flex items-center gap-3">
-          <StarMascot size={58} className="zeno-bob shrink-0" />
-          <div>
+          <StarMascot size={58} className="zeno-bob h-auto w-[48px] shrink-0 min-[390px]:w-[58px]" />
+          <div className="min-w-0 flex-1">
             <p className="text-[#C9C2E0] text-sm font-semibold leading-relaxed">Calm skies — no cravings logged in 30 days. When weather rolls in, the Craving Manager walks you through it and logs the pattern here.</p>
-            <button onClick={() => onNavigate('tools', 'craving')} className="mt-2 min-h-[44px] rounded-full bg-[#F6C453] px-4 py-2 text-xs font-extrabold text-[#3A2A0E] transition-all hover:brightness-110 active:scale-95">Open Craving Manager</button>
+            <button onClick={() => onNavigate('tools', 'craving')} className="mt-2 min-h-[44px] max-w-full break-words rounded-full bg-[#F6C453] px-4 py-2 text-xs font-extrabold text-[#3A2A0E] transition-all hover:brightness-110 active:scale-95">Open Craving Manager</button>
           </div>
         </div>
       ) : (
@@ -282,8 +283,8 @@ export default function Analytics({ userData, onNavigate }) {
           {cravingStats.patterns.map(t => (
             <div key={t.trigger}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#E3DEF5] text-sm font-semibold capitalize">{t.trigger}</span>
-                <span className="text-[#C9C2E0] text-xs font-bold">
+                <span className="min-w-0 break-words text-[#E3DEF5] text-sm font-semibold capitalize [overflow-wrap:anywhere]">{t.trigger}</span>
+                <span className="shrink-0 text-right text-[#C9C2E0] text-xs font-bold">
                   {t.count}x{t.avgDrop != null ? ` · avg drop ${t.avgDrop.toFixed(1)}` : ''}
                 </span>
               </div>
@@ -407,17 +408,17 @@ export default function Analytics({ userData, onNavigate }) {
   if (moodLog.length === 0) {
     return (
       <div className="px-4 pt-6 pb-24 fade-in">
-        <h1 className="text-3xl font-black text-white">Mission telemetry</h1>
-        <p className="text-[#A79BCB] text-sm font-semibold mt-1 mb-5">Your signals, mapped as constellations</p>
+        <h1 className="break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Mission telemetry</h1>
+        <p className="mb-5 mt-1 break-words text-[#A79BCB] text-sm font-semibold">Your signals, mapped as constellations</p>
         <div className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[32px] p-6 text-center mb-4">
-          <RobotCompanion size={120} className="zeno-bob mx-auto" />
+          <RobotCompanion size={120} className="zeno-bob mx-auto h-auto w-[104px] max-w-full min-[390px]:w-[120px]" />
           <h3 className="text-white font-extrabold text-lg mt-2 mb-1">No signals yet, traveler</h3>
           <p className="text-[#C9C2E0] text-sm font-semibold mb-4 leading-relaxed">
             Log your first mood check-in and your telemetry starts charting itself here.
           </p>
           <button
             onClick={() => onNavigate('home')}
-            className="min-h-[48px] px-6 py-2.5 rounded-[24px] font-extrabold text-sm transition-all hover:brightness-110 active:scale-95"
+            className="min-h-[48px] max-w-full break-words rounded-[24px] px-6 py-2.5 text-sm font-extrabold transition-all hover:brightness-110 active:scale-95"
             style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
           >
             Send first signal
@@ -434,15 +435,15 @@ export default function Analytics({ userData, onNavigate }) {
   return (
     <div className="px-4 pt-6 pb-24 fade-in">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black text-white">Mission telemetry</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Mission telemetry</h1>
           <p className="text-[#A79BCB] text-sm font-semibold mt-1">Day {daysSober(userData)} in orbit · signals from your journey</p>
         </div>
-        <Planet size={72} color="#B8A9E8" className="zeno-float shrink-0" />
+        <Planet size={72} color="#B8A9E8" className="zeno-float h-auto w-[56px] shrink-0 min-[390px]:w-[72px]" />
       </div>
 
       {/* Key Stats */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
+      <div className="mb-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <StatCard
           icon={Activity}
           label="Average signal"
@@ -476,8 +477,8 @@ export default function Analytics({ userData, onNavigate }) {
 
       {/* Mood Trend Chart */}
       <div className="bg-white/[0.08] backdrop-blur border border-white/10 rounded-[28px] p-4 mb-4">
-        <div className="flex items-center justify-between mb-4">
-          <div>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <h3 className="text-white font-extrabold text-sm">Signal trend</h3>
             <p className="text-[#C9C2E0] text-xs mt-0.5">Last 14 days</p>
           </div>
@@ -486,14 +487,14 @@ export default function Analytics({ userData, onNavigate }) {
         <div className="h-32">
           <MiniLineChart data={analytics.moodTrendData} height={128} color="#67D7E8" />
         </div>
-        <div className="flex justify-between mt-2 text-xs text-[#A79BCB]">
+        <div className="mt-2 flex justify-between gap-3 text-xs text-[#A79BCB]">
           <span>14d ago</span>
           <span>Today</span>
         </div>
       </div>
 
       {/* Energy & Sleep Charts */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
         <div className="bg-white/[0.08] backdrop-blur border border-white/10 rounded-[24px] p-3">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-3.5 h-3.5 text-[#F6C453]" />
@@ -521,9 +522,9 @@ export default function Analytics({ userData, onNavigate }) {
                 const percentage = (count / Math.max(...Object.values(analytics.moodDistribution)) * 100);
                 return (
                   <div key={mood}>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-[#C9C2E0]">{mood}</span>
-                      <span className="text-[#E3DEF5] font-medium">{count} {count === 1 ? 'day' : 'days'}</span>
+                    <div className="mb-1 flex items-center justify-between gap-3 text-xs">
+                      <span className="min-w-0 break-words text-[#C9C2E0]">{mood}</span>
+                      <span className="shrink-0 font-medium text-[#E3DEF5]">{count} {count === 1 ? 'day' : 'days'}</span>
                     </div>
                     <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
                       <div
@@ -550,9 +551,9 @@ export default function Analytics({ userData, onNavigate }) {
           </div>
           <div className="space-y-2">
             {analytics.topTriggers.map(({ trigger, count }) => (
-              <div key={trigger} className="flex items-center justify-between">
-                <span className="text-[#E3DEF5] text-sm capitalize">{trigger}</span>
-                <span className="rounded-full bg-[#F6C453]/15 border border-[#F6C453]/40 px-2 py-0.5 text-[#F6C453] text-xs font-extrabold">{count}x</span>
+              <div key={trigger} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 break-words text-[#E3DEF5] text-sm capitalize [overflow-wrap:anywhere]">{trigger}</span>
+                <span className="shrink-0 rounded-full bg-[#F6C453]/15 border border-[#F6C453]/40 px-2 py-0.5 text-[#F6C453] text-xs font-extrabold">{count}x</span>
               </div>
             ))}
           </div>
@@ -575,7 +576,7 @@ export default function Analytics({ userData, onNavigate }) {
               .slice(0, 3)
               .map((entry, i) => (
                 <div key={i} className="border-l-2 border-white/15 pl-3">
-                  <p className="text-[#E3DEF5] text-sm">{entry.grateful}</p>
+                  <p className="break-words text-[#E3DEF5] text-sm [overflow-wrap:anywhere]">{entry.grateful}</p>
                   <p className="text-[#A79BCB] text-xs mt-1">
                     {new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </p>
@@ -595,7 +596,7 @@ export default function Analytics({ userData, onNavigate }) {
           <Sparkles className="w-4 h-4 text-[#F6C453]" />
           <h3 className="text-[#F7C8C8] font-extrabold text-sm">Navigator's note</h3>
         </div>
-        <p className="text-[#E3DEF5] text-sm">
+        <p className="break-words text-[#E3DEF5] text-sm">
           {analytics.moodTrend > 10
             ? `Your signals are lifting! You're ${Math.round(analytics.moodTrend)}% brighter than last month. Keep steering like this.`
             : analytics.moodTrend < -10

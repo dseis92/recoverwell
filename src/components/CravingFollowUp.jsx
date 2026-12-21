@@ -73,7 +73,7 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
   };
 
   return (
-    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-cyan-400/40 rounded-[28px] p-5 space-y-3 shadow-2xl fade-in zeno-card-in" role="dialog" aria-label="Mission debrief — craving follow-up check-in">
+    <div className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem-env(safe-area-inset-left)-env(safe-area-inset-right))] max-w-md max-h-[calc(100dvh-11rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-gray-900 border border-cyan-400/40 rounded-[28px] p-4 sm:p-5 space-y-3 shadow-2xl fade-in zeno-card-in" role="dialog" aria-label="Mission debrief — craving follow-up check-in">
       <div className="flex items-start gap-2">
         <Clock className="w-5 h-5 text-cyan-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
@@ -89,33 +89,33 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
         </button>
       </div>
 
-      <label className="flex items-center gap-3 text-xs text-gray-400">
-        <span className="w-28 flex-shrink-0">Pull now: {intensity}/10</span>
+      <label className="flex items-center gap-3 text-xs text-gray-400 min-h-[44px]">
+        <span className="w-24 xs:w-28 flex-shrink-0">Pull now: {intensity}/10</span>
         <input
           type="range" min="1" max="10" value={intensity}
           onChange={e => setIntensity(Number(e.target.value))}
           aria-label="Gravitational pull of the craving now, 1 to 10"
-          className="flex-1"
+          className="flex-1 min-w-0 h-11"
         />
       </label>
 
       <div className="bg-purple-900/20 border border-purple-700/30 rounded-[24px] p-3.5">
-        <p className="text-purple-300 text-xs italic leading-relaxed">Captain's log prompt: {prompt}</p>
+        <p className="text-purple-300 text-xs italic leading-relaxed break-words">Captain's log prompt: {prompt}</p>
         <button
           onClick={() => onNavigate && onNavigate('tools', 'journal')}
-          className="mt-2 flex items-center gap-1.5 text-purple-300 hover:text-purple-200 text-xs font-semibold"
+          className="mt-1 -ml-2 px-2 min-h-[44px] flex items-center gap-1.5 text-purple-300 hover:text-purple-200 text-xs font-semibold"
         >
           <BookOpen className="w-3.5 h-3.5" /> Open Journal
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button onClick={snooze} className="px-4 py-3 min-h-[48px] bg-gray-800 border border-gray-700 text-gray-200 rounded-full text-xs font-extrabold">
           Snooze 15 min
         </button>
         <button
           onClick={saveUpdate}
-          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 min-h-[48px] rounded-full text-sm font-extrabold flex items-center justify-center gap-2"
+          className="flex-1 min-w-[9rem] bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-3 min-h-[48px] rounded-full text-sm font-extrabold flex items-center justify-center gap-2"
         >
           <Check className="w-4 h-4" /> Log debrief
         </button>

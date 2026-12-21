@@ -59,7 +59,7 @@ function MoodChart({ moodLog }) {
   const MOOD_COLORS = ['', '#EE93A8', '#F5B26B', '#F6C453', '#8FE3B0', '#67D7E8'];
 
   return (
-    <svg width="100%" viewBox="0 0 245 68" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mood over the last seven days">
+    <svg width="100%" className="block h-auto w-full max-w-full" viewBox="0 0 245 68" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mood over the last seven days">
       {days.map((day, i) => {
         const entry = moodLog?.find(m => new Date(m.date).toDateString() === day.toDateString());
         const mood = entry?.mood || 0;
@@ -148,7 +148,7 @@ function MilestoneOrbit({ days }) {
           );
         })}
       </div>
-      <div className="flex justify-between text-[10px] font-bold text-[#A79BCB]" aria-hidden="true">
+      <div className="flex justify-between gap-1 text-[10px] font-bold text-[#A79BCB]" aria-hidden="true">
         <span>Launch</span><span>1 wk</span><span>1 mo</span><span>3 mo</span><span>1 yr</span><span>5 yr</span>
       </div>
     </div>
@@ -207,26 +207,26 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-40">
           <div className="flex items-center gap-1.5 text-[#C9C2E0] text-sm">
             <GreetingIcon className="w-4 h-4" />
             <span>{greeting}</span>
           </div>
-          <h1 className="text-2xl font-black text-white">{userData.name}</h1>
-          <p className="text-[#A79BCB] text-xs font-bold">Mission control · day {elapsed.days} in orbit</p>
+          <h1 className="break-words text-xl font-black text-white min-[360px]:text-2xl">{userData.name}</h1>
+          <p className="break-words text-[#A79BCB] text-xs font-bold">Mission control · day {elapsed.days} in orbit</p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <span className="flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-center text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
             <Star className="w-3.5 h-3.5" style={{ color: '#F6C453' }} fill="#F6C453" /> {userData.zenoXP || 0} XP · Lv {lvl.level}
           </span>
           <button onClick={() => setShowSupport(true)} aria-label="Open support station"
-            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
             style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 4px 18px rgba(245,197,66,.4)' }}>
             <LifeBuoy className="w-4 h-4" /> Support
           </button>
           <button onClick={onOpenSettings} aria-label="Open headquarters settings"
-            className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center hover:bg-white/20 transition-all">
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 hover:bg-white/20 transition-all">
             <Settings className="w-5 h-5 text-[#C9C2E0]" />
           </button>
         </div>
@@ -236,7 +236,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       <button onClick={() => setShowCheckIn(true)}
         className="zeno-shimmer w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
         style={{ background: 'linear-gradient(120deg,#F7C8C8,#F2A9B8,#F7C8C8)', color: '#3B1530', boxShadow: '0 10px 32px rgba(238,147,168,.35)' }}>
-        <span className="flex items-center gap-2 font-extrabold text-base"><Sparkles className="w-5 h-5" /> {checkedInToday ? 'Check in again, traveler' : "Today's check-in"}</span>
+        <span className="flex flex-wrap items-center gap-2 break-words font-extrabold text-base"><Sparkles className="h-5 w-5 shrink-0" /> {checkedInToday ? 'Check in again, traveler' : "Today's check-in"}</span>
         <span className="block text-sm font-semibold opacity-80 mt-0.5">{checkedInToday ? 'Notice the pull, name it, steer on.' : 'Fifteen seconds. How strong is the pull right now?'}</span>
       </button>
 
@@ -247,11 +247,11 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       {/* Main sobriety card */}
       <section aria-label="Time sober" className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-5 border border-white/15 glow-green">
         <div className="pointer-events-none absolute -right-4 -top-4 opacity-90" aria-hidden="true">
-          <Planet size={104} color="#67D7E8" className="zeno-float" />
+          <Planet size={104} color="#67D7E8" className="zeno-float h-auto w-[84px] max-w-full min-[390px]:w-[104px]" />
         </div>
         <p className="relative text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1">Time in orbit · sober</p>
-        <div className="relative flex items-baseline gap-3">
-          <span className="text-6xl font-black text-white" aria-label={`${elapsed.days} days sober`}>{shownDays}</span>
+        <div className="relative flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="break-words text-5xl font-black text-white min-[390px]:text-6xl" aria-label={`${elapsed.days} days sober`}>{shownDays}</span>
           <span className="text-xl text-[#F2A9B8] font-extrabold">days</span>
         </div>
         <div className="flex gap-3 mt-1 flex-wrap items-center">
@@ -259,31 +259,31 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <span className="text-[#A79BCB] text-sm">•</span>
           <div className="flex flex-wrap gap-1.5">
             {(userData.substance || '').split(', ').filter(Boolean).map((sub, i) => (
-              <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-[#E3DEF5] border border-white/15">
+              <span key={i} className="max-w-full break-words rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs text-[#E3DEF5]">
                 {sub}
               </span>
             ))}
           </div>
         </div>
         <div className="mt-4">
-          <div className="flex justify-between text-xs text-[#C9C2E0] mb-1">
-            <span>{prevMilestone.label}</span>
-            <span className="text-[#F2A9B8] font-medium">{nextMilestone.label} in {nextMilestone.days - elapsed.days}d</span>
+          <div className="mb-1 flex justify-between gap-3 text-xs text-[#C9C2E0]">
+            <span className="min-w-0 break-words">{prevMilestone.label}</span>
+            <span className="min-w-0 break-words text-right font-medium text-[#F2A9B8]">{nextMilestone.label} in {nextMilestone.days - elapsed.days}d</span>
           </div>
           <div className="h-2.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={milestoneProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${nextMilestone.label}`}>
             <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${milestoneProgress}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
           </div>
           <p className="text-right text-xs text-[#A79BCB] mt-1">{milestoneProgress}% of the way to {nextMilestone.label}</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/15">
-          <div>
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-white/15 pt-4 min-[360px]:grid-cols-2">
+          <div className="min-w-0">
             <p className="text-[#F7C8C8] text-xs font-medium mb-1">Fuel saved · money kept</p>
-            <p className="text-2xl font-bold text-[#F2A9B8]">${parseFloat(moneySaved).toLocaleString()}</p>
+            <p className="break-words text-xl font-bold text-[#F2A9B8] [overflow-wrap:anywhere] min-[390px]:text-2xl">${parseFloat(moneySaved).toLocaleString()}</p>
             <p className="text-[#C9C2E0] text-xs mt-0.5">at ${userData.dailyCost}/day</p>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[#F7C8C8] text-xs font-medium mb-1">Next planet</p>
-            <p className="text-2xl font-bold text-[#67D7E8]">{nextMilestone.days - elapsed.days}</p>
+            <p className="break-words text-xl font-bold text-[#67D7E8] min-[390px]:text-2xl">{nextMilestone.days - elapsed.days}</p>
             <p className="text-[#C9C2E0] text-xs mt-0.5">days to {nextMilestone.label} milestone</p>
           </div>
         </div>
@@ -294,10 +294,10 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       <section aria-label="Today's affirmation" className="zeno-card-in relative overflow-hidden rounded-[28px] p-5 border border-white/15"
         style={{ background: 'linear-gradient(135deg, rgba(242,169,184,0.22), rgba(103,215,232,0.14))' }}>
         <div className="flex items-start gap-3">
-          <StarMascot size={58} className="zeno-bob shrink-0" />
-          <div>
+          <StarMascot size={58} className="zeno-bob h-auto w-[48px] shrink-0 min-[390px]:w-[58px]" />
+          <div className="min-w-0 flex-1">
             <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1.5">Signal for today</p>
-            <p className="text-white text-base font-bold leading-relaxed">"{affirmation}"</p>
+            <p className="break-words text-white text-base font-bold leading-relaxed">"{affirmation}"</p>
           </div>
         </div>
       </section>
@@ -311,7 +311,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <button
               onClick={() => setJournalOpen(false)}
               aria-expanded={journalOpen}
-              className="ml-auto flex items-center gap-1 bg-white/10 hover:bg-white/20 text-[#E3DEF5] px-2.5 py-1.5 rounded-2xl text-xs font-medium transition-all"
+              className="ml-auto flex min-h-[44px] shrink-0 items-center gap-1 rounded-2xl bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20"
             >
               Close <ChevronDown className="w-3.5 h-3.5 rotate-180" />
             </button>
@@ -320,7 +320,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         {!journalOpen && (
           <>
             <p className="text-[#C9C2E0] text-xs leading-relaxed">Today's transmission prompt — just a suggestion. Or log anything on your mind.</p>
-            <p className="text-[#D6CBF7] text-sm font-semibold italic">{JOURNAL_PROMPTS[journalPromptIndex]}</p>
+            <p className="break-words text-[#D6CBF7] text-sm font-semibold italic">{JOURNAL_PROMPTS[journalPromptIndex]}</p>
             <button
               onClick={() => setJournalOpen(true)}
               aria-expanded={journalOpen}
@@ -350,36 +350,36 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           max={new Date().toISOString().slice(0, 10)}
           onChange={e => setMoodDate(e.target.value)}
           aria-label="Check-in date"
-          className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2 text-white text-sm focus:outline-none focus:border-[#67D7E8] mb-3"
+          className="mb-3 min-h-[48px] w-full min-w-0 rounded-[24px] border border-white/15 bg-white/10 px-3 py-2 text-base text-white focus:border-[#67D7E8] focus:outline-none"
         />
-        <div className="flex justify-between">
+        <div className="grid grid-cols-5 gap-1 min-[390px]:gap-2">
           {MOODS.map(m => (
             <button
               key={m.id}
               onClick={() => saveMood(m.id)}
               aria-label={`Log mood: ${m.label}`}
               aria-pressed={todayMood === m.id}
-              className={`flex min-h-[64px] min-w-[52px] flex-col items-center justify-center gap-1 p-2 rounded-[24px] transition-all ${
+              className={`flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-[24px] p-1 transition-all min-[390px]:p-2 ${
                 todayMood === m.id ? 'scale-110' : 'hover:bg-white/15 active:scale-95'
               }`}
               style={todayMood === m.id ? { backgroundColor: m.color + '22' } : {}}
             >
-              <span className="text-2xl">{m.emoji}</span>
-              <span className="text-[#C9C2E0] text-xs">{m.label}</span>
+              <span className="text-xl min-[390px]:text-2xl">{m.emoji}</span>
+              <span className="max-w-full break-words text-center text-[10px] leading-tight text-[#C9C2E0] min-[390px]:text-xs">{m.label}</span>
             </button>
           ))}
         </div>
         <div className="mt-3 space-y-2">
-          <label className="flex items-center gap-3 text-xs text-[#C9C2E0]">
-            <span className="w-24 flex-shrink-0">Energy: {energy}/10</span>
-            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="flex-1 accent-[#F2A9B8]" />
+          <label className="flex flex-col gap-1 text-xs text-[#C9C2E0] min-[390px]:flex-row min-[390px]:items-center min-[390px]:gap-3">
+            <span className="shrink-0 min-[390px]:w-24">Energy: {energy}/10</span>
+            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="min-h-[44px] w-full min-w-0 flex-1 accent-[#F2A9B8]" />
           </label>
-          <label className="flex items-center gap-3 text-xs text-[#C9C2E0]">
-            <span className="w-24 flex-shrink-0">Sleep quality: {sleep}/10</span>
-            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="flex-1 accent-[#F2A9B8]" />
+          <label className="flex flex-col gap-1 text-xs text-[#C9C2E0] min-[390px]:flex-row min-[390px]:items-center min-[390px]:gap-3">
+            <span className="shrink-0 min-[390px]:w-24">Sleep quality: {sleep}/10</span>
+            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="min-h-[44px] w-full min-w-0 flex-1 accent-[#F2A9B8]" />
           </label>
           {moodSaved && (
-            <button onClick={() => saveMood(todayMood)} className="w-full bg-white/10 hover:bg-white/20 text-[#E3DEF5] text-xs font-medium py-2 rounded-[24px] transition-all">
+            <button onClick={() => saveMood(todayMood)} className="min-h-[44px] w-full rounded-[24px] bg-white/10 py-2 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20">
               Save energy &amp; sleep for this check-in
             </button>
           )}
@@ -391,9 +391,9 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             {moodHistory.map((entry, i) => {
               const mood = MOODS.find(m => m.id === entry.mood);
               return (
-                <div key={i} className="flex items-center justify-between text-xs">
-                  <span className="text-[#C9C2E0]">{new Date(entry.date).toLocaleDateString()}</span>
-                  <span className="text-[#E3DEF5]">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
+                <div key={i} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="min-w-0 break-words text-[#C9C2E0]">{new Date(entry.date).toLocaleDateString()}</span>
+                  <span className="min-w-0 break-words text-right text-[#E3DEF5]">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
                 </div>
               );
             })}
@@ -406,16 +406,16 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         <p className="text-white text-sm font-extrabold">7-day signal trend</p>
         {(userData.moodLog || []).length === 0 ? (
           <div className="flex items-center gap-3 py-1">
-            <Astronaut size={64} className="zeno-float shrink-0" />
-            <p className="text-[#C9C2E0] text-sm font-semibold leading-relaxed">No signals yet, traveler. Log a mood above and your first constellation appears here.</p>
+            <Astronaut size={64} className="zeno-float h-auto w-[52px] shrink-0 min-[390px]:w-[64px]" />
+            <p className="min-w-0 break-words text-[#C9C2E0] text-sm font-semibold leading-relaxed">No signals yet, traveler. Log a mood above and your first constellation appears here.</p>
           </div>
         ) : <MoodChart moodLog={userData.moodLog} />}
-        <div className="grid grid-cols-2 gap-3 pt-1 border-t border-white/10">
-          <div>
+        <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-1">
+          <div className="min-w-0">
             <p className="text-[#A79BCB] text-xs">Avg signal this week</p>
             <p className="text-white font-bold text-lg">{avg ? `${avg}/5` : '—'}</p>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[#A79BCB] text-xs">Habit completion</p>
             <p className="text-white font-bold text-lg">{habitRate}%</p>
           </div>
@@ -433,18 +433,18 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <button
             key={tab}
             onClick={() => onNavigate(tab, section)}
-            className={`w-full min-h-[64px] flex items-center justify-between ${bg} border ${border} rounded-[24px] px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
+            className={`flex min-h-[64px] w-full items-center justify-between gap-3 text-left ${bg} border ${border} rounded-[24px] px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
           >
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full ${iconBg} flex items-center justify-center shrink-0`}>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
                 <Icon className={`w-4 h-4 ${iconColor}`} />
               </div>
-              <div className="text-left">
-                <p className="text-white text-sm font-semibold">{title}</p>
-                <p className="text-[#C9C2E0] text-xs">{sub}</p>
+              <div className="min-w-0 text-left">
+                <p className="break-words text-white text-sm font-semibold">{title}</p>
+                <p className="break-words text-[#C9C2E0] text-xs">{sub}</p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#A79BCB]" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#A79BCB]" />
           </button>
         ))}
       </div>

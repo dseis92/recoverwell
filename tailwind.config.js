@@ -5,6 +5,11 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      screens: { xs: '360px' },
+      height: { dvh: ['100vh', '100dvh'] },
+      minHeight: { dvh: ['100vh', '100dvh'] },
+      maxHeight: { dvh: ['100vh', '100dvh'] },
+      maxWidth: { app: '28rem', 'app-md': '42rem' },
       fontFamily: { sans: ['Nunito', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'] },
       borderRadius: { xl: '1.25rem', '2xl': '1.75rem', '3xl': '2rem' },
       colors: {

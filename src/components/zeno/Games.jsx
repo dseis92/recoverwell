@@ -71,7 +71,7 @@ function PrimaryButton({ children, onClick, disabled }) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98] disabled:opacity-40"
+      className="flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98] disabled:opacity-40"
       style={CTA}
     >
       {children}
@@ -81,18 +81,18 @@ function PrimaryButton({ children, onClick, disabled }) {
 
 function GameHeader({ title, subtitle, onBack, right }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-3">
-      <div>
+    <div className="mb-5 flex items-start justify-between gap-2.5">
+      <div className="min-w-0 flex-1">
         <button
           type="button"
           onClick={onBack}
-          className="mb-2 text-sm font-bold"
+          className="-ml-2 mb-1 flex min-h-[44px] items-center px-2 text-left text-sm font-bold leading-tight"
           style={{ color: '#67D7E8' }}
         >
           ← All missions
         </button>
-        <h2 className="text-2xl font-black" style={{ color: '#FFFFFF' }}>{title}</h2>
-        {subtitle && <p className="mt-1 text-sm font-semibold" style={{ color: '#C9C2E0' }}>{subtitle}</p>}
+        <h2 className="break-words text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{title}</h2>
+        {subtitle && <p className="mt-1 break-words text-sm font-semibold leading-snug" style={{ color: '#C9C2E0' }}>{subtitle}</p>}
       </div>
       {right}
     </div>
@@ -111,7 +111,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
   }, [result]);
 
   return (
-    <div className="zeno-card-in relative flex flex-col items-center px-2 pt-8 text-center">
+    <div className="zeno-card-in relative flex min-w-0 flex-col items-center px-1 pt-8 text-center min-[390px]:px-2">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-5">
         {['#F6C453', '#EE93A8', '#67D7E8', '#5ED6A5', '#B9A7F2'].map((c, i) => (
           <span key={c} className="zeno-confetti inline-block h-2.5 w-2.5 rounded-full" style={{ background: c, animationDelay: `${i * 0.13}s` }} />
@@ -120,24 +120,24 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
       <div
         className="zeno-coin flex items-center justify-center rounded-full"
         style={{
-          width: 148, height: 148,
+          width: 'min(148px, 46vw)', aspectRatio: '1 / 1',
           background: 'radial-gradient(circle at 35% 30%, #FFE9A8, #F6C453 55%, #D99A2B)',
           border: '4px solid rgba(255,255,255,0.35)',
           boxShadow: '0 18px 44px rgba(246,196,83,0.35)',
         }}
       >
-        <StarMascot size={96} />
+        <span className="block w-[96px] max-w-[68%]"><StarMascot size={96} /></span>
       </div>
       <p className="mt-6 text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#F5C542' }}>
         Mission complete
       </p>
-      <h2 className="mt-2 text-3xl font-black" style={{ color: '#FFFFFF' }}>{result.title}</h2>
-      <p className="mt-2 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
+      <h2 className="mt-2 max-w-full break-words text-3xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{result.title}</h2>
+      <p className="mt-2 w-full max-w-xs break-words text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
         {result.message}
       </p>
-      <div className="mt-5 flex items-center gap-2">
+      <div className="mt-5 flex max-w-full flex-wrap items-center justify-center gap-2">
         {result.score && (
-          <span className="rounded-full px-4 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="max-w-full break-words rounded-full px-4 py-2 text-center text-sm font-extrabold leading-tight" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {result.score}
           </span>
         )}
@@ -148,7 +148,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
           +{result.xp} XP
         </span>
       </div>
-      <div className="mt-6 w-full p-4" style={GLASS}>
+      <div className="mt-6 w-full min-w-0 p-4" style={GLASS}>
         <p className="text-sm font-extrabold" style={{ color: '#FFFFFF' }}>
           Quick re-scan — how strong is the pull now?
         </p>
@@ -186,7 +186,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
         <button
           type="button"
           onClick={onOpenChat || onClose}
-          className="flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98]"
+          className="flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
         >
           <MessageCircle size={20} style={{ color: '#67D7E8' }} /> Chat with companion
@@ -194,7 +194,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
         <button
           type="button"
           onClick={onMore}
-          className="w-full py-1 text-sm font-bold"
+          className="min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
           style={{ color: '#9A92B8' }}
         >
           More missions
@@ -266,7 +266,7 @@ function BubblesGame({ onBack, onComplete }) {
         subtitle="Tap each bubble to pop it. No score to beat — just busy hands."
         onBack={onBack}
         right={(
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             <Clock size={16} style={{ color: '#67D7E8' }} /> {seconds}s
           </span>
         )}
@@ -314,7 +314,7 @@ function BubblesGame({ onBack, onComplete }) {
       <button
         type="button"
         onClick={() => finish(popped.size)}
-        className="mt-6 w-full py-2 text-sm font-bold"
+        className="mt-6 min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
         style={{ color: '#9A92B8' }}
       >
         I feel steadier — finish here
@@ -381,24 +381,24 @@ function BreathingGame({ onBack, onComplete }) {
         subtitle="Follow the planet. In for 4, hold for 4, out for 6 — three cycles."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             Cycle {Math.min(cycles + 1, 3)} / 3
           </span>
         )}
       />
-      <div className="relative mx-auto my-4 flex items-center justify-center" style={{ height: 300 }}>
+      <div className="relative mx-auto my-4 flex items-center justify-center" style={{ height: 'min(300px, 82vw)' }}>
         <div
           aria-hidden
           className="absolute rounded-full"
           style={{
-            width: 250, height: 250,
+            width: 'min(250px, 76vw)', aspectRatio: '1 / 1',
             border: '2px dashed rgba(255,255,255,0.18)',
           }}
         />
         <div
           className="flex items-center justify-center rounded-full"
           style={{
-            width: 190, height: 190,
+            width: 'min(190px, 58vw)', aspectRatio: '1 / 1',
             background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), ${phase.color}44 60%, transparent)`,
             border: `2px solid ${phase.color}88`,
             boxShadow: `0 0 60px ${phase.color}44`,
@@ -406,13 +406,13 @@ function BreathingGame({ onBack, onComplete }) {
             transition: `transform ${phase.secs}s ease-in-out, border-color 600ms, box-shadow 600ms`,
           }}
         >
-          <div className="zeno-breathe">
+          <div className="zeno-breathe w-[120px] max-w-[64%]">
             <Planet size={120} />
           </div>
         </div>
       </div>
       <div className="text-center">
-        <p className="text-2xl font-black" style={{ color: '#FFFFFF' }}>
+        <p className="break-words px-2 text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>
           {running ? phase.name : cycles > 0 ? 'Paused — resume when ready' : 'Ready when you are'}
         </p>
         <p className="mt-1 text-4xl font-black tabular-nums" style={{ color: phase.color }}>
@@ -433,7 +433,7 @@ function BreathingGame({ onBack, onComplete }) {
           {running ? <><Pause size={20} /> Pause</> : <><Play size={20} /> {cycles > 0 || phaseIdx > 0 ? 'Resume breathing' : 'Start breathing'}</>}
         </PrimaryButton>
         {(cycles > 0 || phaseIdx > 0) && (
-          <button type="button" onClick={reset} className="flex w-full items-center justify-center gap-1.5 py-1 text-sm font-bold" style={{ color: '#9A92B8' }}>
+          <button type="button" onClick={reset} className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words px-4 py-2 text-sm font-bold leading-tight" style={{ color: '#9A92B8' }}>
             <RotateCcw size={15} /> Start over
           </button>
         )}
@@ -481,7 +481,7 @@ function MythGame({ onBack, onComplete }) {
   const onPointerDown = (e) => { if (answer === null) dragStart.current = e.clientX; };
   const onPointerMove = (e) => {
     if (dragStart.current === null || answer !== null) return;
-    setDragX(e.clientX - dragStart.current);
+    setDragX(Math.max(-110, Math.min(110, e.clientX - dragStart.current)));
   };
   const onPointerUp = () => {
     if (dragStart.current === null) return;
@@ -498,12 +498,12 @@ function MythGame({ onBack, onComplete }) {
         subtitle="Swipe right for fact, left for myth — or use the buttons."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {idx + 1} / {MYTHS.length} · ★ {score}
           </span>
         )}
       />
-      <div className="relative mx-auto" style={{ height: 300, maxWidth: 360 }}>
+      <div className="relative mx-auto w-full" style={{ height: 300, maxWidth: 360 }}>
         {[2, 1].map((behind) => (
           <div
             key={behind}
@@ -524,7 +524,7 @@ function MythGame({ onBack, onComplete }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="absolute inset-x-3 top-2 flex touch-none select-none flex-col items-center justify-center rounded-[28px] px-7 text-center"
+          className="absolute inset-x-3 top-2 flex touch-none select-none flex-col items-center justify-center overflow-hidden rounded-[28px] px-5 text-center min-[390px]:px-7"
           style={{
             height: 272,
             background: CARD_TINTS[idx % CARD_TINTS.length],
@@ -540,18 +540,18 @@ function MythGame({ onBack, onComplete }) {
           >
             {dragX > 24 ? 'Fact →' : dragX < -24 ? '← Myth' : 'Statement'}
           </span>
-          <p className="text-[22px] font-black leading-snug" style={{ color: '#3B1530' }}>
+          <p className="max-w-full break-words text-[20px] font-black leading-snug min-[390px]:text-[22px]" style={{ color: '#3B1530' }}>
             “{card.statement}”
           </p>
         </div>
       </div>
 
       {answer === null ? (
-        <div className="mx-auto mt-5 grid max-w-[360px] grid-cols-2 gap-3">
+        <div className="mx-auto mt-5 grid w-full max-w-[360px] grid-cols-2 gap-2.5 min-[390px]:gap-3">
           <button
             type="button"
             onClick={() => choose(false)}
-            className="h-14 text-base font-black transition active:scale-[0.97]"
+            className="min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
             style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
           >
             ← Myth
@@ -559,14 +559,14 @@ function MythGame({ onBack, onComplete }) {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="h-14 text-base font-black transition active:scale-[0.97]"
+            className="min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
             style={CTA}
           >
             Fact →
           </button>
         </div>
       ) : (
-        <div className="zeno-card-in mx-auto mt-5 max-w-[360px] p-5" style={GLASS}>
+        <div className="zeno-card-in mx-auto mt-5 w-full min-w-0 max-w-[360px] p-4 min-[390px]:p-5" style={GLASS}>
           <p className="flex items-center gap-2 text-base font-black" style={{ color: correct ? '#5ED6A5' : '#F5C542' }}>
             {correct ? <Check size={19} /> : <Heart size={18} />}
             {correct ? 'Exactly right.' : `That one is a ${card.fact ? 'fact' : 'myth'} — good to know.`}
@@ -654,12 +654,12 @@ function CycleGame({ onBack, onComplete }) {
         subtitle="Tap a chip, then tap where it belongs in the cycle. You can also drag."
         onBack={onBack}
       />
-      <div className="relative mx-auto" style={{ width: 300, height: 300, maxWidth: '88vw' }}>
+      <div className="relative mx-auto aspect-square" style={{ width: 'min(300px, 88vw)' }}>
         <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full" aria-hidden>
           <circle cx="150" cy="150" r="108" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="2.5" strokeDasharray="3 9" strokeLinecap="round" />
         </svg>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-          <div className="zeno-float"><Planet size={64} /></div>
+          <div className="zeno-float mx-auto w-[52px] max-w-full min-[430px]:w-16"><Planet size={64} /></div>
           <p className="mt-1 text-[11px] font-black uppercase tracking-[0.16em]" style={{ color: '#9A92B8' }}>
             The loop
           </p>
@@ -680,7 +680,7 @@ function CycleGame({ onBack, onComplete }) {
               onDrop={(e) => { e.preventDefault(); place(slot.id, e.dataTransfer.getData('text/plain')); }}
               className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-center transition active:scale-95"
               style={{
-                left: `${x}%`, top: `${y}%`, width: 88, height: 88,
+                left: `${x}%`, top: `${y}%`, width: 'clamp(68px, 27%, 88px)', aspectRatio: '1 / 1',
                 background: isLocked
                   ? 'rgba(94,214,165,0.2)'
                   : chip ? 'rgba(103,215,232,0.18)' : 'rgba(255,255,255,0.07)',
@@ -714,7 +714,7 @@ function CycleGame({ onBack, onComplete }) {
               draggable
               onDragStart={(e) => e.dataTransfer.setData('text/plain', id)}
               onClick={() => setSelected(isSel ? null : id)}
-              className="rounded-full px-4 py-2.5 text-sm font-extrabold transition active:scale-95"
+              className="min-h-[44px] max-w-full break-words rounded-full px-4 py-2.5 text-sm font-extrabold leading-tight transition active:scale-95"
               style={isSel
                 ? { ...CTA, borderRadius: 999 }
                 : { ...GLASS, borderRadius: 999, color: '#FFFFFF' }}
@@ -731,7 +731,7 @@ function CycleGame({ onBack, onComplete }) {
       </div>
 
       {note && (
-        <p className="zeno-card-in mx-auto mt-4 max-w-sm rounded-3xl p-4 text-center text-sm font-semibold leading-relaxed" style={{ ...GLASS, color: '#C9C2E0' }}>
+        <p className="zeno-card-in mx-auto mt-4 w-full max-w-sm break-words rounded-3xl p-4 text-center text-sm font-semibold leading-relaxed" style={{ ...GLASS, color: '#C9C2E0' }}>
           {note}
         </p>
       )}
@@ -769,7 +769,7 @@ function StarCatchGame({ onBack, onComplete }) {
       const id = idRef.current;
       setStars((prev) => [...prev.slice(-14), {
         id,
-        x: 4 + Math.random() * 84,
+        x: 2 + Math.random() * 76,
         size: 40 + Math.random() * 22,
         fall: 3.4 + Math.random() * 1.8,
         gold: Math.random() > 0.35,
@@ -794,7 +794,7 @@ function StarCatchGame({ onBack, onComplete }) {
         subtitle="Tap the falling stars to catch them. Missed stars just drift on — no penalty."
         onBack={onBack}
         right={(
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             <Clock size={16} style={{ color: '#67D7E8' }} /> {seconds}s
           </span>
         )}
@@ -804,7 +804,7 @@ function StarCatchGame({ onBack, onComplete }) {
       </p>
       <div
         className="relative overflow-hidden"
-        style={{ ...GLASS, height: 380, background: 'linear-gradient(180deg,rgba(36,20,71,.85),rgba(23,16,46,.6))' }}
+        style={{ ...GLASS, height: 'clamp(260px, 58dvh, 380px)', background: 'linear-gradient(180deg,rgba(36,20,71,.85),rgba(23,16,46,.6))' }}
         aria-label="Falling stars play area"
       >
         <Stars />
@@ -899,12 +899,12 @@ function MemoryGame({ onBack, onComplete }) {
         subtitle="Flip two cards at a time and find the matching planets. No timer, no failing."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {matched.size} / 6 pairs
           </span>
         )}
       />
-      <div className="grid grid-cols-3 gap-3" role="group" aria-label="Memory cards">
+      <div className="grid grid-cols-3 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Memory cards">
         {deck.map((card) => {
           const faceUp = matched.has(card.id) || flipped.some((f) => f.key === card.key);
           return (
@@ -916,7 +916,7 @@ function MemoryGame({ onBack, onComplete }) {
               aria-pressed={faceUp}
               className="flex items-center justify-center transition active:scale-95"
               style={{
-                height: 104, borderRadius: 24,
+                height: 'clamp(84px, 27vw, 104px)', borderRadius: 24,
                 background: faceUp
                   ? `radial-gradient(circle at 35% 30%, ${card.color}55, rgba(255,255,255,0.07))`
                   : 'linear-gradient(150deg,rgba(185,167,242,.35),rgba(103,215,232,.18))',
@@ -925,7 +925,7 @@ function MemoryGame({ onBack, onComplete }) {
               }}
             >
               {faceUp ? (
-                <span className="zeno-pop"><Planet size={72} color={card.color} /></span>
+                <span className="zeno-pop block w-[72px] max-w-[84%]"><Planet size={72} color={card.color} /></span>
               ) : (
                 <span aria-hidden="true" className="text-3xl" style={{ color: '#F6C453' }}>✦</span>
               )}
@@ -993,7 +993,7 @@ function CargoGame({ onBack, onComplete }) {
         subtitle="Tap the bay each crate belongs in. Wrong bay? It just bounces back, no harm done."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {sorted} / {CARGO_ITEMS.length}
           </span>
         )}
@@ -1003,9 +1003,9 @@ function CargoGame({ onBack, onComplete }) {
       </div>
       {item && (
         <div key={`${item.label}-${shake}`} className={shake ? 'zeno-shake' : 'zeno-card-in'}>
-          <div className="mx-auto flex max-w-[280px] flex-col items-center p-6 text-center" style={{ ...GLASS, background: 'rgba(246,196,83,0.12)', border: '1px solid rgba(246,196,83,0.45)' }}>
+          <div className="mx-auto flex w-full max-w-[280px] flex-col items-center p-5 text-center min-[390px]:p-6" style={{ ...GLASS, background: 'rgba(246,196,83,0.12)', border: '1px solid rgba(246,196,83,0.45)' }}>
             <span aria-hidden="true" className="text-4xl">📦</span>
-            <p className="mt-2 text-xl font-black" style={{ color: '#FFFFFF' }}>{item.label}</p>
+            <p className="mt-2 max-w-full break-words text-xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{item.label}</p>
             <p className="text-xs font-bold" style={{ color: '#C9C2E0' }}>Crate {idx + 1} of {CARGO_ITEMS.length}</p>
           </div>
         </div>
@@ -1013,17 +1013,17 @@ function CargoGame({ onBack, onComplete }) {
       {note && (
         <p className="mx-auto mt-4 max-w-sm text-center text-sm font-semibold" style={{ color: '#F5C542' }} aria-live="polite">{note}</p>
       )}
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-3 gap-2.5 min-[390px]:gap-3">
         {CARGO_BINS.map((bin) => (
           <button
             key={bin.id}
             type="button"
             onClick={() => sort(bin.id)}
             aria-label={`Sort into ${bin.label} bay`}
-            className="flex min-h-[104px] flex-col items-center justify-center gap-1 p-3 text-center transition active:scale-95"
+            className="flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1 break-words p-2 text-center transition active:scale-95 min-[390px]:p-3"
             style={{ ...GLASS, border: `2px solid ${bin.color}88`, color: '#FFFFFF' }}
           >
-            <span className="text-sm font-black leading-tight">{bin.label}</span>
+            <span className="max-w-full break-words text-[13px] font-black leading-tight min-[390px]:text-sm">{bin.label}</span>
             <span className="text-[11px] font-bold leading-tight" style={{ color: '#C9C2E0' }}>{bin.hint}</span>
           </button>
         ))}
@@ -1067,14 +1067,14 @@ function GroundingGame({ onBack, onComplete }) {
         subtitle="A guided senses check to land back in the room. Go at your own pace."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {step + 1} / 5
           </span>
         )}
       />
-      <div className="p-6 text-center" style={GLASS}>
+      <div className="min-w-0 p-4 text-center min-[390px]:p-6" style={GLASS}>
         <p className="text-6xl font-black" style={{ color: current.color }}>{current.count}</p>
-        <p className="mt-1 text-lg font-black uppercase tracking-[0.18em]" style={{ color: '#FFFFFF' }}>
+        <p className="mt-1 break-words text-lg font-black uppercase leading-snug tracking-[0.14em] min-[390px]:tracking-[0.18em]" style={{ color: '#FFFFFF' }}>
           things you can {current.sense}
         </p>
         <p className="mx-auto mt-3 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
@@ -1174,12 +1174,12 @@ function FocusDotGame({ onBack, onComplete }) {
         subtitle="Follow the dot of light. Twelve slow seconds at each stop — or tap Next sooner."
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {step + 1} / {SCAN_STEPS.length}
           </span>
         )}
       />
-      <div className="relative mx-auto overflow-hidden" style={{ ...GLASS, height: 340, maxWidth: 320 }} aria-label={`Body scan, now at ${current.area}`}>
+      <div className="relative mx-auto w-full overflow-hidden" style={{ ...GLASS, height: 'clamp(280px, 52dvh, 340px)', maxWidth: 320 }} aria-label={`Body scan, now at ${current.area}`}>
         <Stars />
         {/* simple body silhouette */}
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
@@ -1207,11 +1207,11 @@ function FocusDotGame({ onBack, onComplete }) {
           {running ? `${left}s at this stop` : 'Paused'}
         </p>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
         <button
           type="button"
           onClick={() => setRunning((r) => !r)}
-          className="flex h-14 items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98]"
+          className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           {running ? <><Pause size={19} /> Pause</> : <><Play size={19} /> {step === 0 && left === 12 ? 'Start scan' : 'Resume'}</>}
@@ -1219,7 +1219,7 @@ function FocusDotGame({ onBack, onComplete }) {
         <button
           type="button"
           onClick={advance}
-          className="flex h-14 items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98]"
+          className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
         >
           {step + 1 >= SCAN_STEPS.length ? 'Finish' : 'Next stop →'}
@@ -1269,7 +1269,7 @@ function SquishGame({ onBack, onComplete }) {
         subtitle={`Press and hold the blob, then let go. ${TARGET} squeezes finishes the mission.`}
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {squeezes} / {TARGET}
           </span>
         )}
@@ -1286,7 +1286,7 @@ function SquishGame({ onBack, onComplete }) {
           onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}
           className="relative touch-none select-none"
           style={{
-            width: 230, height: 230, borderRadius: '48% 52% 55% 45% / 55% 48% 52% 45%',
+            width: 'min(230px, 76vw)', aspectRatio: '1 / 1', borderRadius: '48% 52% 55% 45% / 55% 48% 52% 45%',
             background: 'radial-gradient(circle at 34% 28%, #FFE3EE, #F2A9B8 45%, #EE7FA0 100%)',
             border: '2px solid rgba(255,255,255,0.45)',
             boxShadow: holding
@@ -1308,9 +1308,9 @@ function SquishGame({ onBack, onComplete }) {
             ? 'Press, hold for a slow breath out, release.'
             : `${squeezes} squeezes · ${holdSecs}s of holding so far`}
         </p>
-        <div className="mt-4 flex gap-1.5" aria-hidden="true">
+        <div className="mt-4 flex max-w-full flex-wrap justify-center gap-1.5" aria-hidden="true">
           {Array.from({ length: TARGET }, (_, i) => (
-            <span key={i} className="h-2.5 w-4 rounded-full" style={{ background: i < squeezes ? '#EE93A8' : 'rgba(255,255,255,0.15)' }} />
+            <span key={i} className="h-2.5 w-3.5 rounded-full min-[390px]:w-4" style={{ background: i < squeezes ? '#EE93A8' : 'rgba(255,255,255,0.15)' }} />
           ))}
         </div>
       </div>
@@ -1378,12 +1378,12 @@ function ConstellationGame({ onBack, onComplete }) {
         subtitle={`Tap the stars in number order to draw ${shape.name}.`}
         onBack={onBack}
         right={(
-          <span className="shrink-0 rounded-full px-3 py-2 text-sm font-extrabold" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             Sky {round + 1} / {CONSTELLATIONS.length}
           </span>
         )}
       />
-      <div className="relative overflow-hidden" style={{ ...GLASS, height: 380, background: 'linear-gradient(180deg,rgba(23,16,46,.9),rgba(36,20,71,.65))' }}>
+      <div className="relative overflow-hidden" style={{ ...GLASS, height: 'clamp(300px, 58dvh, 380px)', background: 'linear-gradient(180deg,rgba(23,16,46,.9),rgba(36,20,71,.65))' }}>
         <Stars />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
           {nextIdx > 1 && (
@@ -1432,10 +1432,10 @@ export function GameLibrary({ onPick, completedIds = [], title = 'Pick a mission
   const done = new Set(completedIds || []);
   return (
     <div>
-      <div className="mb-6 flex items-center gap-4">
-        <div className="zeno-bob shrink-0"><Astronaut size={72} /></div>
-        <div>
-          <h2 className="text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{title}</h2>
+      <div className="mb-6 flex items-center gap-3 min-[390px]:gap-4">
+        <div className="zeno-bob w-14 shrink-0 min-[390px]:w-[72px]"><Astronaut size={72} /></div>
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{title}</h2>
           <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
             {subtitle || `${GAMES.length} short games for loud moments. Every one ends with XP — none of them can be failed.`}
           </p>
@@ -1445,25 +1445,25 @@ export function GameLibrary({ onPick, completedIds = [], title = 'Pick a mission
         <section key={family} className="mb-7" aria-label={`${family} games`}>
           <p className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#9A92B8' }}>{family}</p>
           <p className="mb-3 mt-0.5 text-[13px] font-semibold" style={{ color: '#C9C2E0' }}>{FAMILY_BLURB[family]}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
             {GAME_CARDS.filter((g) => g.family === family).map((g, i) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => onPick?.(g.id)}
                 aria-label={`Play ${g.title}, ${g.mins} minute${g.mins === 1 ? '' : 's'}, plus ${g.xp} XP${done.has(g.id) ? ', completed before' : ''}`}
-                className="zeno-card-in relative overflow-hidden p-4 text-left transition active:scale-[0.97]"
+                className="zeno-card-in relative min-w-0 overflow-hidden p-3.5 text-left transition active:scale-[0.97] min-[390px]:p-4"
                 style={{ ...GLASS, animationDelay: `${i * 0.06}s`, minHeight: 44 }}
               >
                 <span aria-hidden="true" className="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full" style={{ background: `${g.tint}26` }} />
                 <span
-                  className="relative mb-3 flex h-16 w-16 items-center justify-center rounded-3xl"
+                  className="relative mb-3 flex h-14 w-14 items-center justify-center rounded-3xl min-[390px]:h-16 min-[390px]:w-16"
                   style={{ background: `${g.tint}22`, border: `1px solid ${g.tint}55` }}
                 >
-                  <g.Art size={48} />
+                  <span className="block w-[42px] max-w-[84%] min-[390px]:w-12"><g.Art size={48} /></span>
                 </span>
-                <span className="relative block text-base font-black leading-tight" style={{ color: '#FFFFFF' }}>{g.title}</span>
-                <span className="relative mt-1 block text-xs font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>{g.desc}</span>
+                <span className="relative block break-words text-[15px] font-black leading-tight min-[390px]:text-base" style={{ color: '#FFFFFF' }}>{g.title}</span>
+                <span className="relative mt-1 block break-words text-xs font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>{g.desc}</span>
                 <span className="relative mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
                   <span className="flex items-center gap-1 rounded-full px-2 py-1" style={{ background: 'rgba(255,255,255,0.08)', color: '#C9C2E0' }}>
                     <Clock size={11} /> {g.mins} min
@@ -1521,7 +1521,7 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
 
   return (
     <div
-      className="fixed inset-0 z-[70] overflow-y-auto"
+      className="fixed inset-0 z-[70] overflow-x-clip overflow-y-auto overscroll-contain"
       style={{
         ...FONT,
         background: 'linear-gradient(180deg,#241447 0%,#17102E 55%,#120B24 100%)',
@@ -1532,7 +1532,7 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
       aria-label="Recovery missions"
     >
       <Stars />
-      <div className="relative mx-auto w-full max-w-md px-5 pb-16 pt-6">
+      <div className="relative mx-auto w-full max-w-md px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] min-[360px]:px-5">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-xs font-black uppercase tracking-[0.22em]" style={{ color: '#9A92B8' }}>
             Mission deck

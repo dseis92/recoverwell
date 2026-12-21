@@ -14,6 +14,7 @@ export default function SOSButton() {
   return (
     <>
       <button
+        className="sos-pulse-btn"
         onClick={() => setOpen(true)}
         style={{
           width: '52px',
@@ -39,24 +40,30 @@ export default function SOSButton() {
             position: 'fixed', inset: 0, zIndex: 50,
             backgroundColor: 'rgba(18,11,38,0.85)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'flex-end',
+            paddingTop: 'env(safe-area-inset-top)',
           }}
           onClick={e => e.target === e.currentTarget && setOpen(false)}
         >
           <div
+            className="sheet-slide sheet-pad-x pt-6"
             style={{
               width: '100%',
               maxWidth: '448px',
+              maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 1rem)',
+              overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              WebkitOverflowScrolling: 'touch',
               margin: '0 auto',
               backgroundColor: 'rgba(36,20,71,0.96)',
               border: '1px solid rgba(255,255,255,0.14)', borderBottom: 'none',
               borderRadius: '32px 32px 0 0',
-              padding: '24px',
+              paddingBottom: 'calc(24px + env(safe-area-inset-bottom))',
               animation: 'slide-up 0.25s ease-out',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h3 style={{ color: 'white', fontSize: '18px', fontWeight: 700, margin: 0 }}>🆘 Ground Control — Get Help Now</h3>
-              <button onClick={() => setOpen(false)} aria-label="Close crisis lines" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '50%', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+              <h3 style={{ color: 'white', fontSize: '18px', fontWeight: 700, margin: 0, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>🆘 Ground Control — Get Help Now</h3>
+              <button onClick={() => setOpen(false)} aria-label="Close crisis lines" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '50%', width: '44px', height: '44px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                 <X style={{ color: '#C9BEE8', width: '20px', height: '20px' }} />
               </button>
             </div>
@@ -70,9 +77,9 @@ export default function SOSButton() {
                   key={l.name}
                   href={`tel:${l.number}`}
                   style={{
-                    display: 'flex', alignItems: 'center', gap: '14px',
+                    display: 'flex', alignItems: 'center', gap: '12px',
                     backgroundColor: 'rgba(255,255,255,0.07)',
-                    borderRadius: '24px', padding: '16px', minHeight: '64px',
+                    borderRadius: '24px', padding: '14px', minHeight: '64px',
                     textDecoration: 'none',
                     border: '1px solid rgba(255,255,255,0.14)',
                   }}
@@ -85,17 +92,17 @@ export default function SOSButton() {
                   }}>
                     <Phone style={{ width: '18px', height: '18px', color: l.color }} />
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0 }}>{l.name}</p>
-                    <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0' }}>{l.desc}</p>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0, overflowWrap: 'anywhere' }}>{l.name}</p>
+                    <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0', overflowWrap: 'anywhere' }}>{l.desc}</p>
                   </div>
-                  <span style={{ color: l.color, fontWeight: 700, fontSize: '15px' }}>{l.display}</span>
+                  <span style={{ color: l.color, fontWeight: 700, fontSize: '14px', flexShrink: 0, whiteSpace: 'nowrap' }}>{l.display}</span>
                 </a>
               ))}
 
               <a href="sms:741741?&body=HOME" style={{
-                display: 'flex', alignItems: 'center', gap: '14px',
-                backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: '24px', padding: '16px', minHeight: '64px',
+                display: 'flex', alignItems: 'center', gap: '12px',
+                backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: '24px', padding: '14px', minHeight: '64px',
                 border: '1px solid rgba(255,255,255,0.14)', textDecoration: 'none',
               }}>
                 <div style={{
@@ -105,9 +112,9 @@ export default function SOSButton() {
                 }}>
                   <MessageSquare style={{ width: '18px', height: '18px', color: '#f59e0b' }} />
                 </div>
-                <div>
-                  <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0 }}>Crisis Text Line</p>
-                  <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0' }}>Text HOME to 741741</p>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ color: 'white', fontWeight: 600, fontSize: '14px', margin: 0, overflowWrap: 'anywhere' }}>Crisis Text Line</p>
+                  <p style={{ color: '#C9BEE8', fontSize: '12px', margin: '2px 0 0', overflowWrap: 'anywhere' }}>Text HOME to 741741</p>
                 </div>
               </a>
             </div>

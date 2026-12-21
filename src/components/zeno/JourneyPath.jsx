@@ -105,7 +105,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
       onClick={onClose}
     >
       <div
-        className="zeno-card-in relative max-h-[92vh] w-full max-w-md overflow-y-auto px-5 pb-6 pt-5"
+        className="zeno-card-in relative max-h-[92dvh] w-full max-w-md overflow-x-clip overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 min-[360px]:px-5"
         style={{
           background: 'linear-gradient(180deg,#241447,#17102E)',
           border: '1px solid rgba(255,255,255,0.14)',
@@ -114,8 +114,8 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <h3 className="text-xl font-black">Planet map</h3>
             <p className="mt-0.5 text-sm font-semibold" style={{ color: '#C9C2E0' }}>
               Lessons orbit in order. Finish a world to unlock the next.
@@ -125,7 +125,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
             type="button"
             onClick={onClose}
             aria-label="Close planet map"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95"
             style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}
           >
             <X size={18} />
@@ -133,7 +133,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
         </div>
 
         {/* Orbit */}
-        <div className="relative mx-auto my-2" style={{ width: 320, height: 320, maxWidth: '88vw' }}>
+        <div className="relative mx-auto my-2 aspect-square" style={{ width: 'min(320px, 88vw)' }}>
           {[82, 58].map((size) => (
             <div
               key={size}
@@ -142,7 +142,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
               style={{ width: `${size}%`, height: `${size}%`, border: '2px dashed rgba(255,255,255,0.22)' }}
             />
           ))}
-          <div className="zeno-float absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <div className="zeno-float absolute left-1/2 top-1/2 w-[30%] max-w-[92px] -translate-x-1/2 -translate-y-1/2">
             <Planet size={92} />
           </div>
           {flat.map((lesson, i) => {
@@ -189,7 +189,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
           {worlds.map((world) => (
             <span
               key={world.id}
-              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold"
+              className="flex max-w-full items-center gap-1.5 break-words rounded-full px-3 py-1.5 text-center text-[11px] font-extrabold"
               style={{
                 background: 'rgba(255,255,255,0.07)',
                 border: '1px solid rgba(255,255,255,0.14)',
@@ -205,15 +205,15 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
 
         {/* Selected lesson sheet */}
         {selected && (
-          <div className="p-5" style={GLASS}>
+          <div className="min-w-0 p-4 min-[390px]:p-5" style={GLASS}>
             <p className="text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: selected.world.color }}>
               {selected.world.name}
             </p>
-            <h4 className="mt-1 text-lg font-black">{selected.title}</h4>
-            <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
+            <h4 className="mt-1 break-words text-lg font-black [overflow-wrap:anywhere]">{selected.title}</h4>
+            <p className="mt-1 break-words text-sm font-semibold leading-relaxed [overflow-wrap:anywhere]" style={{ color: '#C9C2E0' }}>
               {selected.desc}
             </p>
-            <p className="mt-3 flex items-center gap-3 text-xs font-extrabold">
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-extrabold">
               <span className="flex items-center gap-1" style={{ color: '#9A92B8' }}>
                 <Clock size={14} /> {selected.mins} min
               </span>
@@ -228,7 +228,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
               type="button"
               onClick={start}
               disabled={selected.locked}
-              className="mt-4 flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98] disabled:opacity-40"
+              className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98] disabled:opacity-40"
               style={CTA}
             >
               {selected.locked ? (
@@ -260,7 +260,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
                       onClick={() => setSelectedId(lesson.id)}
                       aria-pressed={isSel}
                       aria-label={`${lesson.title}${done ? ' (complete)' : lesson.locked ? ' (locked)' : ''}, ${lesson.mins} minutes, ${lesson.xp} XP`}
-                      className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-extrabold transition active:scale-95"
+                      className="flex min-h-[44px] max-w-full items-center gap-1.5 break-words rounded-full px-3.5 py-2 text-left text-[13px] font-extrabold leading-tight transition active:scale-95"
                       style={{
                         background: isSel ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)',
                         border: `1px solid ${isSel ? '#FFFFFF' : done ? 'rgba(94,214,165,0.55)' : 'rgba(255,255,255,0.16)'}`,
@@ -347,15 +347,15 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
     <section style={{ ...FONT, color: '#FFFFFF' }} aria-label="Your journey path">
       {/* Scene */}
       <div
-        className="relative overflow-hidden px-4 pb-5 pt-5"
+        className="relative overflow-hidden px-3 pb-5 pt-5 min-[390px]:px-4"
         style={{
           background: 'linear-gradient(180deg, rgba(36,20,71,0.65), rgba(23,16,46,0.35))',
           border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: 32,
         }}
       >
-        <div className="relative z-10 flex items-start justify-between gap-3">
-          <div>
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
             <p className="text-[11px] font-black uppercase tracking-[0.22em]" style={{ color: '#9A92B8' }}>
               Your journey
             </p>
@@ -365,7 +365,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           </div>
           {level && (
             <span
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-black"
+              className="max-w-full shrink-0 break-words rounded-full px-3 py-1.5 text-center text-xs font-black"
               style={{ background: 'rgba(246,196,83,0.16)', border: '1px solid rgba(246,196,83,0.45)', color: '#F6C453' }}
               aria-label={`Level ${level.level}, ${level.into} of ${level.span} XP to next level`}
             >
@@ -393,8 +393,8 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           </svg>
 
           {/* Treasure chest — next milestone */}
-          <div className="absolute flex flex-col items-center" style={{ right: '4%', top: 6, width: 132 }}>
-            <div className={claimableChest || justClaimed ? 'zeno-coin' : 'zeno-float'} style={{ position: 'relative' }}>
+          <div className="absolute flex flex-col items-center" style={{ right: 0, top: 6, width: 'clamp(112px, 44%, 132px)' }}>
+            <div className={`${claimableChest || justClaimed ? 'zeno-coin' : 'zeno-float'} w-[64px] max-w-full min-[430px]:w-[76px]`} style={{ position: 'relative' }}>
               <Chest size={76} locked={!claimableChest && !justClaimed && !chestOpen} />
               {justClaimed && (
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-2 flex justify-center gap-3">
@@ -405,7 +405,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
               )}
             </div>
             <div
-              className="mt-1 w-full rounded-3xl px-3 py-2 text-center"
+              className="mt-1 w-full min-w-0 break-words rounded-3xl px-2.5 py-2 text-center min-[430px]:px-3"
               style={{ background: 'rgba(23,16,46,0.72)', border: '1px solid rgba(246,196,83,0.4)' }}
             >
               {justClaimed ? (
@@ -426,7 +426,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
                     type="button"
                     onClick={claimChest}
                     aria-label={`Open your ${claimableChest} day milestone chest and claim ${chestXP(claimableChest)} XP`}
-                    className="zeno-node-pulse mt-1.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-3 text-xs font-black transition active:scale-95"
+                    className="zeno-node-pulse mt-1.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words rounded-full px-2 py-2 text-center text-xs font-black leading-tight transition active:scale-95"
                     style={{ background: 'linear-gradient(135deg,#FFE9A8,#F6C453)', color: '#3B2A05' }}
                   >
                     Open chest · +{chestXP(claimableChest)} XP
@@ -459,15 +459,15 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           <button
             type="button"
             onClick={() => setMapOpen(true)}
-            className="absolute flex flex-col items-center transition active:scale-95"
-            style={{ left: '2%', top: 128, width: 132 }}
+            className="absolute flex min-h-[44px] flex-col items-center transition active:scale-95"
+            style={{ left: 0, top: 128, width: 'clamp(104px, 42%, 132px)' }}
             aria-label="Open planet map"
           >
-            <span className="zeno-node-pulse flex items-center justify-center rounded-full" style={{ width: 104, height: 104 }}>
-              <Planet size={96} />
+            <span className="zeno-node-pulse flex aspect-square w-full max-w-[104px] items-center justify-center rounded-full">
+              <span className="block w-[92%] max-w-[96px]"><Planet size={96} /></span>
             </span>
             <span
-              className="mt-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black"
+              className="mt-1 flex max-w-full items-center justify-center gap-1.5 break-words rounded-full px-2.5 py-1.5 text-center text-[11px] font-black leading-tight min-[430px]:px-3 min-[430px]:text-xs"
               style={{ background: 'rgba(103,215,232,0.18)', border: '1px solid rgba(103,215,232,0.5)', color: '#FFFFFF' }}
             >
               <MapIcon size={13} style={{ color: '#67D7E8' }} /> Planet map
@@ -475,10 +475,10 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           </button>
 
           {/* Astronaut drifting beside the path */}
-          <div aria-hidden className="zeno-bob absolute" style={{ left: '38%', top: 196 }}>
+          <div aria-hidden className="zeno-bob absolute w-16 min-[430px]:w-[86px]" style={{ left: '41%', top: 196 }}>
             <Astronaut size={86} />
           </div>
-          <div aria-hidden className="zeno-float absolute" style={{ right: '10%', top: 196, animationDelay: '0.8s' }}>
+          <div aria-hidden className="zeno-float absolute w-8 min-[430px]:w-10" style={{ right: '4%', top: 196, animationDelay: '0.8s' }}>
             <StarMascot size={40} />
           </div>
 
@@ -486,15 +486,15 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           <button
             type="button"
             onClick={onOpenCheckIn}
-            className="absolute flex flex-col items-center transition active:scale-95"
-            style={{ right: '4%', top: 252, width: 124 }}
+            className="absolute flex min-h-[44px] flex-col items-center transition active:scale-95"
+            style={{ right: 0, top: 252, width: 'clamp(104px, 42%, 124px)' }}
             aria-label="Open daily check-in"
           >
-            <span className="zeno-float block">
+            <span className="zeno-float block w-[64px] max-w-full min-[430px]:w-[78px]">
               <Rocket size={78} />
             </span>
             <span
-              className="mt-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black"
+              className="mt-1 flex max-w-full items-center justify-center gap-1.5 break-words rounded-full px-2.5 py-1.5 text-center text-[11px] font-black leading-tight min-[430px]:px-3 min-[430px]:text-xs"
               style={{ background: 'rgba(242,169,184,0.18)', border: '1px solid rgba(242,169,184,0.5)', color: '#FFFFFF' }}
             >
               <CalendarCheck size={13} style={{ color: '#F2A9B8' }} /> Check in
@@ -503,19 +503,19 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
 
           {/* Today's lesson card */}
           <div
-            className="zeno-card-in absolute inset-x-1 p-4"
+            className="zeno-card-in absolute inset-x-0 min-w-0 p-3.5 min-[430px]:inset-x-1 min-[430px]:p-4"
             style={{ ...GLASS, bottom: 0, background: 'rgba(36,20,71,0.78)', backdropFilter: 'blur(8px)' }}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 min-[430px]:gap-3">
               <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-3xl"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-3xl min-[430px]:h-14 min-[430px]:w-14"
                 style={{ background: 'rgba(242,169,184,0.16)', border: '1px solid rgba(242,169,184,0.45)' }}
               >
-                <Planet size={42} />
+                <span className="block w-[36px] max-w-full min-[430px]:w-[42px]"><Planet size={42} /></span>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-black leading-tight">{todaysLesson?.title || 'Breath of Space'}</p>
-                <p className="mt-0.5 text-xs font-bold" style={{ color: '#C9C2E0' }}>
+                <p className="break-words text-[15px] font-black leading-tight [overflow-wrap:anywhere] min-[430px]:text-base">{todaysLesson?.title || 'Breath of Space'}</p>
+                <p className="mt-0.5 break-words text-xs font-bold leading-snug" style={{ color: '#C9C2E0' }}>
                   {todaysLesson?.world?.name || 'World 1'} · {todaysLesson?.mins ?? 3} min ·{' '}
                   <span style={{ color: '#F6C453' }}>+{todaysLesson?.xp ?? 20} XP</span>
                 </p>
@@ -523,7 +523,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
               <button
                 type="button"
                 onClick={startTodaysLesson}
-                className="flex h-12 shrink-0 items-center gap-1.5 px-5 text-sm font-extrabold transition active:scale-95"
+                className="flex min-h-[48px] shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-extrabold transition active:scale-95 min-[430px]:px-5"
                 style={CTA}
               >
                 <Play size={16} /> Start
@@ -534,16 +534,16 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
       </div>
 
       {/* Daily action */}
-      <div className="mt-4 p-5" style={GLASS}>
+      <div className="mt-4 min-w-0 p-4 min-[390px]:p-5" style={GLASS}>
         <div className="flex items-start gap-3">
-          <div className="zeno-float shrink-0">
+          <div className="zeno-float w-11 shrink-0 min-[390px]:w-[52px]">
             <StarMascot size={52} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#F5C542' }}>
               Today&apos;s small mission
             </p>
-            <p className="mt-1 text-base font-extrabold leading-snug">{action}</p>
+            <p className="mt-1 break-words text-base font-extrabold leading-snug">{action}</p>
             <p className="mt-1 text-xs font-bold" style={{ color: '#9A92B8' }}>
               Small orbits, big signal. <span style={{ color: '#F6C453' }}>+20 XP</span>
             </p>
@@ -551,7 +551,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
         </div>
         {dailyDone ? (
           <div
-            className="zeno-pop mt-4 flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold"
+            className="zeno-pop mt-4 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
             style={{
               background: 'rgba(94,214,165,0.16)',
               border: '1px solid rgba(94,214,165,0.5)',
@@ -566,7 +566,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           <button
             type="button"
             onClick={completeDaily}
-            className="mt-4 flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold transition active:scale-[0.98]"
+            className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-2 px-4 py-3 text-base font-extrabold transition active:scale-[0.98]"
             style={CTA}
           >
             <Check size={20} /> Done

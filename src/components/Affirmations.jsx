@@ -123,25 +123,25 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
         </button>
       )}
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black text-white mb-1">Daily signals</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="mb-1 break-words text-[28px] font-black leading-tight text-white min-[390px]:text-3xl">Daily signals</h1>
           <p className="text-[#A79BCB] text-sm font-semibold">Affirmations beamed to your ship</p>
         </div>
-        <StarMascot size={76} className="zeno-bob shrink-0" />
+        <StarMascot size={76} className="zeno-bob h-auto w-[58px] shrink-0 min-[390px]:w-[76px]" />
       </div>
 
       {/* Main Affirmation Card */}
-      <div className="zeno-card-in relative overflow-hidden border border-white/15 rounded-[32px] p-6 mb-5"
+      <div className="zeno-card-in relative overflow-hidden border border-white/15 mb-5 rounded-[32px] p-5 min-[390px]:p-6"
         style={{ background: 'linear-gradient(140deg, rgba(242,169,184,0.24), rgba(103,215,232,0.14) 60%, rgba(246,196,83,0.14))' }}>
-        <div className="pointer-events-none absolute -right-4 -bottom-5 opacity-70" aria-hidden="true"><Planet size={92} color="#B8A9E8" className="zeno-float" /></div>
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2A9B8]/20 border border-[#F2A9B8]/40">
+        <div className="pointer-events-none absolute -right-4 -bottom-5 opacity-70" aria-hidden="true"><Planet size={92} color="#B8A9E8" className="zeno-float h-auto w-[76px] max-w-full min-[390px]:w-[92px]" /></div>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2A9B8]/20 border border-[#F2A9B8]/40">
               <Heart className="w-5 h-5 text-[#F2A9B8]" />
             </span>
-            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-[#F7C8C8]">Today's signal</span>
+            <span className="min-w-0 break-words text-[11px] font-black uppercase tracking-[0.18em] text-[#F7C8C8]">Today's signal</span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             <button
               onClick={() => toggleFavorite(current)}
               aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
@@ -162,7 +162,7 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
           </div>
         </div>
 
-        <p key={current} className="zeno-pop relative text-white text-xl font-extrabold leading-relaxed mb-6" aria-live="polite">{current}</p>
+        <p key={current} className="zeno-pop relative mb-6 break-words text-lg font-extrabold leading-relaxed text-white [overflow-wrap:anywhere] min-[390px]:text-xl" aria-live="polite">{current}</p>
 
         <button
           onClick={getNewAffirmation}
@@ -190,9 +190,9 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
             value={newAffirmation}
             onChange={e => setNewAffirmation(e.target.value)}
             placeholder="Write a signal in your own words…" aria-label="Your personal affirmation"
-            className="w-full bg-white/10 border border-white/15 rounded-[24px] px-4 py-3 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8] min-h-[100px] resize-none"
+            className="min-h-[100px] w-full min-w-0 resize-none rounded-[24px] border border-white/15 bg-white/10 px-4 py-3 text-base text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none"
           />
-          <div className="flex gap-2 mt-3">
+          <div className="mt-3 flex flex-col gap-2 min-[390px]:flex-row">
             <button
               onClick={addCustom}
               disabled={!newAffirmation.trim()}
@@ -226,10 +226,10 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
                 key={i}
                 className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-start justify-between gap-3"
               >
-                <p className="text-[#E3DEF5] text-sm flex-1">{aff}</p>
+                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm text-[#E3DEF5] [overflow-wrap:anywhere]">{aff}</p>
                 <button
                   onClick={() => setCurrent(aff)}
-                  className="min-h-[44px] shrink-0 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-3.5 text-[#67D7E8] hover:brightness-125 text-xs font-extrabold whitespace-nowrap"
+                  className="min-h-[44px] shrink-0 rounded-full border border-[#67D7E8]/40 bg-[#67D7E8]/15 px-3.5 text-xs font-extrabold text-[#67D7E8] hover:brightness-125"
                 >
                   Show
                 </button>
@@ -249,8 +249,8 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
                 key={i}
                 className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-start justify-between gap-3"
               >
-                <p className="text-[#E3DEF5] text-sm flex-1">{aff}</p>
-                <div className="flex gap-2">
+                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm text-[#E3DEF5] [overflow-wrap:anywhere]">{aff}</p>
+                <div className="flex shrink-0 gap-1">
                   <button
                     onClick={() => setCurrent(aff)}
                     className="min-h-[44px] shrink-0 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-3.5 text-[#67D7E8] hover:brightness-125 text-xs font-extrabold"
@@ -259,7 +259,8 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
                   </button>
                   <button
                     onClick={() => deleteCustom(aff)}
-                    className="text-[#FF9E9E] hover:text-[#FFC4C4]"
+                    aria-label="Delete this affirmation"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#FF9E9E] hover:bg-white/10 hover:text-[#FFC4C4]"
                   >
                     <X className="w-4 h-4" />
                   </button>

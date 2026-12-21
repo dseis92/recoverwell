@@ -145,11 +145,11 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <UFO size={72} className="zeno-bob shrink-0" />
-          <div>
-            <h1 className="text-3xl font-black text-white">Companion & crew</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <UFO size={72} className="zeno-bob h-auto w-[52px] shrink-0 min-[390px]:w-[72px]" />
+          <div className="min-w-0">
+            <h1 className="break-words text-[26px] font-black leading-tight text-white min-[390px]:text-3xl">Companion & crew</h1>
             <p className="text-[#A79BCB] text-sm font-semibold">Anonymous travelers, same orbit. You are not alone.</p>
           </div>
         </div>
@@ -176,39 +176,39 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
         style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 8px 26px rgba(245,197,66,0.35)' }}
       >
         <LifeBuoy className="w-6 h-6 shrink-0" />
-        <div className="text-left">
-          <p className="font-extrabold text-sm">Signal flare · burning desire</p>
+        <div className="min-w-0 text-left">
+          <p className="break-words font-extrabold text-sm">Signal flare · burning desire</p>
           <p className="text-xs font-bold opacity-80">I need urgent support right now — no shame, just signal</p>
         </div>
       </button>
 
       {burningDesire && (
         <div className="zeno-card-in bg-[#F6C453]/10 border border-[#F6C453]/40 rounded-[28px] p-4 space-y-3">
-          <div className="flex items-start justify-between">
-            <p className="text-[#F6C453] font-extrabold">Signal received. You are not alone.</p>
-            <button onClick={() => setBurningDesire(false)} aria-label="Close support options" className="flex h-11 w-11 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 break-words font-extrabold text-[#F6C453]">Signal received. You are not alone.</p>
+            <button onClick={() => setBurningDesire(false)} aria-label="Close support options" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[#E3DEF5] text-sm leading-relaxed">
+          <p className="break-words text-[#E3DEF5] text-sm leading-relaxed">
             This crew sees you. Take one slow breath — then pick a lifeline:
           </p>
           <div className="space-y-2">
             <a href="tel:988" className="flex min-h-[60px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 p-3 transition-all hover:bg-white/15">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6C453]/20"><Phone className="w-5 h-5 text-[#F6C453]" /></span>
-              <div>
-                <p className="text-white text-sm font-extrabold">Call 988 now</p>
+              <div className="min-w-0">
+                <p className="break-words text-white text-sm font-extrabold">Call 988 now</p>
                 <p className="text-[#C9C2E0] text-xs font-semibold">Suicide & Crisis Lifeline — free, 24/7</p>
               </div>
             </a>
             <a href="tel:18006624357" className="flex min-h-[60px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 p-3 transition-all hover:bg-white/15">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#67D7E8]/20"><LifeBuoy className="w-5 h-5 text-[#67D7E8]" /></span>
-              <div>
-                <p className="text-white text-sm font-extrabold">SAMHSA Helpline</p>
-                <p className="text-[#C9C2E0] text-xs font-semibold">1-800-662-4357 — free, confidential, 24/7</p>
+              <div className="min-w-0">
+                <p className="break-words text-white text-sm font-extrabold">SAMHSA Helpline</p>
+                <p className="break-words text-[#C9C2E0] text-xs font-semibold [overflow-wrap:anywhere]">1-800-662-4357 — free, confidential, 24/7</p>
               </div>
             </a>
-            <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center rounded-[24px] bg-white/10 border border-white/15 p-3 text-sm font-extrabold text-white transition-all hover:bg-white/15">
+            <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center break-words rounded-[24px] border border-white/15 bg-white/10 p-3 text-center text-sm font-extrabold text-white transition-all hover:bg-white/15">
               Or text HOME to 741741
             </a>
           </div>
@@ -218,9 +218,9 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
       {/* Compose post */}
       {composing && (
         <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/15 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-white font-extrabold text-sm">Send a transmission to the crew</p>
-            <button onClick={() => setComposing(false)} aria-label="Close composer" className="flex h-11 w-11 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 break-words text-white font-extrabold text-sm">Send a transmission to the crew</p>
+            <button onClick={() => setComposing(false)} aria-label="Close composer" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -228,7 +228,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
             value={postText}
             onChange={e => setPostText(e.target.value)}
             placeholder="Share a win, a wobble, or some support for a fellow traveler…" aria-label="Your post"
-            className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2.5 text-white placeholder-[#9A92B8] text-sm focus:outline-none focus:border-[#67D7E8] resize-none"
+            className="w-full min-w-0 resize-none rounded-[24px] border border-white/15 bg-white/10 px-3 py-2.5 text-base text-white placeholder-[#9A92B8] focus:border-[#67D7E8] focus:outline-none"
             rows={4}
             autoFocus
           />
@@ -240,7 +240,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
                   key={t.id}
                   onClick={() => setPostTag(t.id)}
                   aria-pressed={postTag === t.id}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
                     postTag === t.id ? TAG_COLORS[t.color] : 'bg-white/10 text-[#C9C2E0]'
                   }`}
                 >
@@ -263,11 +263,11 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
       )}
 
       {/* Filter tags */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
         <button
           onClick={() => setFilterTag(null)}
           aria-pressed={!filterTag}
-          className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
+          className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
             !filterTag ? 'text-[#12303A]' : 'bg-white/10 text-[#C9C2E0] border border-white/10'
           }`}
           style={!filterTag ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
@@ -279,7 +279,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
             key={t.id}
             onClick={() => setFilterTag(filterTag === t.id ? null : t.id)}
             aria-pressed={filterTag === t.id}
-            className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
+            className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
               filterTag === t.id ? TAG_COLORS[t.color] : 'bg-white/10 text-[#C9C2E0] border border-white/10'
             }`}
           >
@@ -296,11 +296,11 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
           const liked = likedPosts.has(post.id);
           return (
             <article key={post.id} className="zeno-card-in bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 space-y-3">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <AvatarArt id={avatarFor(post, userData)} size={44} className="shrink-0" />
-                  <div>
-                    <p className="flex items-center gap-2 text-white text-sm font-extrabold">{post.author}
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 break-words text-white text-sm font-extrabold [overflow-wrap:anywhere]">{post.author}
                       {post.isSeeded && <span className="rounded-full bg-[#F6C453]/15 border border-[#F6C453]/50 px-2 py-0.5 text-[10px] font-black tracking-wide text-[#F6C453]">SAMPLE</span>}
                     </p>
                     <div className="flex items-center gap-1.5">
@@ -310,15 +310,15 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
                   </div>
                 </div>
                 {tagInfo && (
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${TAG_COLORS[tagInfo.color]}`}>
+                  <span className={`max-w-[42%] shrink-0 break-words rounded-full px-2.5 py-1 text-center text-[11px] font-extrabold ${TAG_COLORS[tagInfo.color]}`}>
                     {tagInfo.label}
                   </span>
                 )}
               </div>
 
-              <p className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{post.content}</p>
+              <p className="break-words text-[#EDE9FB] text-sm font-semibold leading-relaxed [overflow-wrap:anywhere]">{post.content}</p>
 
-              <div className="flex items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-1 min-[390px]:gap-4">
                 <button
                   onClick={() => toggleLike(post.id)}
                   aria-pressed={liked}

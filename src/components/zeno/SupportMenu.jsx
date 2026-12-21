@@ -28,7 +28,7 @@ function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children })
         type="button"
         onClick={onClick}
         aria-expanded={children ? Boolean(expanded) : undefined}
-        className="flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3.5 text-left"
+        className="flex min-h-[68px] w-full min-w-0 items-center gap-3 px-3.5 py-3.5 text-left min-[390px]:gap-3.5 min-[390px]:px-4"
       >
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
@@ -37,15 +37,15 @@ function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children })
           <Icon className="h-5 w-5" style={{ color: iconColor }} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-extrabold leading-snug text-white">{title}</span>
-          <span className="mt-0.5 block text-[13px] leading-snug" style={{ color: '#C9C2E0' }}>{sub}</span>
+          <span className="block break-words font-extrabold leading-snug text-white [overflow-wrap:anywhere]">{title}</span>
+          <span className="mt-0.5 block break-words text-[13px] leading-snug [overflow-wrap:anywhere]" style={{ color: '#C9C2E0' }}>{sub}</span>
         </span>
         <ChevronRight
           className="h-5 w-5 shrink-0 transition-transform"
           style={{ color: '#9A92B8', transform: expanded ? 'rotate(90deg)' : 'none' }}
         />
       </button>
-      {expanded && children ? <div className="px-4 pb-4">{children}</div> : null}
+      {expanded && children ? <div className="min-w-0 px-3.5 pb-4 min-[390px]:px-4">{children}</div> : null}
     </div>
   );
 }
@@ -97,7 +97,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
       onClick={onClose}
     >
       <div
-        className="zeno-card-in max-h-[92dvh] w-full max-w-md overflow-y-auto px-5 pb-8 pt-5"
+        className="zeno-card-in max-h-[92dvh] w-full max-w-md overflow-x-clip overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 min-[360px]:px-5"
         style={{
           background: 'linear-gradient(180deg,#241447 0%,#17102E 100%)',
           border: '1px solid rgba(255,255,255,0.14)',
@@ -108,13 +108,13 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
       >
         {/* Yellow-accent header */}
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="zeno-bob shrink-0"><Astronaut size={56} /></div>
-            <div>
-              <h2 className="text-2xl font-extrabold leading-tight" style={{ color: '#F5C542' }}>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 min-[390px]:gap-3">
+            <div className="zeno-bob w-12 shrink-0 min-[390px]:w-14"><Astronaut size={56} /></div>
+            <div className="min-w-0">
+              <h2 className="break-words text-2xl font-extrabold leading-tight" style={{ color: '#F5C542' }}>
                 Support station
               </h2>
-              <p className="mt-0.5 text-sm leading-snug" style={{ color: '#C9C2E0' }}>
+              <p className="mt-0.5 break-words text-sm leading-snug" style={{ color: '#C9C2E0' }}>
                 Dock here any time the flight gets rough. No judgment at this station — just options.
               </p>
             </div>
@@ -143,7 +143,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             />
             <a
               href="tel:988"
-              className="flex h-14 items-center justify-center gap-2 text-base font-extrabold"
+              className="flex min-h-[56px] items-center justify-center gap-2 break-words px-3 py-3 text-center text-base font-extrabold leading-tight [overflow-wrap:anywhere]"
               style={{ background: '#F5C542', color: '#3B2A05', borderRadius: 24 }}
             >
               <Phone className="h-5 w-5" /> Call or text 988
@@ -163,22 +163,22 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             <div className="flex flex-col gap-2.5">
               <a
                 href="tel:988"
-                className="flex h-14 items-center justify-center gap-2 text-base font-extrabold"
+                className="flex min-h-[56px] items-center justify-center gap-2 break-words px-3 py-3 text-center text-base font-extrabold leading-tight [overflow-wrap:anywhere]"
                 style={{ background: '#F5C542', color: '#3B2A05', borderRadius: 24 }}
               >
                 <Phone className="h-5 w-5" /> Call or text 988
               </a>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 min-[390px]:grid-cols-2">
                 <a
                   href="sms:988"
-                  className="flex h-12 items-center justify-center gap-2 text-sm font-extrabold text-white"
+                  className="flex min-h-[48px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight text-white [overflow-wrap:anywhere]"
                   style={{ ...glass, borderRadius: 20 }}
                 >
                   <MessageSquare className="h-4 w-4" /> Text 988
                 </a>
                 <a
                   href="sms:741741?&body=HOME"
-                  className="flex h-12 items-center justify-center gap-2 text-sm font-extrabold text-white"
+                  className="flex min-h-[48px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight text-white [overflow-wrap:anywhere]"
                   style={{ ...glass, borderRadius: 20 }}
                 >
                   <MessageSquare className="h-4 w-4" /> Text HOME to 741741
@@ -186,7 +186,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
               </div>
               <a
                 href="tel:18006624357"
-                className="flex h-12 items-center justify-center gap-2 text-sm font-extrabold text-white"
+                className="flex min-h-[48px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight text-white [overflow-wrap:anywhere]"
                 style={{ ...glass, borderRadius: 20 }}
               >
                 <Phone className="h-4 w-4" /> SAMHSA helpline · 1-800-662-4357
@@ -217,7 +217,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-4 flex h-12 w-full items-center justify-center text-sm font-extrabold"
+                  className="mt-4 flex min-h-[48px] w-full items-center justify-center break-words px-4 py-2.5 text-center text-sm font-extrabold leading-tight"
                   style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', borderRadius: 20 }}
                 >
                   Back to the journey
@@ -235,7 +235,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                   rows={4}
                   maxLength={1000}
                   placeholder="e.g. Rough night, strong craving after work. Called a friend instead. Still shaky, still here."
-                  className="mt-2 w-full resize-none p-4 text-base text-white outline-none placeholder:text-[#9A92B8]"
+                  className="mt-2 w-full min-w-0 max-w-full resize-none p-4 text-base text-white outline-none placeholder:text-[#9A92B8]"
                   style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 20 }}
                 />
                 {logError && (
@@ -248,7 +248,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                   type="button"
                   onClick={saveLog}
                   disabled={!note.trim()}
-                  className="mt-3 flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold disabled:opacity-40"
+                  className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight disabled:opacity-40"
                   style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', borderRadius: 24 }}
                 >
                   <Sparkles className="h-5 w-5" /> Save to my log · +10 XP
@@ -274,10 +274,10 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                 {contacts.map((c, i) => {
                   const digits = String(c.phone).replace(/[^\d+]/g, '');
                   return (
-                    <div key={`${c.role}-${i}`} className="flex items-center gap-3 p-3" style={{ ...glass, borderRadius: 20 }}>
+                    <div key={`${c.role}-${i}`} className="flex min-w-0 items-center gap-2 p-3 min-[390px]:gap-3" style={{ ...glass, borderRadius: 20 }}>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-extrabold">{c.name || c.role}</div>
-                        <div className="text-xs" style={{ color: '#9A92B8' }}>{c.role} · {c.phone}</div>
+                        <div className="break-words text-xs leading-snug [overflow-wrap:anywhere]" style={{ color: '#9A92B8' }}>{c.role} · {c.phone}</div>
                       </div>
                       <a
                         href={`tel:${digits}`}
@@ -351,9 +351,9 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
         </div>
         )}
 
-        <div className="mt-6 flex items-center justify-center gap-3 text-center">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 px-1 text-center">
           <Planet size={30} />
-          <p className="max-w-[260px] text-xs leading-relaxed" style={{ color: '#9A92B8' }}>
+          <p className="min-w-0 max-w-[260px] break-words text-xs leading-relaxed" style={{ color: '#9A92B8' }}>
             Asking for support is part of the mission, not a detour from it.
           </p>
         </div>
