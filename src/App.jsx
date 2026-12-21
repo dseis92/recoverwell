@@ -6,6 +6,7 @@ import Navigation from './components/Navigation';
 import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import SOSButton from './components/SOSButton';
+import CravingFollowUp from './components/CravingFollowUp';
 import QuickDialButton from './components/QuickDialButton';
 
 // Lazy load tab components for better performance
@@ -365,7 +366,7 @@ export default function App() {
       case 'home':      return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
       case 'tracker':   return <Tracker userData={userData} onUpdateUser={saveUserData} />;
       case 'analytics': return <Analytics userData={userData} onNavigate={navigate} />;
-      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} initialTool={navTarget} />;
+      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} initialTool={navTarget} onNavigate={navigate} />;
       case 'community': return <Community userData={userData} onUpdateUser={saveUserData} />;
       case 'resources': return <Resources initialSection={navTarget} />;
       default:          return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
@@ -397,6 +398,7 @@ export default function App() {
           >Not now</button>
         </div>
       )}
+      <CravingFollowUp userData={userData} onUpdateUser={saveUserData} onNavigate={navigate} />
       <SyncDot status={syncStatus} />
       <div style={{
         position: 'fixed',

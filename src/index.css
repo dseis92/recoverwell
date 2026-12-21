@@ -57,6 +57,17 @@ body {
   50%       { box-shadow: 0 4px 30px rgba(37,99,235,0.85); }
 }
 
+@keyframes urge-wave {
+  0%, 100% { transform: translateX(-4%) translateY(8px) scaleY(0.82); }
+  28%      { transform: translateX(0%) translateY(-4px) scaleY(1.08); }
+  57%      { transform: translateX(3%) translateY(-8px) scaleY(1.18); }
+  100%     { transform: translateX(6%) translateY(8px) scaleY(0.82); }
+}
+.urge-wave { animation: urge-wave 14s ease-in-out infinite; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .urge-wave { animation: none; }
+}
+
 @keyframes milestone-pop {
   0%   { transform: scale(0.8); opacity: 0; }
   70%  { transform: scale(1.1); }

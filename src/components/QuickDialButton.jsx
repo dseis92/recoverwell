@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Users, X, Phone, MessageSquare, Pencil, Plus, Trash2 } from 'lucide-react';
 
@@ -16,6 +16,12 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
   const [formName, setFormName] = useState('');
   const [formPhone, setFormPhone] = useState('');
   const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    const openSheet = () => setOpen(true);
+    window.addEventListener('recoverwell:open-quick-dial', openSheet);
+    return () => window.removeEventListener('recoverwell:open-quick-dial', openSheet);
+  }, []);
 
   const extras = Array.from({ length: MAX_EXTRA }, (_, i) => (userData.quickDialContacts || [])[i] || null);
 
