@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Phone, MapPin, Calendar, BookOpen, Search, ChevronRight, ArrowLeft, ExternalLink } from 'lucide-react';
 
 // ─── Crisis Hotlines (always visible) ──────────────────────────────────────────
@@ -71,6 +71,14 @@ function MeetingFinder() {
             </div>
             <p className="text-gray-300 text-xs leading-relaxed">{m.desc}</p>
             <p className="text-gray-400 text-xs">📅 {m.schedule}</p>
+            <a
+              href={m.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-gray-900/60 hover:bg-gray-900 text-white rounded-lg px-4 py-2 text-xs font-semibold w-full transition-all"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> Find {m.type} meetings
+            </a>
           </div>
         );
       })}
@@ -298,8 +306,9 @@ const SECTIONS = [
   { id: 'twelve', label: '12 Steps', emoji: '⭐', color: 'yellow' },
 ];
 
-export default function Resources() {
-  const [activeSection, setActiveSection] = useState('crisis');
+export default function Resources({ initialSection }) {
+  const [activeSection, setActiveSection] = useState(initialSection || 'crisis');
+  useEffect(() => { if (initialSection) setActiveSection(initialSection); }, [initialSection]);
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
@@ -339,9 +348,12 @@ export default function Resources() {
                 </div>
               </div>
               {h.isText ? (
-                <div className="bg-gray-800 rounded-xl px-4 py-2.5 text-center">
-                  <p className="text-white font-bold text-sm">{h.number}</p>
-                </div>
+                <a
+                  href="sms:741741?&body=HOME"
+                  className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                >
+                  {h.number}
+                </a>
               ) : (
                 <a
                   href={`tel:${h.number.replace(/\D/g, '')}`}

@@ -47,6 +47,8 @@ export default function App() {
   const [session, setSession] = useState(undefined); // undefined = loading, null = no session
   const [userData, setUserData] = useState(null);
   const [activeTab, setActiveTab] = useState('home');
+  const [navTarget, setNavTarget] = useState(null);
+  const navigate = (tab, target) => { setNavTarget(target || null); setActiveTab(tab); };
   const [showSettings, setShowSettings] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiMsg, setConfettiMsg] = useState('');
@@ -293,13 +295,13 @@ export default function App() {
 
   const renderTab = () => {
     switch (activeTab) {
-      case 'home':      return <Dashboard userData={userData} onNavigate={setActiveTab} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
+      case 'home':      return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
       case 'tracker':   return <Tracker userData={userData} onUpdateUser={saveUserData} />;
       case 'analytics': return <Analytics userData={userData} onNavigate={setActiveTab} />;
       case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} />;
       case 'community': return <Community userData={userData} onUpdateUser={saveUserData} />;
-      case 'resources': return <Resources />;
-      default:          return <Dashboard userData={userData} onNavigate={setActiveTab} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
+      case 'resources': return <Resources initialSection={navTarget} />;
+      default:          return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
     }
   };
 
@@ -311,7 +313,7 @@ export default function App() {
             {renderTab()}
           </Suspense>
         </div>
-        <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+        <Navigation activeTab={activeTab} onTabChange={(tab) => navigate(tab)} />
       </div>
 
       <SyncDot status={syncStatus} />
