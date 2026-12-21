@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2 } from 'lucide-react';
-import { subscribeToPush, unsubscribeFromPush, getPushSubscription } from '../lib/supabase';
+import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2, Shield, Lock } from 'lucide-react';
+import { subscribeToPush, unsubscribeFromPush, getPushSubscription, deleteAccount } from '../lib/supabase';
 
 const SUBSTANCES = [
   'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
@@ -128,10 +128,20 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     { id: 'milestones', label: 'Custom Milestones', icon: Calendar, color: '#ec4899' },
     { id: 'appearance', label: 'Appearance', icon: Sun, color: '#8b5cf6' },
     { id: 'export', label: 'Export Your Data', icon: Download, color: '#06b6d4' },
+    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#10b981' },
     { id: 'danger', label: 'Reset Data', icon: AlertTriangle, color: '#ef4444' },
   ];
 
   const [signOutConfirm, setSignOutConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  const pinEnabled = typeof localStorage !== 'undefined' && !!localStorage.getItem('recoverwell_pin_hash');
+  const hashPin = async (value) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  };
 
   const renderSection = () => {
     switch (section) {
@@ -220,7 +230,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
         return (
           <div className="space-y-4">
             <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
-              <p className="text-blue-300 text-xs">Your sponsor and emergency contact are stored privately on this device only.</p>
+              <p className="text-blue-300 text-xs">Your sponsor and emergency contact sync to your private cloud account (with a local copy on this device), like the rest of your profile. Only you can access them.</p>
             </div>
             <p className="text-white font-semibold text-sm">Sponsor</p>
             <div>
@@ -614,6 +624,45 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
           </div>
         );
 
+      case 'privacy':
+        return (
+          <div className="space-y-4">
+            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
+              <p className="text-white font-semibold text-sm">Privacy Policy</p>
+              <p className="text-gray-400 text-xs leading-relaxed">RecoverWell stores your profile — sobriety date, substances, check-ins, journal, habits, photos, sponsor and emergency contacts, and settings — in your private cloud account (Supabase) with a local copy on this device, so it syncs across devices. Row-level security means only your signed-in account can read it. We do not sell your data or share it with third parties. Push subscriptions are stored only to send reminders you enable. Exports are generated on your device. You can reset your data or delete your account entirely in the Danger Zone below.</p>
+              <p className="text-gray-400 text-xs leading-relaxed">RecoverWell is a self-help companion, not a substitute for professional treatment. In crisis, call 988 or SAMHSA 1-800-662-4357.</p>
+            </div>
+            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+              <p className="text-white font-semibold text-sm flex items-center gap-2"><Lock className="w-4 h-4 text-emerald-400" /> App Lock (PIN)</p>
+              <p className="text-gray-400 text-xs">{pinEnabled ? 'A PIN is set on this device. You will be asked for it when the app opens.' : 'Set a 4-digit PIN asked for when the app opens on this device.'}</p>
+              <input
+                type="password" inputMode="numeric" maxLength={4} value={pin}
+                onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
+                placeholder="4-digit PIN" aria-label="App lock PIN"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+              />
+              {pinMsg && <p className="text-emerald-400 text-xs">{pinMsg}</p>}
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    if (pin.length !== 4) { setPinMsg('Enter exactly 4 digits.'); return; }
+                    localStorage.setItem('recoverwell_pin_hash', await hashPin(pin));
+                    sessionStorage.setItem('recoverwell_unlocked', '1');
+                    setPin(''); setPinMsg('PIN set on this device.');
+                  }}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold"
+                >Set PIN</button>
+                {pinEnabled && (
+                  <button
+                    onClick={() => { localStorage.removeItem('recoverwell_pin_hash'); setPinMsg('PIN removed.'); }}
+                    className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                  >Remove</button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
       case 'danger':
         return (
           <div className="space-y-4">
@@ -645,6 +694,29 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 </button>
               </div>
             )}
+            <div className="border-t border-gray-800 pt-4 space-y-3">
+              <p className="text-red-400 font-semibold text-sm">Delete Account</p>
+              <p className="text-gray-400 text-sm">Permanently deletes your account and all cloud data. This cannot be undone.</p>
+              {deleteError && <p className="text-red-400 text-xs" role="alert">{deleteError}</p>}
+              {!deleteConfirm ? (
+                <button onClick={() => setDeleteConfirm(true)} className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all">
+                  Delete My Account
+                </button>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-white text-sm text-center font-semibold">Delete your account forever?</p>
+                  <button
+                    onClick={async () => {
+                      const result = await deleteAccount();
+                      if (result.ok) { onClose(); if (onSignOut) onSignOut(); }
+                      else setDeleteError('Account deletion is not enabled on the server yet. Your data was not deleted. (' + result.error + ')');
+                    }}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold"
+                  >Yes, Delete My Account</button>
+                  <button onClick={() => setDeleteConfirm(false)} className="w-full bg-gray-800 text-gray-300 py-3 rounded-xl font-semibold">Cancel</button>
+                </div>
+              )}
+            </div>
           </div>
         );
 

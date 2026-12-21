@@ -73,6 +73,9 @@ export default function App() {
   const [confettiMsg, setConfettiMsg] = useState('');
   const [syncStatus, setSyncStatus] = useState('synced');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [unlocked, setUnlocked] = useState(() => !localStorage.getItem('recoverwell_pin_hash') || sessionStorage.getItem('recoverwell_unlocked') === '1');
   const notifChecked = useRef(false);
   const syncQueue = useRef([]);
 
@@ -310,6 +313,41 @@ export default function App() {
   // ── Profile exists but setup not complete ──────────────
   if (!userData.sobrietyDate) {
     return <Setup onComplete={handleSetupComplete} />;
+  }
+
+  // ── App lock (PIN set in Settings > Privacy & App Lock) ──
+  if (!unlocked) {
+    const tryUnlock = async () => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pinInput));
+      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hash === localStorage.getItem('recoverwell_pin_hash')) {
+        sessionStorage.setItem('recoverwell_unlocked', '1');
+        setUnlocked(true);
+      } else {
+        setPinError('Incorrect PIN.');
+        setPinInput('');
+      }
+    };
+    return (
+      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center px-6 py-10">
+        <div className="w-full max-w-md fade-in space-y-4">
+          <h1 className="text-2xl font-bold text-white text-center">RecoverWell is locked</h1>
+          <p className="text-gray-400 text-sm text-center">Enter your 4-digit PIN to continue.</p>
+          <input
+            type="password" inputMode="numeric" maxLength={4} value={pinInput} autoFocus
+            onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setPinError(''); }}
+            onKeyDown={e => e.key === 'Enter' && tryUnlock()}
+            placeholder="PIN" aria-label="App lock PIN"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-center text-lg tracking-widest"
+          />
+          {pinError && <p className="text-red-400 text-sm text-center" role="alert">{pinError}</p>}
+          <button onClick={tryUnlock} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3.5 rounded-xl transition-all">Unlock</button>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+            Crisis? Call or text 988 — no PIN needed
+          </a>
+        </div>
+      </div>
+    );
   }
 
   const renderTab = () => {
