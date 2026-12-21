@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Play, Pause, Check, Clock, Sparkles, MessageCircle, RotateCcw, Heart } from 'lucide-react';
 import { Astronaut, Rocket, StarMascot, Planet, UFO, RobotCompanion } from './Art';
 import { awardXP, MYTHS, GAMES, GAME_FAMILIES } from '../../lib/zeno';
@@ -1603,9 +1604,9 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
     setScreen('picker');
   };
 
-  return (
+  return createPortal((
     <div
-      className="fixed inset-0 z-[70] overflow-x-clip overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[70] h-dvh touch-pan-y overflow-x-clip overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]"
       style={{
         ...FONT,
         background: 'linear-gradient(180deg,#241447 0%,#17102E 55%,#120B24 100%)',
@@ -1652,5 +1653,5 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
         )}
       </div>
     </div>
-  );
+  ), document.body);
 }

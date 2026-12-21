@@ -169,7 +169,7 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
         <p key={current} className="zeno-pop relative mb-6 break-words text-lg font-extrabold leading-relaxed text-white [overflow-wrap:anywhere] min-[390px]:text-xl" aria-live="polite">
           <SparkleBurst count={6} />
           {current.split(' ').map((w, i, arr) => (
-            <span key={i} className="alive-word" style={{ '--d': `${i * 0.07}s` }}>{w}{i < arr.length - 1 ? ' ' : ''}</span>
+            <React.Fragment key={i}><span className="alive-word" style={{ '--d': `${i * 0.07}s` }}>{w}</span>{i < arr.length - 1 ? ' ' : ''}</React.Fragment>
           ))}
         </p>
 

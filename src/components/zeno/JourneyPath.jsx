@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Lock, Star, Check, Clock, Play, Map as MapIcon, CalendarCheck } from 'lucide-react';
 import { Astronaut, Rocket, Planet, Chest, StarMascot, UFO } from './Art';
 import { SparkleBurst } from './Alive';
@@ -96,7 +97,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
     else if (selected.tab) onNavigate?.(selected.tab, selected.target);
   };
 
-  return (
+  return createPortal((
     <div
       className="alive-backdrop fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
       style={{ ...FONT, background: 'rgba(10,6,26,0.72)', backdropFilter: 'blur(6px)' }}
@@ -285,7 +286,7 @@ export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateU
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }
 
 /* ── Journey path ─────────────────────────────────────────────────── */

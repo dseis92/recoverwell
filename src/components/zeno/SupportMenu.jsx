@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X, LifeBuoy, Phone, MessageSquare, PenLine, Users, Wind, Waves,
   MapPin, Shield, Radar, ChevronRight, Check, Sparkles,
@@ -87,7 +88,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
       .map((c) => ({ role: c.role || 'Quick contact', name: c.name, phone: c.phone })),
   ].filter((c) => c.phone && String(c.phone).trim());
 
-  return (
+  return createPortal((
     <div
       className="alive-backdrop fixed inset-0 z-[70] flex items-end justify-center sm:items-center"
       role="dialog"
@@ -360,5 +361,5 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

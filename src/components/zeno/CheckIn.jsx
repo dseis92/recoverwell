@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Phone, MessageSquare, Wind, Waves, Sparkles, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { RobotCompanion, StarMascot, Planet } from './Art';
 import { ZenoSkeleton, ZenoError } from './Extras';
@@ -107,9 +108,9 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
     onClose?.();
   };
 
-  return (
+  return createPortal((
     <div
-      className="fixed inset-0 z-[70] overflow-x-clip overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[70] h-dvh touch-pan-y overflow-x-clip overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]"
       role="dialog"
       aria-modal="true"
       aria-label="Check in"
@@ -524,5 +525,5 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
         )}
       </div>
     </div>
-  );
+  ), document.body);
 }
