@@ -522,7 +522,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
             {form.customMilestones.length > 0 && (
               <div className="space-y-2">
                 <p className="text-gray-400 text-xs font-medium">Your Milestones</p>
-                {form.customMilestones
+                {[...form.customMilestones]
                   .sort((a, b) => new Date(a.date) - new Date(b.date))
                   .map(milestone => {
                     const daysUntil = Math.ceil((new Date(milestone.date) - new Date()) / 86400000);
