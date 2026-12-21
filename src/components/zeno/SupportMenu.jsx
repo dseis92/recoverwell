@@ -21,14 +21,14 @@ const glass = {
   borderRadius: 24,
 };
 
-function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children }) {
+function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children, calm = false }) {
   return (
-    <div style={glass} className="zeno-card-in overflow-hidden">
+    <div style={glass} className={`${calm ? '' : 'alive-lift '}overflow-hidden`}>
       <button
         type="button"
         onClick={onClick}
         aria-expanded={children ? Boolean(expanded) : undefined}
-        className="flex min-h-[68px] w-full min-w-0 items-center gap-3 px-3.5 py-3.5 text-left min-[390px]:gap-3.5 min-[390px]:px-4"
+        className={`${calm ? '' : 'alive-press '}flex min-h-[68px] w-full min-w-0 items-center gap-3 px-3.5 py-3.5 text-left min-[390px]:gap-3.5 min-[390px]:px-4`}
       >
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
@@ -45,7 +45,7 @@ function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children })
           style={{ color: '#9A92B8', transform: expanded ? 'rotate(90deg)' : 'none' }}
         />
       </button>
-      {expanded && children ? <div className="min-w-0 px-3.5 pb-4 min-[390px]:px-4">{children}</div> : null}
+      {expanded && children ? <div className={`${calm ? '' : 'alive-msg-pop '}min-w-0 px-3.5 pb-4 min-[390px]:px-4`}>{children}</div> : null}
     </div>
   );
 }
@@ -89,7 +89,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center"
+      className="alive-backdrop fixed inset-0 z-[70] flex items-end justify-center sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-label="Support station"
@@ -97,7 +97,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
       onClick={onClose}
     >
       <div
-        className="zeno-card-in max-h-[92dvh] w-full max-w-md overflow-x-clip overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 min-[360px]:px-5"
+        className="alive-sheet max-h-[92dvh] w-full max-w-md overflow-x-clip overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 min-[360px]:px-5"
         style={{
           background: 'linear-gradient(180deg,#241447 0%,#17102E 100%)',
           border: '1px solid rgba(255,255,255,0.14)',
@@ -109,7 +109,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
         {/* Yellow-accent header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2.5 min-[390px]:gap-3">
-            <div className="zeno-bob w-12 shrink-0 min-[390px]:w-14"><Astronaut size={56} /></div>
+            <div className="alive-blink w-12 shrink-0 min-[390px]:w-14"><div className="zeno-bob"><Astronaut size={56} /></div></div>
             <div className="min-w-0">
               <h2 className="break-words text-2xl font-extrabold leading-tight" style={{ color: '#F5C542' }}>
                 Support station
@@ -123,7 +123,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             type="button"
             onClick={onClose}
             aria-label="Close support station"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
+            className="alive-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
             style={glass}
           >
             <X className="h-5 w-5" />
@@ -150,7 +150,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             </a>
           </div>
         ) : (
-        <div className="mt-5 flex flex-col gap-3">
+        <div className="alive-stagger mt-5 flex flex-col gap-3">
           {/* Crisis help now */}
           <Row
             icon={LifeBuoy}
@@ -159,6 +159,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             sub="Real humans, 24/7, free and confidential"
             onClick={() => toggle('crisis')}
             expanded={open === 'crisis'}
+            calm
           >
             <div className="flex flex-col gap-2.5">
               <a
@@ -208,7 +209,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
           >
             {logged ? (
               <div className="zeno-pop p-4 text-center" style={{ ...glass, borderRadius: 20 }}>
-                <Check className="mx-auto h-7 w-7" style={{ color: '#8FE3B0' }} />
+                <Check className="alive-check-draw mx-auto h-7 w-7" style={{ color: '#8FE3B0' }} />
                 <p className="mt-2 font-extrabold">Logged. +10 XP for honesty.</p>
                 <p className="mt-1 text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
                   Writing it down moves it out of the shadows and into the map.
@@ -217,7 +218,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-4 flex min-h-[48px] w-full items-center justify-center break-words px-4 py-2.5 text-center text-sm font-extrabold leading-tight"
+                  className="alive-press mt-4 flex min-h-[48px] w-full items-center justify-center break-words px-4 py-2.5 text-center text-sm font-extrabold leading-tight"
                   style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', borderRadius: 20 }}
                 >
                   Back to the journey
@@ -248,7 +249,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                   type="button"
                   onClick={saveLog}
                   disabled={!note.trim()}
-                  className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight disabled:opacity-40"
+                  className="alive-press mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight disabled:opacity-40"
                   style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', borderRadius: 24 }}
                 >
                   <Sparkles className="h-5 w-5" /> Save to my log · +10 XP
@@ -282,7 +283,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                       <a
                         href={`tel:${digits}`}
                         aria-label={`Call ${c.name || c.role}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                        className="alive-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                         style={{ background: '#67D7E8', color: '#12303A' }}
                       >
                         <Phone className="h-5 w-5" />
@@ -290,7 +291,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                       <a
                         href={`sms:${digits}`}
                         aria-label={`Text ${c.name || c.role}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
+                        className="alive-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
                         style={glass}
                       >
                         <MessageSquare className="h-5 w-5" />
@@ -352,7 +353,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 px-1 text-center">
-          <Planet size={30} />
+          <span className="alive-tilt inline-flex"><Planet size={30} /></span>
           <p className="min-w-0 max-w-[260px] break-words text-xs leading-relaxed" style={{ color: '#9A92B8' }}>
             Asking for support is part of the mission, not a detour from it.
           </p>

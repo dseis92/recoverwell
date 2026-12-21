@@ -212,7 +212,7 @@ function ShareCard({ userData }) {
         <p className="relative mt-1 text-xs font-semibold text-[#C9C2E0]">One orbit at a time. ✦</p>
       </div>
       <button onClick={copy} aria-label="Copy shareable progress text"
-        className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[24px] py-2.5 text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+        className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[24px] py-2.5 text-sm font-extrabold transition-all hover:brightness-110 alive-press"
         style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>
         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
         {copied ? 'Copied — share it anywhere' : 'Copy share text'}
@@ -269,7 +269,7 @@ export default function Analytics({ userData, onNavigate }) {
           <StarMascot size={58} className="zeno-bob h-auto w-[48px] shrink-0 min-[390px]:w-[58px]" />
           <div className="min-w-0 flex-1">
             <p className="text-[#C9C2E0] text-sm font-semibold leading-relaxed">Calm skies — no cravings logged in 30 days. When weather rolls in, the Craving Manager walks you through it and logs the pattern here.</p>
-            <button onClick={() => onNavigate('tools', 'craving')} className="mt-2 min-h-[44px] max-w-full break-words rounded-full bg-[#F6C453] px-4 py-2 text-xs font-extrabold text-[#3A2A0E] transition-all hover:brightness-110 active:scale-95">Open Craving Manager</button>
+            <button onClick={() => onNavigate('tools', 'craving')} className="mt-2 min-h-[44px] max-w-full break-words rounded-full bg-[#F6C453] px-4 py-2 text-xs font-extrabold text-[#3A2A0E] transition-all hover:brightness-110 alive-press">Open Craving Manager</button>
           </div>
         </div>
       ) : (
@@ -418,7 +418,7 @@ export default function Analytics({ userData, onNavigate }) {
           </p>
           <button
             onClick={() => onNavigate('home')}
-            className="min-h-[48px] max-w-full break-words rounded-[24px] px-6 py-2.5 text-sm font-extrabold transition-all hover:brightness-110 active:scale-95"
+            className="min-h-[48px] max-w-full break-words rounded-[24px] px-6 py-2.5 text-sm font-extrabold transition-all hover:brightness-110 alive-press"
             style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
           >
             Send first signal

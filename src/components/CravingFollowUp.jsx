@@ -83,7 +83,7 @@ export default function CravingFollowUp({ userData, onUpdateUser, onNavigate }) 
         <button
           onClick={() => onUpdateUser({ cravingFollowUp: null })}
           aria-label="Dismiss follow-up"
-          className="w-11 h-11 -mr-2 -mt-2 rounded-full flex items-center justify-center text-gray-400 hover:text-white flex-shrink-0 transition-all active:scale-95"
+          className="w-11 h-11 -mr-2 -mt-2 rounded-full flex items-center justify-center text-gray-400 hover:text-white flex-shrink-0 transition-all alive-press"
         >
           <X className="w-4 h-4" />
         </button>

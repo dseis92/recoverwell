@@ -8,6 +8,7 @@ import { levelForXP } from '../lib/zeno';
 import { parseSubstances } from '../lib/substances';
 import JournalSection, { JOURNAL_PROMPTS, getDailyJournalPromptIndex } from '../components/JournalSection';
 import { Astronaut, Planet, StarMascot } from '../components/zeno/Art';
+import { CountUp, SparkleBurst } from '../components/zeno/Alive';
 
 const AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -68,7 +69,7 @@ function MoodChart({ moodLog }) {
         const color = mood ? MOOD_COLORS[mood] : 'rgba(255,255,255,0.14)';
         return (
           <g key={i}>
-            <rect x={i * 35 + 2} y={52 - barH} width={28} height={barH} rx={7} fill={color} opacity={mood ? 1 : 0.4} />
+            <rect x={i * 35 + 2} y={52 - barH} width={28} height={barH} rx={7} fill={color} opacity={mood ? 1 : 0.4} className="alive-seg-wave" style={{ '--d': `${i * 0.09}s` }} />
             <text x={i * 35 + 16} y={66} textAnchor="middle" fill="#A79BCB" fontSize={9}>
               {DAY_LABELS[day.getDay()]}
             </text>
@@ -104,26 +105,6 @@ function avgMood(moodLog) {
   return (week.reduce((s, m) => s + m.mood, 0) / week.length).toFixed(1);
 }
 
-// Count-up for the hero day counter (respects reduced motion).
-function useCountUp(target, ms = 900) {
-  const [val, setVal] = useState(0);
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setDone(true); return; }
-    let raf; const start = performance.now();
-    const tick = (t) => {
-      const k = Math.min(1, (t - start) / ms);
-      setVal(Math.round(target * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(tick);
-      else setDone(true);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return done ? target : Math.max(val, 0);
-}
-
 // Milestones as planets on an orbit line (log scale so early wins show).
 function MilestoneOrbit({ days }) {
   const pos = (d) => 4 + (Math.log10(d + 1) / Math.log10(1826)) * 92;
@@ -133,13 +114,14 @@ function MilestoneOrbit({ days }) {
       aria-label={next ? `${days} days in orbit. Next milestone ${next.label} in ${next.days - days} days.` : `${days} days in orbit. Every milestone reached.`}>
       <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-white/20" aria-hidden="true" />
       <div className="relative flex h-9 items-center">
-        {MILESTONES.map(m => {
+        {MILESTONES.map((m, i) => {
           const earned = days >= m.days;
           const isNext = next && m.days === next.days;
           return (
             <span key={m.days} title={`${m.label}${earned ? ' — reached' : ''}`}
-              className={`absolute -translate-x-1/2 rounded-full ${isNext ? 'zeno-node-pulse' : ''}`}
+              className={`alive-orbit-dot absolute -translate-x-1/2 rounded-full ${isNext ? 'alive-ring-pulse zeno-node-pulse' : ''}`}
               style={{
+                '--d': `${i * 0.14}s`,
                 left: `${pos(m.days)}%`,
                 width: earned || isNext ? 14 : 9, height: earned || isNext ? 14 : 9,
                 background: earned ? '#67D7E8' : isNext ? '#F6C453' : 'rgba(255,255,255,0.25)',
@@ -179,7 +161,6 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const milestoneProgress = nextMilestone.days === prevMilestone.days ? 100
     : Math.round(((elapsed.days - prevMilestone.days) / (nextMilestone.days - prevMilestone.days)) * 100);
   const habitRate = weeklyHabitRate(userData.habits, userData.habitLog);
-  const shownDays = useCountUp(elapsed.days);
   const avg = avgMood(userData.moodLog);
 
   useEffect(() => {
@@ -206,7 +187,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const hasTodayJournalEntry = (userData.journalEntries || []).some(e => new Date(e.date).toDateString() === new Date().toDateString());
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
+    <div className="alive-stagger px-4 pt-6 pb-4 space-y-4 fade-in">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-40">
@@ -218,16 +199,16 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <p className="break-words text-[#A79BCB] text-xs font-bold">Mission control · day {elapsed.days} in orbit</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <span className="flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-center text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
-            <Star className="w-3.5 h-3.5" style={{ color: '#F6C453' }} fill="#F6C453" /> {userData.zenoXP || 0} XP · Lv {lvl.level}
+          <span className="alive-count-pop flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-center text-xs font-extrabold text-white" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(246,196,83,.5)' }} aria-label={`${userData.zenoXP || 0} XP, level ${lvl.level}`}>
+            <Star className="w-3.5 h-3.5" style={{ color: '#F6C453' }} fill="#F6C453" /> <CountUp value={userData.zenoXP || 0} /> XP · Lv {lvl.level}
           </span>
           <button onClick={() => setShowSupport(true)} aria-label="Open support station"
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
+            className="alive-press alive-lift flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95"
             style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 4px 18px rgba(245,197,66,.4)' }}>
             <LifeBuoy className="w-4 h-4" /> Support
           </button>
           <button onClick={onOpenSettings} aria-label="Open headquarters settings"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 hover:bg-white/20 transition-all">
+            className="alive-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 hover:bg-white/20 transition-all">
             <Settings className="w-5 h-5 text-[#C9C2E0]" />
           </button>
         </div>
@@ -235,7 +216,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
 
       {/* 15-second check-in banner */}
       <button onClick={() => setShowCheckIn(true)}
-        className="zeno-shimmer w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
+        className="alive-press alive-lift zeno-shimmer w-full text-left rounded-3xl px-5 py-4 transition-all active:scale-[0.98]"
         style={{ background: 'linear-gradient(120deg,#F7C8C8,#F2A9B8,#F7C8C8)', color: '#3B1530', boxShadow: '0 10px 32px rgba(238,147,168,.35)' }}>
         <span className="flex flex-wrap items-center gap-2 break-words font-extrabold text-base"><Sparkles className="h-5 w-5 shrink-0" /> {checkedInToday ? 'Check in again, traveler' : "Today's check-in"}</span>
         <span className="block text-sm font-semibold opacity-80 mt-0.5">{checkedInToday ? 'Notice the pull, name it, steer on.' : 'Fifteen seconds. How strong is the pull right now?'}</span>
@@ -246,13 +227,17 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         onOpenGame={(g) => setGame(g)} onNavigate={onNavigate} onUpdateUser={onUpdateUser} />
 
       {/* Main sobriety card */}
-      <section aria-label="Time sober" className="zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-5 border border-white/15 glow-green">
+      <section aria-label="Time sober" className="alive-sparkles alive-lift zeno-card-in relative overflow-hidden bg-white/[0.08] backdrop-blur rounded-[32px] p-5 border border-white/15 glow-green">
+        <span aria-hidden="true" className="alive-sparkle" style={{ '--x': '10%', '--y': '12%', '--d': '0s' }} />
+        <span aria-hidden="true" className="alive-sparkle" style={{ '--x': '88%', '--y': '64%', '--d': '0.9s' }} />
+        <span aria-hidden="true" className="alive-sparkle" style={{ '--x': '62%', '--y': '8%', '--d': '1.6s' }} />
+        <div aria-hidden="true" className="alive-planet-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" style={{ background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.14), transparent)' }} />
         <div className="pointer-events-none absolute -right-4 -top-4 opacity-90" aria-hidden="true">
           <Planet size={104} color="#67D7E8" className="zeno-float h-auto w-[84px] max-w-full min-[390px]:w-[104px]" />
         </div>
         <p className="relative text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1">Time in orbit · sober</p>
         <div className="relative flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="break-words text-5xl font-black text-white min-[390px]:text-6xl" aria-label={`${elapsed.days} days sober`}>{shownDays}</span>
+          <span className="alive-count-pop break-words text-5xl font-black text-white min-[390px]:text-6xl" aria-label={`${elapsed.days} days sober`}><CountUp value={elapsed.days} /></span>
           <span className="text-xl text-[#F2A9B8] font-extrabold">days</span>
         </div>
         <div className="flex gap-3 mt-1 flex-wrap items-center">
@@ -260,7 +245,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <span className="text-[#A79BCB] text-sm">•</span>
           <div className="flex flex-wrap gap-1.5">
             {parseSubstances(userData.substance).map((sub) => (
-              <span key={sub} className="max-w-full break-words rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs text-[#E3DEF5]">
+              <span key={sub} className="alive-count-pop max-w-full break-words rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs text-[#E3DEF5]">
                 {sub}
               </span>
             ))}
@@ -272,19 +257,19 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <span className="min-w-0 break-words text-right font-medium text-[#F2A9B8]">{nextMilestone.label} in {nextMilestone.days - elapsed.days}d</span>
           </div>
           <div className="h-2.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={milestoneProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${nextMilestone.label}`}>
-            <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${milestoneProgress}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
+            <div className="alive-progress-fill h-full rounded-full transition-all duration-1000" style={{ width: `${milestoneProgress}%`, background: 'linear-gradient(90deg,#67D7E8,#F2A9B8,#F6C453)' }} />
           </div>
           <p className="text-right text-xs text-[#A79BCB] mt-1">{milestoneProgress}% of the way to {nextMilestone.label}</p>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 border-t border-white/15 pt-4 min-[360px]:grid-cols-2">
           <div className="min-w-0">
             <p className="text-[#F7C8C8] text-xs font-medium mb-1">Fuel saved · money kept</p>
-            <p className="break-words text-xl font-bold text-[#F2A9B8] [overflow-wrap:anywhere] min-[390px]:text-2xl">${parseFloat(moneySaved).toLocaleString()}</p>
+            <p className="break-words text-xl font-bold text-[#F2A9B8] [overflow-wrap:anywhere] min-[390px]:text-2xl"><CountUp value={parseFloat(moneySaved)} format={(v) => `$${Math.round(v).toLocaleString()}`} /></p>
             <p className="text-[#C9C2E0] text-xs mt-0.5">at ${userData.dailyCost}/day</p>
           </div>
           <div className="min-w-0">
             <p className="text-[#F7C8C8] text-xs font-medium mb-1">Next planet</p>
-            <p className="break-words text-xl font-bold text-[#67D7E8] min-[390px]:text-2xl">{nextMilestone.days - elapsed.days}</p>
+            <p className="break-words text-xl font-bold text-[#67D7E8] min-[390px]:text-2xl"><CountUp value={nextMilestone.days - elapsed.days} /></p>
             <p className="text-[#C9C2E0] text-xs mt-0.5">days to {nextMilestone.label} milestone</p>
           </div>
         </div>
@@ -292,19 +277,24 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       </section>
 
       {/* Daily affirmation */}
-      <section aria-label="Today's affirmation" className="zeno-card-in relative overflow-hidden rounded-[28px] p-5 border border-white/15"
+      <section aria-label="Today's affirmation" className="alive-sparkles alive-lift zeno-card-in relative overflow-hidden rounded-[28px] p-5 border border-white/15"
         style={{ background: 'linear-gradient(135deg, rgba(242,169,184,0.22), rgba(103,215,232,0.14))' }}>
         <div className="flex items-start gap-3">
           <StarMascot size={58} className="zeno-bob h-auto w-[48px] shrink-0 min-[390px]:w-[58px]" />
           <div className="min-w-0 flex-1">
             <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1.5">Signal for today</p>
-            <p className="break-words text-white text-base font-bold leading-relaxed">"{affirmation}"</p>
+            <p key={affirmation} className="relative break-words text-white text-base font-bold leading-relaxed">
+              <SparkleBurst count={5} />
+              &quot;{affirmation.split(' ').map((w, i) => (
+                <span key={i} className="alive-word" style={{ '--d': `${i * 0.07}s` }}>{w}{i < affirmation.split(' ').length - 1 ? ' ' : ''}</span>
+              ))}&quot;
+            </p>
           </div>
         </div>
       </section>
 
       {/* Journal — visible prompt with inline editor */}
-      <section aria-label="Captain's Log journal" className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 space-y-3">
+      <section aria-label="Captain's Log journal" className="alive-lift zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-[#B8A9E8]" />
           <p className="text-white text-sm font-extrabold">Captain's Log</p>
@@ -312,7 +302,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <button
               onClick={() => setJournalOpen(false)}
               aria-expanded={journalOpen}
-              className="ml-auto flex min-h-[44px] shrink-0 items-center gap-1 rounded-2xl bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20"
+              className="alive-press ml-auto flex min-h-[44px] shrink-0 items-center gap-1 rounded-2xl bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20"
             >
               Close <ChevronDown className="w-3.5 h-3.5 rotate-180" />
             </button>
@@ -325,7 +315,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <button
               onClick={() => setJournalOpen(true)}
               aria-expanded={journalOpen}
-              className="w-full min-h-[48px] hover:brightness-110 py-2.5 rounded-[24px] font-extrabold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
+              className="alive-press alive-lift w-full min-h-[48px] hover:brightness-110 py-2.5 rounded-[24px] font-extrabold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
             >
               <BookOpen className="w-4 h-4" /> {hasTodayJournalEntry ? "Open today's log entry" : "Write today's log entry"}
             </button>
@@ -342,7 +332,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       </section>
 
       {/* Mood check-in */}
-      <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
+      <div className="alive-lift bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10">
         <p className="text-white text-sm font-extrabold mb-1">Crew check · how are you feeling today?</p>
         <p className="text-[#A79BCB] text-xs font-semibold mb-3">No wrong answer. Honest telemetry steers the ship.</p>
         <input
@@ -360,12 +350,12 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
               onClick={() => saveMood(m.id)}
               aria-label={`Log mood: ${m.label}`}
               aria-pressed={todayMood === m.id}
-              className={`flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-[24px] p-1 transition-all min-[390px]:p-2 ${
-                todayMood === m.id ? 'scale-110' : 'hover:bg-white/15 active:scale-95'
+              className={`alive-press flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-[24px] p-1 transition-all min-[390px]:p-2 ${
+                todayMood === m.id ? 'alive-face-bounce scale-110' : 'hover:bg-white/15 active:scale-95'
               }`}
-              style={todayMood === m.id ? { backgroundColor: m.color + '22' } : {}}
+              style={todayMood === m.id ? { backgroundColor: m.color + '22', boxShadow: `0 0 0 2px ${m.color}66, 0 0 18px ${m.color}55` } : {}}
             >
-              <span className="text-xl min-[390px]:text-2xl">{m.emoji}</span>
+              <span className={`text-xl min-[390px]:text-2xl ${todayMood === m.id ? 'alive-face-bounce' : ''}`}>{m.emoji}</span>
               <span className="max-w-full break-words text-center text-[10px] leading-tight text-[#C9C2E0] min-[390px]:text-xs">{m.label}</span>
             </button>
           ))}
@@ -380,12 +370,12 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="min-h-[44px] w-full min-w-0 flex-1 accent-[#F2A9B8]" />
           </label>
           {moodSaved && (
-            <button onClick={() => saveMood(todayMood)} className="min-h-[44px] w-full rounded-[24px] bg-white/10 py-2 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20">
+            <button onClick={() => saveMood(todayMood)} className="alive-press min-h-[44px] w-full rounded-[24px] bg-white/10 py-2 text-xs font-medium text-[#E3DEF5] transition-all hover:bg-white/20">
               Save energy &amp; sleep for this check-in
             </button>
           )}
         </div>
-        {moodSaved && <p className="text-[#8FE3B0] text-xs font-bold text-center mt-2" role="status">Telemetry logged — tap another mood to change it</p>}
+        {moodSaved && <p className="alive-count-pop text-[#8FE3B0] text-xs font-bold text-center mt-2" role="status">Telemetry logged — tap another mood to change it</p>}
         {moodHistory.length > 0 && (
           <div className="mt-3 pt-3 border-t border-white/10 space-y-1">
             <p className="text-[#A79BCB] text-xs font-bold">Recent signals</p>
@@ -403,7 +393,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       </div>
 
       {/* Analytics */}
-      <div className="bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10 space-y-3">
+      <div className="alive-lift bg-white/[0.08] backdrop-blur rounded-[24px] p-4 border border-white/10 space-y-3">
         <p className="text-white text-sm font-extrabold">7-day signal trend</p>
         {(userData.moodLog || []).length === 0 ? (
           <div className="flex items-center gap-3 py-1">
@@ -418,13 +408,13 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           </div>
           <div className="min-w-0">
             <p className="text-[#A79BCB] text-xs">Habit completion</p>
-            <p className="text-white font-bold text-lg">{habitRate}%</p>
+            <p className="text-white font-bold text-lg"><CountUp value={habitRate} format={(v) => `${Math.round(v)}%`} /></p>
           </div>
         </div>
       </div>
 
       {/* Quick actions */}
-      <div className="space-y-2">
+      <div className="alive-stagger space-y-2">
         <p className="text-[#C9C2E0] text-xs font-black uppercase tracking-[0.18em] px-1">Mission shortcuts</p>
         {[
           { tab: 'tools', section: 'craving', bg: 'bg-white/[0.08] backdrop-blur', border: 'border-white/15', hoverBg: 'hover:bg-white/15', iconBg: 'bg-[#F6C453]/20', iconColor: 'text-[#F6C453]', Icon: Zap, title: "I'm Having a Craving", sub: 'Ride the wave — support station, now' },
@@ -434,7 +424,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <button
             key={tab}
             onClick={() => onNavigate(tab, section)}
-            className={`flex min-h-[64px] w-full items-center justify-between gap-3 text-left ${bg} border ${border} rounded-[24px] px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
+            className={`alive-press alive-lift flex min-h-[64px] w-full items-center justify-between gap-3 text-left ${bg} border ${border} rounded-[24px] px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
           >
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconBg}`}>

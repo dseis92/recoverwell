@@ -104,7 +104,7 @@ export default function MeetingFinder() {
             onClick={() => searchZip.trim()
               ? window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`recovery meeting near ${searchZip.trim()}`)}`, '_blank', 'noopener')
               : handleSearch(MEETING_TYPES[0].website)}
-            className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-[24px] px-4 font-extrabold transition-all hover:brightness-110 active:scale-95 min-[390px]:px-5"
+            className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-[24px] px-4 font-extrabold transition-all hover:brightness-110 alive-press min-[390px]:px-5"
             style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
           >
             <Search className="w-4 h-4" />
@@ -150,7 +150,7 @@ export default function MeetingFinder() {
 
                   <button
                     onClick={() => handleSearch(type.website)}
-                    className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-3 py-2.5 text-center font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-3 py-2.5 text-center font-extrabold transition-all hover:brightness-110 alive-press"
                     style={{ background: type.color + '2e', color: '#fff', border: `1px solid ${type.color}66` }}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -159,7 +159,7 @@ export default function MeetingFinder() {
 
                   <a href={`tel:${type.phone.replace(/[^\d]/g, '')}`}
                     aria-label={`Call ${type.name}: ${type.phone}`}
-                    className="flex min-h-[48px] flex-wrap items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.06] px-3 text-center text-sm font-extrabold text-white transition-all hover:bg-white/10 active:scale-[0.98] [overflow-wrap:anywhere]">
+                    className="flex min-h-[48px] flex-wrap items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.06] px-3 text-center text-sm font-extrabold text-white transition-all hover:bg-white/10 alive-press [overflow-wrap:anywhere]">
                     <Phone className="h-4 w-4 shrink-0 text-[#F6C453]" />
                     {type.phone}
                   </a>
@@ -228,15 +228,15 @@ export default function MeetingFinder() {
         <h3 className="text-[#F6C453] font-extrabold text-sm mb-1">Need a lifeline right now?</h3>
         <p className="text-[#E3DEF5] text-xs font-semibold mb-3">Free, confidential, 24/7. Signaling for help is steering.</p>
         <div className="space-y-2">
-          <a href="tel:988" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+          <a href="tel:988" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 alive-press">
             <Phone className="h-4 w-4 shrink-0 text-[#F6C453]" />
             <span className="min-w-0 break-words">Call <strong>988</strong> · Suicide & Crisis Lifeline</span>
           </a>
-          <a href="tel:18006624357" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98] [overflow-wrap:anywhere]">
+          <a href="tel:18006624357" className="flex min-h-[52px] flex-wrap items-center gap-3 break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition-all hover:bg-white/15 alive-press [overflow-wrap:anywhere]">
             <Phone className="h-4 w-4 shrink-0 text-[#67D7E8]" />
             <span className="min-w-0 break-words">Call <strong>1-800-662-4357</strong> · SAMHSA Helpline</span>
           </a>
-          <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-center text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+          <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center break-words rounded-[24px] border border-white/15 bg-white/10 px-4 py-2 text-center text-sm font-extrabold text-white transition-all hover:bg-white/15 alive-press">
             Text HOME to 741741
           </a>
         </div>

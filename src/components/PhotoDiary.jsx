@@ -211,7 +211,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
 
               <button
                 onClick={addPhoto}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-3 font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-3 font-extrabold transition-all hover:brightness-110 alive-press"
                 style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
               >
                 <Image className="w-4 h-4" />
@@ -241,7 +241,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
 
       <button
         onClick={() => setShowAdd(true)}
-        className="mb-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-3 font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+        className="mb-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-3 font-extrabold transition-all hover:brightness-110 alive-press"
         style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', boxShadow: '0 8px 26px rgba(238,147,168,0.35)' }}
       >
         <Camera className="w-5 h-5" />
@@ -266,7 +266,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
                 <button
                   key={photo.id}
                   onClick={() => setViewPhoto(photo.id)}
-                  aria-label={photo.caption ? `View snapshot: ${photo.caption}` : 'View snapshot'} className="zeno-card-in relative aspect-square rounded-[24px] overflow-hidden border border-white/15 hover:border-[#67D7E8] transition-all group active:scale-[0.98]"
+                  aria-label={photo.caption ? `View snapshot: ${photo.caption}` : 'View snapshot'} className="zeno-card-in relative aspect-square rounded-[24px] overflow-hidden border border-white/15 hover:border-[#67D7E8] transition-all group alive-press"
                 >
                   <img
                     src={photo.image}

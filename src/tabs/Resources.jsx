@@ -24,14 +24,14 @@ function TreatmentFinder() {
         href="https://findtreatment.gov"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-3 text-center text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-3 text-center text-sm font-extrabold transition-all hover:brightness-110 alive-press"
         style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
       >
         <ExternalLink className="w-4 h-4" /> Search SAMHSA Treatment Locator
       </a>
       <a
         href="tel:18006624357"
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.08] px-4 py-3 text-center text-sm font-extrabold text-white backdrop-blur transition-all hover:bg-white/15 active:scale-[0.98] [overflow-wrap:anywhere]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 break-words rounded-[24px] border border-white/15 bg-white/[0.08] px-4 py-3 text-center text-sm font-extrabold text-white backdrop-blur transition-all hover:bg-white/15 alive-press [overflow-wrap:anywhere]"
       >
         <Phone className="w-4 h-4" /> Call SAMHSA: 1-800-662-4357
       </a>
@@ -78,7 +78,7 @@ function MeetingFinder() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Find ${m.name} meetings on their official website (opens in a new tab)`}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-2 text-center text-sm font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 break-words rounded-[24px] px-4 py-2 text-center text-sm font-extrabold transition-all hover:brightness-110 alive-press"
               style={{ background: color + '2e', color: '#fff', border: `1px solid ${color}66` }}
             >
               <ExternalLink className="w-4 h-4" /> Find {m.type} meetings

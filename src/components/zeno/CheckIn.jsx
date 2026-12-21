@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Phone, MessageSquare, Wind, Waves, Sparkles, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { RobotCompanion, StarMascot, Planet } from './Art';
 import { ZenoSkeleton, ZenoError } from './Extras';
+import { SparkleBurst } from './Alive';
 import { awardXP, TRIGGERS, dailyAction } from '../../lib/zeno';
 
 // 15-second cosmic check-in: gravitational pull -> sector scan -> note -> routed support.
@@ -44,6 +45,13 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
 
   const zone = zoneFor(intensity);
   const survival = step === 4 && intensity >= 8;
+  // Gentle mascot reaction per zone — critical gets only a soft pulse, never anything alarming.
+  const zoneMascotClass = intensity >= 8 ? 'alive-critical-pulse' : intensity >= 4 ? 'alive-wiggle' : 'alive-face-bounce';
+  const zoneMascotStyle = {
+    transform: `scale(${intensity >= 8 ? 0.98 : intensity >= 4 ? 1.03 : 1}) rotate(${intensity >= 4 && intensity < 8 ? -1.5 : 0}deg)`,
+    filter: `drop-shadow(0 0 ${intensity >= 8 ? 10 : 18}px ${zone.color}66)`,
+    transition: 'transform 0.45s ease, filter 0.45s ease',
+  };
 
   // 90-second survival countdown (only on the high-intensity result screen).
   useEffect(() => {
@@ -126,7 +134,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             type="button"
             onClick={onClose}
             aria-label="Close check-in"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-white"
+            className="alive-press flex h-11 w-11 items-center justify-center rounded-full text-white"
             style={glass}
           >
             <X className="h-5 w-5" />
@@ -149,9 +157,9 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
         )}
 
         {!loading && !error && step === 1 && (
-          <div className="zeno-card-in mt-4 flex flex-1 flex-col">
+          <div className="zeno-card-in alive-stagger mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
-              <div className="zeno-bob w-[104px] max-w-full"><RobotCompanion size={104} /></div>
+              <div className="w-[104px] max-w-full" style={zoneMascotStyle}><div className={zoneMascotClass}><div className="zeno-bob"><RobotCompanion size={104} /></div></div></div>
             </div>
             <h2 className="mt-3 break-words text-center text-3xl font-extrabold leading-tight">
               How strong is the pull right now?
@@ -164,11 +172,11 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
               <div className="flex items-end justify-between">
                 <div>
                   <div className="text-5xl font-extrabold leading-none" aria-live="polite">
-                    {intensity}<span className="text-xl" style={{ color: '#9A92B8' }}>/10</span>
+                    <span key={intensity} className="alive-msg-pop inline-block">{intensity}</span><span className="text-xl" style={{ color: '#9A92B8' }}>/10</span>
                   </div>
-                  <div className="mt-2 text-sm font-bold" style={{ color: zone.color }}>{zone.label}</div>
+                  <div className="mt-2 text-sm font-bold" style={{ color: zone.color, transition: 'color 0.35s ease' }}>{zone.label}</div>
                 </div>
-                <Planet size={52} />
+                <div aria-hidden="true" style={{ transform: `scale(${1 + intensity * 0.012})`, filter: `drop-shadow(0 0 12px ${zone.color}55)`, transition: 'transform 0.45s ease, filter 0.45s ease' }}><Planet size={52} /></div>
               </div>
 
               {/* Segmented gravitational-pull bar: tap or drag */}
@@ -191,8 +199,9 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
                       aria-label={`Set craving intensity to ${value} of 10`}
                       aria-pressed={intensity === value}
                       onClick={() => setIntensity(value)}
-                      className="h-14 min-w-0 flex-1 transition-all"
+                      className={`h-14 min-w-0 flex-1 transition-all ${filled ? 'alive-seg-wave' : ''}`}
                       style={{
+                        '--d': `${i * 45}ms`,
                         borderRadius: 10,
                         background: filled ? color : 'rgba(255,255,255,0.10)',
                         border: `1px solid ${filled ? color : 'rgba(255,255,255,0.14)'}`,
@@ -226,7 +235,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
               <button
                 type="button"
                 onClick={() => setIntensity(0)}
-                className="mt-1 flex min-h-[44px] items-center px-2 text-left text-xs font-bold leading-tight underline underline-offset-2"
+                className="alive-press mt-1 flex min-h-[44px] items-center px-2 text-left text-xs font-bold leading-tight underline underline-offset-2"
                 style={{ color: intensity === 0 ? '#67D7E8' : '#9A92B8' }}
               >
                 No pull at all — set it to 0
@@ -238,7 +247,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+              className="alive-press mt-6 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
               style={ctaStyle}
             >
               Scan the sector <ArrowRight className="h-5 w-5" />
@@ -247,16 +256,16 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
         )}
 
         {!loading && !error && step === 2 && (
-          <div className="zeno-card-in mt-4 flex flex-1 flex-col">
+          <div className="zeno-card-in alive-stagger mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
-              <div className="zeno-float w-[88px] max-w-full"><StarMascot size={88} /></div>
+              <div className="alive-face-bounce w-[88px] max-w-full"><div className="zeno-float"><StarMascot size={88} /></div></div>
             </div>
             <h2 className="mt-3 break-words text-center text-3xl font-extrabold leading-tight">Sector scan</h2>
             <p className="mt-2 text-center text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
               What is drifting nearby? Tap anything that fits — or nothing at all. Both are useful data.
             </p>
 
-            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <div className="alive-stagger mt-6 flex flex-wrap justify-center gap-2.5">
               {(TRIGGERS || []).map((t) => {
                 const selected = triggers.includes(t);
                 return (
@@ -265,7 +274,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleTrigger(t)}
-                    className="zeno-pop flex min-h-[48px] max-w-full items-center gap-1.5 break-words px-4 py-2.5 text-left text-sm font-bold leading-tight transition-all"
+                    className="zeno-pop alive-press relative flex min-h-[48px] max-w-full items-center gap-1.5 break-words px-4 py-2.5 text-left text-sm font-bold leading-tight transition-all"
                     style={{
                       borderRadius: 999,
                       background: selected ? '#67D7E8' : 'rgba(255,255,255,0.08)',
@@ -273,7 +282,14 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
                       color: selected ? '#12303A' : '#fff',
                     }}
                   >
-                    {selected && <Check className="h-4 w-4" />}
+                    {selected && (
+                      <>
+                        <span className="alive-msg-pop inline-flex"><Check className="alive-check-draw h-4 w-4" /></span>
+                        {[['12%', '-9px', '0ms'], ['50%', '-13px', '70ms'], ['88%', '-9px', '140ms']].map(([x, y, d]) => (
+                          <span key={d} aria-hidden="true" className="alive-sparkle pointer-events-none" style={{ '--x': x, '--y': y, '--d': d }} />
+                        ))}
+                      </>
+                    )}
                     {t}
                   </button>
                 );
@@ -284,7 +300,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+                className="alive-press flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
                 style={ctaStyle}
               >
                 {triggers.length ? `Continue (${triggers.length} spotted)` : 'Continue'} <ArrowRight className="h-5 w-5" />
@@ -292,7 +308,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 break-words px-4 py-2 text-center text-sm font-bold leading-tight"
+                className="alive-press mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 break-words px-4 py-2 text-center text-sm font-bold leading-tight"
                 style={{ color: '#C9C2E0' }}
               >
                 <ArrowLeft className="h-4 w-4" /> Back to the pull meter
@@ -302,9 +318,9 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
         )}
 
         {!loading && !error && step === 3 && (
-          <div className="zeno-card-in mt-4 flex flex-1 flex-col">
+          <div className="zeno-card-in alive-stagger mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
-              <div className="zeno-bob w-[88px] max-w-full"><RobotCompanion size={88} /></div>
+              <div className="alive-blink w-[88px] max-w-full"><div className="zeno-bob"><RobotCompanion size={88} /></div></div>
             </div>
             <h2 className="mt-3 break-words text-center text-3xl font-extrabold leading-tight">Anything to log?</h2>
             <p className="mt-2 text-center text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
@@ -312,7 +328,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             </p>
 
             <div className="mt-6 min-w-0 p-4 min-[390px]:p-5" style={glass}>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <div className="alive-stagger flex flex-wrap items-center gap-2 text-xs font-bold">
                 <span className="rounded-full px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.10)', color: zone.color }}>
                   Pull {intensity}/10 · {zone.label}
                 </span>
@@ -348,7 +364,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
                 onClick={save}
                 disabled={saving}
                 aria-busy={saving}
-                className="flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold disabled:opacity-60"
+                className="alive-press flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold disabled:opacity-60"
                 style={ctaStyle}
               >
                 {saving
@@ -358,7 +374,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 break-words px-4 py-2 text-center text-sm font-bold leading-tight"
+                className="alive-press mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 break-words px-4 py-2 text-center text-sm font-bold leading-tight"
                 style={{ color: '#C9C2E0' }}
               >
                 <ArrowLeft className="h-4 w-4" /> Back to sector scan
@@ -387,6 +403,14 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
                 }}
                 aria-hidden="true"
               />
+              {[0, 1].map((i) => (
+                <span
+                  key={i}
+                  className="alive-breath-ring"
+                  style={{ '--d': `${i * 2300}ms`, borderColor: i ? 'rgba(238,147,168,0.4)' : 'rgba(103,215,232,0.5)' }}
+                  aria-hidden="true"
+                />
+              ))}
               <div className="relative max-w-full px-6 text-center">
                 <div className="text-6xl font-extrabold tabular-nums" aria-live="polite">{secondsLeft}</div>
                 <div className="mt-1 text-xs font-bold" style={{ color: '#C9C2E0' }}>
@@ -414,7 +438,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={() => goTools('craving')}
-              className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+              className="alive-press mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
               style={ctaStyle}
             >
               <Waves className="h-5 w-5" /> Open craving tools
@@ -422,7 +446,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={onClose}
-              className="mt-3 min-h-[48px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
+              className="alive-press mt-3 min-h-[48px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
               style={{ color: '#C9C2E0' }}
             >
               I am steadier now — close
@@ -431,8 +455,8 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
         )}
 
         {!loading && !error && step === 4 && intensity >= 5 && intensity < 8 && (
-          <div className="zeno-card-in mt-4 flex flex-1 flex-col items-center text-center">
-            <div className="zeno-float w-[104px] max-w-full"><StarMascot size={104} /></div>
+          <div className="zeno-card-in alive-stagger mt-4 flex flex-1 flex-col items-center text-center">
+            <div className="alive-face-bounce relative w-[104px] max-w-full"><SparkleBurst /><div className="zeno-float"><StarMascot size={104} /></div></div>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight">Logged. That took honesty.</h2>
             <p className="mt-2 w-full max-w-sm break-words text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
               A {intensity}/10 pull is real, and catching it at this altitude gives you options.
@@ -450,7 +474,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={() => goGame('breathing')}
-              className="mt-5 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+              className="alive-press mt-5 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
               style={ctaStyle}
             >
               <Wind className="h-5 w-5" /> Start breathing
@@ -458,20 +482,20 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={() => goTools('craving')}
-              className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+              className="alive-press mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
               style={{ ...glass, color: '#fff', borderRadius: 24 }}
             >
               <Waves className="h-5 w-5" /> Open craving tools instead
             </button>
-            <button type="button" onClick={onClose} className="mt-3 min-h-[48px] w-full break-words px-4 py-2 text-sm font-bold leading-tight" style={{ color: '#C9C2E0' }}>
+            <button type="button" onClick={onClose} className="alive-press mt-3 min-h-[48px] w-full break-words px-4 py-2 text-sm font-bold leading-tight" style={{ color: '#C9C2E0' }}>
               Done for now
             </button>
           </div>
         )}
 
         {!loading && !error && step === 4 && intensity < 5 && (
-          <div className="zeno-card-in mt-4 flex flex-1 flex-col items-center text-center">
-            <div className="zeno-bob w-[104px] max-w-full"><RobotCompanion size={104} /></div>
+          <div className="zeno-card-in alive-stagger mt-4 flex flex-1 flex-col items-center text-center">
+            <div className="alive-face-bounce relative w-[104px] max-w-full"><SparkleBurst /><div className="zeno-bob"><RobotCompanion size={104} /></div></div>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight">Steady orbit, traveler.</h2>
             <p className="mt-2 w-full max-w-sm break-words text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
               Pull at {intensity}/10 and you still showed up to log it. That is how calm days
@@ -491,7 +515,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
+              className="alive-press mt-5 flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight"
               style={ctaStyle}
             >
               Back to the journey <ArrowRight className="h-5 w-5" />

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Play, Pause, Check, Clock, Sparkles, MessageCircle, RotateCcw, Heart } from 'lucide-react';
 import { Astronaut, Rocket, StarMascot, Planet, UFO, RobotCompanion } from './Art';
 import { awardXP, MYTHS, GAMES, GAME_FAMILIES } from '../../lib/zeno';
+import { SparkleBurst, CountUp } from './Alive';
 
 export { GAMES } from '../../lib/zeno';
 
@@ -65,13 +66,24 @@ function Stars() {
   );
 }
 
+const SPARKLE_SPOTS = [[6, 10, 0], [88, 6, 0.3], [12, 82, 0.6], [92, 78, 0.15], [50, 2, 0.45]];
+function AliveSparkles() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {SPARKLE_SPOTS.map(([x, y, d], i) => (
+        <span key={i} className="alive-sparkle" style={{ '--x': `${x}%`, '--y': `${y}%`, '--d': `${d}s` }} />
+      ))}
+    </span>
+  );
+}
+
 function PrimaryButton({ children, onClick, disabled }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98] disabled:opacity-40"
+      className="alive-press alive-lift flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98] disabled:opacity-40"
       style={CTA}
     >
       {children}
@@ -86,7 +98,7 @@ function GameHeader({ title, subtitle, onBack, right }) {
         <button
           type="button"
           onClick={onBack}
-          className="-ml-2 mb-1 flex min-h-[44px] items-center px-2 text-left text-sm font-bold leading-tight"
+          className="alive-press -ml-2 mb-1 flex min-h-[44px] items-center px-2 text-left text-sm font-bold leading-tight"
           style={{ color: '#67D7E8' }}
         >
           ← All missions
@@ -117,8 +129,11 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
           <span key={c} className="zeno-confetti inline-block h-2.5 w-2.5 rounded-full" style={{ background: c, animationDelay: `${i * 0.13}s` }} />
         ))}
       </div>
+      <div className="relative">
+        <SparkleBurst />
+        <AliveSparkles />
       <div
-        className="zeno-coin flex items-center justify-center rounded-full"
+        className="alive-coin-spin flex items-center justify-center rounded-full"
         style={{
           width: 'min(148px, 46vw)', aspectRatio: '1 / 1',
           background: 'radial-gradient(circle at 35% 30%, #FFE9A8, #F6C453 55%, #D99A2B)',
@@ -126,7 +141,8 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
           boxShadow: '0 18px 44px rgba(246,196,83,0.35)',
         }}
       >
-        <span className="block w-[96px] max-w-[68%]"><StarMascot size={96} /></span>
+        <span className="alive-face-bounce block w-[96px] max-w-[68%]"><StarMascot size={96} /></span>
+      </div>
       </div>
       <p className="mt-6 text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#F5C542' }}>
         Mission complete
@@ -137,15 +153,15 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
       </p>
       <div className="mt-5 flex max-w-full flex-wrap items-center justify-center gap-2">
         {result.score && (
-          <span className="max-w-full break-words rounded-full px-4 py-2 text-center text-sm font-extrabold leading-tight" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
+          <span className="alive-msg-pop max-w-full break-words rounded-full px-4 py-2 text-center text-sm font-extrabold leading-tight" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
             {result.score}
           </span>
         )}
         <span
-          className="zeno-pop rounded-full px-4 py-2 text-sm font-black"
+          className="alive-count-pop rounded-full px-4 py-2 text-sm font-black"
           style={{ background: 'rgba(246,196,83,0.18)', border: '1px solid rgba(246,196,83,0.5)', color: '#F6C453' }}
         >
-          +{result.xp} XP
+          +<CountUp value={result.xp} /> XP
         </span>
       </div>
       <div className="mt-6 w-full min-w-0 p-4" style={GLASS}>
@@ -160,7 +176,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
               aria-pressed={rerate === n}
               aria-label={`Pull is ${n} of 10 now`}
               onClick={() => { setRerate(n); onRerate?.(n, result); }}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-sm font-black transition active:scale-90"
+              className={`alive-press flex h-11 w-11 items-center justify-center rounded-full text-sm font-black transition active:scale-90 ${rerate === n ? 'alive-face-bounce' : ''}`}
               style={rerate === n
                 ? { background: '#67D7E8', color: '#12303A', border: '2px solid #67D7E8' }
                 : { background: 'rgba(255,255,255,0.07)', color: '#C9C2E0', border: '1px solid rgba(255,255,255,0.18)' }}
@@ -179,14 +195,14 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
                 : 'Still loud. Consider the craving tools or telling someone — you do not have to white-knuckle it.'}
         </p>
       </div>
-      <div className="mt-6 w-full space-y-3">
+      <div className="alive-stagger mt-6 w-full space-y-3">
         <PrimaryButton onClick={onClose}>
           <Rocket size={22} /> Continue journey
         </PrimaryButton>
         <button
           type="button"
           onClick={onOpenChat || onClose}
-          className="flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift flex min-h-[56px] w-full items-center justify-center gap-2 break-words px-4 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
         >
           <MessageCircle size={20} style={{ color: '#67D7E8' }} /> Chat with companion
@@ -194,7 +210,7 @@ function MissionComplete({ result, onClose, onOpenChat, onMore, onRerate }) {
         <button
           type="button"
           onClick={onMore}
-          className="min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
+          className="alive-press min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
           style={{ color: '#9A92B8' }}
         >
           More missions
@@ -272,12 +288,12 @@ function BubblesGame({ onBack, onComplete }) {
         )}
       />
       <div className="mb-1 flex justify-between text-xs font-bold" style={{ color: '#9A92B8' }}>
-        <span>{popped.size} popped</span>
+        <span key={popped.size} className="alive-count-pop inline-block">{popped.size} popped</span>
         <span>{bubbles.length - popped.size} drifting</span>
       </div>
       <div className="mb-5 h-2 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }}>
         <div
-          className="h-full rounded-full transition-all duration-300"
+          className="alive-progress-fill h-full rounded-full transition-all duration-300"
           style={{ width: `${(popped.size / bubbles.length) * 100}%`, background: 'linear-gradient(90deg,#67D7E8,#EE93A8)' }}
         />
       </div>
@@ -291,7 +307,7 @@ function BubblesGame({ onBack, onComplete }) {
               type="button"
               aria-label={isPopped ? 'Popped bubble' : 'Pop bubble'}
               onClick={() => pop(b.id)}
-              className={isPopped ? '' : 'zeno-float'}
+              className={`relative ${isPopped ? '' : 'zeno-float'}`}
               style={{
                 width: b.size, height: b.size, borderRadius: '50%',
                 animationDelay: `${b.delay}s`,
@@ -307,6 +323,14 @@ function BubblesGame({ onBack, onComplete }) {
               }}
             >
               {isPopped && <Sparkles size={16} className="mx-auto" style={{ color: 'rgba(255,255,255,0.25)' }} />}
+              {isBursting && [[-34, -26], [30, -32], [-40, 8], [38, 14], [-16, 34], [18, 30]].map(([x, y], i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className="alive-pop-particle"
+                  style={{ '--x': `${x}px`, '--y': `${y}px`, background: b.colors[1] }}
+                />
+              ))}
             </button>
           );
         })}
@@ -314,7 +338,7 @@ function BubblesGame({ onBack, onComplete }) {
       <button
         type="button"
         onClick={() => finish(popped.size)}
-        className="mt-6 min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
+        className="alive-press mt-6 min-h-[44px] w-full break-words px-4 py-2 text-sm font-bold leading-tight"
         style={{ color: '#9A92B8' }}
       >
         I feel steadier — finish here
@@ -395,6 +419,21 @@ function BreathingGame({ onBack, onComplete }) {
             border: '2px dashed rgba(255,255,255,0.18)',
           }}
         />
+        {running && [0, 1.6, 3.2].map((d) => (
+          <span
+            key={d}
+            aria-hidden="true"
+            className="alive-breath-ring absolute rounded-full"
+            style={{
+              left: '50%', top: '50%',
+              width: 'min(190px, 58vw)', aspectRatio: '1 / 1',
+              marginLeft: 'calc(min(190px, 58vw) / -2)',
+              marginTop: 'calc(min(190px, 58vw) / -2)',
+              border: `2px solid ${phase.color}66`,
+              '--d': `${d}s`,
+            }}
+          />
+        ))}
         <div
           className="flex items-center justify-center rounded-full"
           style={{
@@ -412,18 +451,18 @@ function BreathingGame({ onBack, onComplete }) {
         </div>
       </div>
       <div className="text-center">
-        <p className="break-words px-2 text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>
+        <p key={running ? phase.name : 'idle'} className="alive-msg-pop break-words px-2 text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>
           {running ? phase.name : cycles > 0 ? 'Paused — resume when ready' : 'Ready when you are'}
         </p>
-        <p className="mt-1 text-4xl font-black tabular-nums" style={{ color: phase.color }}>
+        <p key={running ? left : 'dot'} className="alive-count-pop mt-1 text-4xl font-black tabular-nums" style={{ color: phase.color }}>
           {running ? left : '·'}
         </p>
         <div className="mt-3 flex justify-center gap-2">
           {[0, 1, 2].map((i) => (
             <span
               key={i}
-              className="h-2.5 w-8 rounded-full"
-              style={{ background: i < cycles ? '#F6C453' : 'rgba(255,255,255,0.15)' }}
+              className="h-2.5 w-8 rounded-full transition-transform duration-500"
+              style={{ background: i < cycles ? '#F6C453' : 'rgba(255,255,255,0.15)', transform: i < cycles ? 'scale(1.15)' : 'scale(1)' }}
             />
           ))}
         </div>
@@ -433,7 +472,7 @@ function BreathingGame({ onBack, onComplete }) {
           {running ? <><Pause size={20} /> Pause</> : <><Play size={20} /> {cycles > 0 || phaseIdx > 0 ? 'Resume breathing' : 'Start breathing'}</>}
         </PrimaryButton>
         {(cycles > 0 || phaseIdx > 0) && (
-          <button type="button" onClick={reset} className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words px-4 py-2 text-sm font-bold leading-tight" style={{ color: '#9A92B8' }}>
+          <button type="button" onClick={reset} className="alive-press flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words px-4 py-2 text-sm font-bold leading-tight" style={{ color: '#9A92B8' }}>
             <RotateCcw size={15} /> Start over
           </button>
         )}
@@ -499,7 +538,7 @@ function MythGame({ onBack, onComplete }) {
         onBack={onBack}
         right={(
           <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
-            {idx + 1} / {MYTHS.length} · ★ {score}
+            {idx + 1} / {MYTHS.length} · <span key={score} className="alive-count-pop inline-block">★ {score}</span>
           </span>
         )}
       />
@@ -514,6 +553,7 @@ function MythGame({ onBack, onComplete }) {
               background: CARD_TINTS[(idx + behind) % CARD_TINTS.length],
               opacity: 0.45,
               transform: `rotate(${behind === 1 ? -3 : 3.5}deg) translateY(${behind * 8}px) scale(${1 - behind * 0.03})`,
+              transition: 'transform 480ms cubic-bezier(.34,1.56,.64,1)',
             }}
           />
         ))}
@@ -529,8 +569,8 @@ function MythGame({ onBack, onComplete }) {
             height: 272,
             background: CARD_TINTS[idx % CARD_TINTS.length],
             boxShadow: '0 22px 44px rgba(0,0,0,0.35)',
-            transform: `translateX(${dragX}px) rotate(${dragX / 18}deg)`,
-            transition: dragStart.current === null ? 'transform 220ms ease-out' : 'none',
+            transform: `translateX(${dragX}px) rotate(${dragX / 18}deg) scale(${1 + Math.min(Math.abs(dragX), 110) / 1400})`,
+            transition: dragStart.current === null ? 'transform 480ms cubic-bezier(.34,1.56,.64,1)' : 'none',
             cursor: answer === null ? 'grab' : 'default',
           }}
         >
@@ -551,7 +591,7 @@ function MythGame({ onBack, onComplete }) {
           <button
             type="button"
             onClick={() => choose(false)}
-            className="min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
+            className="alive-press alive-lift min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
             style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
           >
             ← Myth
@@ -559,16 +599,16 @@ function MythGame({ onBack, onComplete }) {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
+            className="alive-press alive-lift min-h-[56px] min-w-0 break-words px-2 py-3 text-base font-black leading-tight transition active:scale-[0.97]"
             style={CTA}
           >
             Fact →
           </button>
         </div>
       ) : (
-        <div className="zeno-card-in mx-auto mt-5 w-full min-w-0 max-w-[360px] p-4 min-[390px]:p-5" style={GLASS}>
+        <div className="alive-msg-pop mx-auto mt-5 w-full min-w-0 max-w-[360px] p-4 min-[390px]:p-5" style={GLASS}>
           <p className="flex items-center gap-2 text-base font-black" style={{ color: correct ? '#5ED6A5' : '#F5C542' }}>
-            {correct ? <Check size={19} /> : <Heart size={18} />}
+            <span className="alive-face-bounce inline-flex">{correct ? <Check size={19} /> : <Heart size={18} />}</span>
             {correct ? 'Exactly right.' : `That one is a ${card.fact ? 'fact' : 'myth'} — good to know.`}
           </p>
           <p className="mt-2 text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
@@ -678,7 +718,7 @@ function CycleGame({ onBack, onComplete }) {
               onClick={() => tapSlot(slot.id)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); place(slot.id, e.dataTransfer.getData('text/plain')); }}
-              className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-center transition active:scale-95"
+              className="alive-press absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-center transition active:scale-95"
               style={{
                 left: `${x}%`, top: `${y}%`, width: 'clamp(68px, 27%, 88px)', aspectRatio: '1 / 1',
                 background: isLocked
@@ -688,6 +728,7 @@ function CycleGame({ onBack, onComplete }) {
                 color: '#FFFFFF',
               }}
             >
+              {isLocked && <span aria-hidden="true" className="alive-ring-pulse pointer-events-none rounded-full" style={{ position: 'absolute', inset: 0 }} />}
               <span className="text-[10px] font-black" style={{ color: '#9A92B8' }}>{i + 1}</span>
               {chip ? (
                 <span className="flex items-center gap-0.5 px-1 text-[13px] font-black leading-tight">
@@ -714,7 +755,7 @@ function CycleGame({ onBack, onComplete }) {
               draggable
               onDragStart={(e) => e.dataTransfer.setData('text/plain', id)}
               onClick={() => setSelected(isSel ? null : id)}
-              className="min-h-[44px] max-w-full break-words rounded-full px-4 py-2.5 text-sm font-extrabold leading-tight transition active:scale-95"
+              className={`alive-press min-h-[44px] max-w-full break-words rounded-full px-4 py-2.5 text-sm font-extrabold leading-tight transition active:scale-95 ${isSel ? 'alive-count-pop' : ''}`}
               style={isSel
                 ? { ...CTA, borderRadius: 999 }
                 : { ...GLASS, borderRadius: 999, color: '#FFFFFF' }}
@@ -731,7 +772,7 @@ function CycleGame({ onBack, onComplete }) {
       </div>
 
       {note && (
-        <p className="zeno-card-in mx-auto mt-4 w-full max-w-sm break-words rounded-3xl p-4 text-center text-sm font-semibold leading-relaxed" style={{ ...GLASS, color: '#C9C2E0' }}>
+        <p className="alive-msg-pop mx-auto mt-4 w-full max-w-sm break-words rounded-3xl p-4 text-center text-sm font-semibold leading-relaxed" style={{ ...GLASS, color: '#C9C2E0' }}>
           {note}
         </p>
       )}
@@ -800,7 +841,7 @@ function StarCatchGame({ onBack, onComplete }) {
         )}
       />
       <p className="mb-3 text-sm font-extrabold" style={{ color: '#F6C453' }} aria-live="polite">
-        ★ {caught} caught
+        <span key={caught} className="alive-count-pop inline-block">★ {caught} caught</span>
       </p>
       <div
         className="relative overflow-hidden"
@@ -823,7 +864,7 @@ function StarCatchGame({ onBack, onComplete }) {
               filter: 'drop-shadow(0 0 10px rgba(246,196,83,.65))',
             }}
           >
-            <svg width={s.size} height={s.size} viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="alive-trail" width={s.size} height={s.size} viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 1.8l3.1 6.6 7.1.8-5.3 4.9 1.5 7-6.4-3.6-6.4 3.6 1.5-7L1.8 9.2l7.1-.8z" fill="currentColor" />
             </svg>
           </button>
@@ -834,7 +875,7 @@ function StarCatchGame({ onBack, onComplete }) {
           </p>
         )}
       </div>
-      <button type="button" onClick={finish} className="mt-5 min-h-[44px] w-full py-2 text-sm font-bold" style={{ color: '#C9C2E0' }}>
+      <button type="button" onClick={finish} className="alive-press mt-5 min-h-[44px] w-full py-2 text-sm font-bold" style={{ color: '#C9C2E0' }}>
         I feel steadier — finish here
       </button>
     </div>
@@ -900,11 +941,11 @@ function MemoryGame({ onBack, onComplete }) {
         onBack={onBack}
         right={(
           <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
-            {matched.size} / 6 pairs
+            <span key={matched.size} className="alive-count-pop inline-block">{matched.size} / 6 pairs</span>
           </span>
         )}
       />
-      <div className="grid grid-cols-3 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Memory cards">
+      <div className="alive-stagger grid grid-cols-3 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Memory cards">
         {deck.map((card) => {
           const faceUp = matched.has(card.id) || flipped.some((f) => f.key === card.key);
           return (
@@ -914,21 +955,34 @@ function MemoryGame({ onBack, onComplete }) {
               onClick={() => flip(card)}
               aria-label={faceUp ? card.label : 'Face-down card'}
               aria-pressed={faceUp}
-              className="flex items-center justify-center transition active:scale-95"
-              style={{
-                height: 'clamp(84px, 27vw, 104px)', borderRadius: 24,
-                background: faceUp
-                  ? `radial-gradient(circle at 35% 30%, ${card.color}55, rgba(255,255,255,0.07))`
-                  : 'linear-gradient(150deg,rgba(185,167,242,.35),rgba(103,215,232,.18))',
-                border: `2px solid ${matched.has(card.id) ? '#5ED6A5' : faceUp ? card.color : 'rgba(255,255,255,0.2)'}`,
-                transform: faceUp ? 'rotateY(0deg)' : 'rotateY(0deg)',
-              }}
+              className={`alive-flip alive-press ${faceUp ? 'alive-flipped' : ''}`}
+              style={{ height: 'clamp(84px, 27vw, 104px)', borderRadius: 24 }}
             >
-              {faceUp ? (
-                <span className="zeno-pop block w-[72px] max-w-[84%]"><Planet size={72} color={card.color} /></span>
-              ) : (
-                <span aria-hidden="true" className="text-3xl" style={{ color: '#F6C453' }}>✦</span>
-              )}
+              <span className="alive-flip-inner relative block h-full w-full">
+                <span
+                  aria-hidden="true"
+                  className="alive-flip-face flex items-center justify-center"
+                  style={{
+                    borderRadius: 24,
+                    background: 'linear-gradient(150deg,rgba(185,167,242,.35),rgba(103,215,232,.18))',
+                    border: '2px solid rgba(255,255,255,0.2)',
+                  }}
+                >
+                  <span className="text-3xl" style={{ color: '#F6C453' }}>✦</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="alive-flip-face alive-flip-back flex items-center justify-center"
+                  style={{
+                    borderRadius: 24,
+                    background: `radial-gradient(circle at 35% 30%, ${card.color}55, rgba(255,255,255,0.07))`,
+                    border: `2px solid ${matched.has(card.id) ? '#5ED6A5' : card.color}`,
+                  }}
+                >
+                  <span className="block w-[72px] max-w-[84%]"><Planet size={72} color={card.color} /></span>
+                  {matched.has(card.id) && <AliveSparkles />}
+                </span>
+              </span>
             </button>
           );
         })}
@@ -961,6 +1015,7 @@ function CargoGame({ onBack, onComplete }) {
   const [sorted, setSorted] = useState(0);
   const [note, setNote] = useState('');
   const [shake, setShake] = useState(0);
+  const [popBin, setPopBin] = useState(null);
   const item = CARGO_ITEMS[idx];
   const done = useRef(false);
 
@@ -973,6 +1028,7 @@ function CargoGame({ onBack, onComplete }) {
       return;
     }
     const nextSorted = sorted + 1;
+    setPopBin(binId);
     setSorted(nextSorted);
     setNote('');
     if (idx + 1 >= CARGO_ITEMS.length) {
@@ -999,10 +1055,10 @@ function CargoGame({ onBack, onComplete }) {
         )}
       />
       <div className="mb-5 h-2 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }} aria-hidden="true">
-        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${(sorted / CARGO_ITEMS.length) * 100}%`, background: 'linear-gradient(90deg,#F6C453,#EE93A8)' }} />
+        <div className="alive-progress-fill h-full rounded-full transition-all duration-300" style={{ width: `${(sorted / CARGO_ITEMS.length) * 100}%`, background: 'linear-gradient(90deg,#F6C453,#EE93A8)' }} />
       </div>
       {item && (
-        <div key={`${item.label}-${shake}`} className={shake ? 'zeno-shake' : 'zeno-card-in'}>
+        <div key={`${item.label}-${shake}`} className={shake ? 'zeno-shake' : 'alive-msg-pop'}>
           <div className="mx-auto flex w-full max-w-[280px] flex-col items-center p-5 text-center min-[390px]:p-6" style={{ ...GLASS, background: 'rgba(246,196,83,0.12)', border: '1px solid rgba(246,196,83,0.45)' }}>
             <span aria-hidden="true" className="text-4xl">📦</span>
             <p className="mt-2 max-w-full break-words text-xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{item.label}</p>
@@ -1011,18 +1067,19 @@ function CargoGame({ onBack, onComplete }) {
         </div>
       )}
       {note && (
-        <p className="mx-auto mt-4 max-w-sm text-center text-sm font-semibold" style={{ color: '#F5C542' }} aria-live="polite">{note}</p>
+        <p className="alive-msg-pop mx-auto mt-4 max-w-sm text-center text-sm font-semibold" style={{ color: '#F5C542' }} aria-live="polite">{note}</p>
       )}
-      <div className="mt-6 grid grid-cols-3 gap-2.5 min-[390px]:gap-3">
+      <div className="alive-stagger mt-6 grid grid-cols-3 gap-2.5 min-[390px]:gap-3">
         {CARGO_BINS.map((bin) => (
           <button
             key={bin.id}
             type="button"
             onClick={() => sort(bin.id)}
             aria-label={`Sort into ${bin.label} bay`}
-            className="flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1 break-words p-2 text-center transition active:scale-95 min-[390px]:p-3"
+            className={`alive-press alive-lift relative flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1 break-words p-2 text-center transition active:scale-95 min-[390px]:p-3 ${popBin === bin.id ? 'alive-count-pop' : ''}`}
             style={{ ...GLASS, border: `2px solid ${bin.color}88`, color: '#FFFFFF' }}
           >
+            {popBin === bin.id && <AliveSparkles />}
             <span className="max-w-full break-words text-[13px] font-black leading-tight min-[390px]:text-sm">{bin.label}</span>
             <span className="text-[11px] font-bold leading-tight" style={{ color: '#C9C2E0' }}>{bin.hint}</span>
           </button>
@@ -1073,14 +1130,14 @@ function GroundingGame({ onBack, onComplete }) {
         )}
       />
       <div className="min-w-0 p-4 text-center min-[390px]:p-6" style={GLASS}>
-        <p className="text-6xl font-black" style={{ color: current.color }}>{current.count}</p>
+        <p key={step} className="alive-count-pop text-6xl font-black" style={{ color: current.color }}>{current.count}</p>
         <p className="mt-1 break-words text-lg font-black uppercase leading-snug tracking-[0.14em] min-[390px]:tracking-[0.18em]" style={{ color: '#FFFFFF' }}>
           things you can {current.sense}
         </p>
         <p className="mx-auto mt-3 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
           {current.prompt}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3" role="group" aria-label={`Tap ${current.count} stars as you notice things you can ${current.sense}`}>
+        <div key={step} className="alive-stagger mt-6 flex flex-wrap justify-center gap-3" role="group" aria-label={`Tap ${current.count} stars as you notice things you can ${current.sense}`}>
           {Array.from({ length: current.count }, (_, i) => {
             const on = tapped.has(i);
             return (
@@ -1094,20 +1151,21 @@ function GroundingGame({ onBack, onComplete }) {
                   if (n.has(i)) n.delete(i); else n.add(i);
                   return n;
                 })}
-                className="flex h-14 w-14 items-center justify-center rounded-full text-2xl transition active:scale-90"
+                className={`alive-press relative flex h-14 w-14 items-center justify-center rounded-full text-2xl transition active:scale-90 ${on ? 'alive-face-bounce' : ''}`}
                 style={{
                   background: on ? `${current.color}33` : 'rgba(255,255,255,0.07)',
                   border: `2px solid ${on ? current.color : 'rgba(255,255,255,0.2)'}`,
                   color: on ? current.color : '#9A92B8',
                 }}
               >
+                {on && <AliveSparkles />}
                 {on ? '★' : '☆'}
               </button>
             );
           })}
         </div>
         <p className="mt-4 text-sm font-bold" style={{ color: '#C9C2E0' }} aria-live="polite">
-          {tapped.size} of {current.count} noticed
+          <span key={tapped.size} className="alive-count-pop inline-block">{tapped.size} of {current.count} noticed</span>
         </p>
       </div>
       <div className="mt-5">
@@ -1115,7 +1173,7 @@ function GroundingGame({ onBack, onComplete }) {
           {step + 1 >= GROUNDING_STEPS.length ? 'Finish landing' : `Next sense →`}
         </PrimaryButton>
         {!completeStep && (
-          <button type="button" onClick={next} className="mt-2 min-h-[44px] w-full text-sm font-bold" style={{ color: '#C9C2E0' }}>
+          <button type="button" onClick={next} className="alive-press mt-2 min-h-[44px] w-full text-sm font-bold" style={{ color: '#C9C2E0' }}>
             Skip this sense — that is allowed
           </button>
         )}
@@ -1189,6 +1247,18 @@ function FocusDotGame({ onBack, onComplete }) {
           <path d="M42 62 L40 94 M58 62 L60 94" stroke="rgba(255,255,255,0.25)" strokeWidth="6" strokeLinecap="round" />
         </svg>
         <span
+          key={`ring-${step}`}
+          aria-hidden="true"
+          className="alive-breath-ring absolute rounded-full"
+          style={{
+            left: `${current.x}%`, top: `${current.y}%`, width: 34, height: 34,
+            marginLeft: -17, marginTop: -17,
+            border: '2px solid rgba(246,196,83,0.65)',
+            '--d': '0s',
+            transition: 'left 1.2s ease-in-out, top 1.2s ease-in-out',
+          }}
+        />
+        <span
           aria-hidden="true"
           className="zeno-focus-dot absolute rounded-full"
           style={{
@@ -1201,7 +1271,7 @@ function FocusDotGame({ onBack, onComplete }) {
         />
       </div>
       <div className="mt-5 text-center" aria-live="polite">
-        <p className="text-xl font-black" style={{ color: '#FFFFFF' }}>{current.area}</p>
+        <p key={step} className="alive-msg-pop text-xl font-black" style={{ color: '#FFFFFF' }}>{current.area}</p>
         <p className="mx-auto mt-1 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>{current.prompt}</p>
         <p className="mt-2 text-sm font-extrabold tabular-nums" style={{ color: '#67D7E8' }}>
           {running ? `${left}s at this stop` : 'Paused'}
@@ -1211,7 +1281,7 @@ function FocusDotGame({ onBack, onComplete }) {
         <button
           type="button"
           onClick={() => setRunning((r) => !r)}
-          className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           {running ? <><Pause size={19} /> Pause</> : <><Play size={19} /> {step === 0 && left === 12 ? 'Start scan' : 'Resume'}</>}
@@ -1219,7 +1289,7 @@ function FocusDotGame({ onBack, onComplete }) {
         <button
           type="button"
           onClick={advance}
-          className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift flex min-h-[56px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-3 text-center text-base font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ ...GLASS, borderRadius: 24, color: '#FFFFFF' }}
         >
           {step + 1 >= SCAN_STEPS.length ? 'Finish' : 'Next stop →'}
@@ -1270,7 +1340,7 @@ function SquishGame({ onBack, onComplete }) {
         onBack={onBack}
         right={(
           <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-extrabold tabular-nums min-[390px]:px-3 min-[390px]:text-sm" style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}>
-            {squeezes} / {TARGET}
+            <span key={squeezes} className="alive-count-pop inline-block">{squeezes} / {TARGET}</span>
           </span>
         )}
       />
@@ -1284,7 +1354,7 @@ function SquishGame({ onBack, onComplete }) {
           onPointerCancel={release}
           onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(); }}
           onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}
-          className="relative touch-none select-none"
+          className="alive-squish relative touch-none select-none"
           style={{
             width: 'min(230px, 76vw)', aspectRatio: '1 / 1', borderRadius: '48% 52% 55% 45% / 55% 48% 52% 45%',
             background: 'radial-gradient(circle at 34% 28%, #FFE3EE, #F2A9B8 45%, #EE7FA0 100%)',
@@ -1292,12 +1362,11 @@ function SquishGame({ onBack, onComplete }) {
             boxShadow: holding
               ? '0 10px 28px rgba(238,147,168,.45), inset 0 -14px 28px rgba(59,21,48,.18)'
               : '0 26px 48px rgba(238,147,168,.4), inset 0 -18px 32px rgba(59,21,48,.15)',
-            transform: holding ? 'scaleX(1.18) scaleY(0.72)' : 'scale(1)',
-            transition: 'transform 260ms cubic-bezier(.34,1.56,.64,1), box-shadow 260ms',
+            transition: 'transform 320ms cubic-bezier(.34,2.2,.64,1), box-shadow 260ms',
           }}
         >
           <span aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-            <span className="block text-4xl" style={{ color: '#3B1530' }}>{holding ? '◡‿◡' : '•‿•'}</span>
+            <span key={squeezes} className="alive-face-bounce block text-4xl" style={{ color: '#3B1530' }}>{holding ? '◡‿◡' : '•‿•'}</span>
             <span className="mt-1 block text-xs font-black uppercase tracking-[0.16em]" style={{ color: '#7A2E4D' }}>
               {holding ? 'squiiish…' : 'hold me'}
             </span>
@@ -1310,12 +1379,12 @@ function SquishGame({ onBack, onComplete }) {
         </p>
         <div className="mt-4 flex max-w-full flex-wrap justify-center gap-1.5" aria-hidden="true">
           {Array.from({ length: TARGET }, (_, i) => (
-            <span key={i} className="h-2.5 w-3.5 rounded-full min-[390px]:w-4" style={{ background: i < squeezes ? '#EE93A8' : 'rgba(255,255,255,0.15)' }} />
+            <span key={i} className="h-2.5 w-3.5 rounded-full transition-transform duration-300 min-[390px]:w-4" style={{ background: i < squeezes ? '#EE93A8' : 'rgba(255,255,255,0.15)', transform: i < squeezes ? 'scale(1.25)' : 'scale(1)' }} />
           ))}
         </div>
       </div>
       {squeezes >= 3 && (
-        <button type="button" onClick={() => finish(squeezes)} className="min-h-[44px] w-full py-2 text-sm font-bold" style={{ color: '#C9C2E0' }}>
+        <button type="button" onClick={() => finish(squeezes)} className="alive-press min-h-[44px] w-full py-2 text-sm font-bold" style={{ color: '#C9C2E0' }}>
           That is enough squishing — finish here
         </button>
       )}
@@ -1369,7 +1438,6 @@ function ConstellationGame({ onBack, onComplete }) {
     }
   };
 
-  const points = shape.stars.slice(0, nextIdx).map(([x, y]) => `${x},${y}`).join(' ');
 
   return (
     <div>
@@ -1386,9 +1454,23 @@ function ConstellationGame({ onBack, onComplete }) {
       <div className="relative overflow-hidden" style={{ ...GLASS, height: 'clamp(300px, 58dvh, 380px)', background: 'linear-gradient(180deg,rgba(23,16,46,.9),rgba(36,20,71,.65))' }}>
         <Stars />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-          {nextIdx > 1 && (
-            <polyline points={points} fill="none" stroke="#F6C453" strokeWidth="0.7" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-          )}
+          {shape.stars.slice(1, nextIdx).map(([x2, y2], i) => {
+            const [x1, y1] = shape.stars[i];
+            return (
+              <path
+                key={`${round}-${i}`}
+                className="alive-draw-line"
+                d={`M ${x1} ${y1} L ${x2} ${y2}`}
+                pathLength={1}
+                fill="none"
+                stroke="#F6C453"
+                strokeWidth="0.7"
+                strokeLinecap="round"
+                opacity="0.95"
+                style={{ filter: 'drop-shadow(0 0 2px rgba(246,196,83,0.9))' }}
+              />
+            );
+          })}
         </svg>
         {shape.stars.map(([x, y], i) => {
           const lit = i < nextIdx;
@@ -1399,7 +1481,7 @@ function ConstellationGame({ onBack, onComplete }) {
               type="button"
               onClick={() => tap(i)}
               aria-label={lit ? `Star ${i + 1}, connected` : `Star ${i + 1}${isNext ? ', tap this one next' : ''}`}
-              className={`${isNext ? 'zeno-node-pulse ' : ''}absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-black transition active:scale-90`}
+              className="alive-press absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-black transition active:scale-90"
               style={{
                 left: `${x}%`, top: `${y}%`, width: 48, height: 48,
                 background: lit ? 'radial-gradient(circle at 38% 32%, #FFE9A8, #F6C453)' : 'rgba(255,255,255,0.09)',
@@ -1407,12 +1489,14 @@ function ConstellationGame({ onBack, onComplete }) {
                 color: lit ? '#3B1530' : '#FFFFFF', fontSize: 15,
               }}
             >
+              {lit && <AliveSparkles />}
+              {isNext && <span aria-hidden="true" className="alive-ring-pulse pointer-events-none rounded-full" style={{ position: 'absolute', inset: 0 }} />}
               {lit ? '★' : i + 1}
             </button>
           );
         })}
       </div>
-      <p className="mt-4 text-center text-sm font-bold" style={{ color: note ? '#F5C542' : '#C9C2E0' }} aria-live="polite">
+      <p key={`${round}-${nextIdx}-${note}`} className="alive-msg-pop mt-4 text-center text-sm font-bold" style={{ color: note ? '#F5C542' : '#C9C2E0' }} aria-live="polite">
         {note || (nextIdx >= shape.stars.length
           ? `${shape.name} complete!`
           : `${nextIdx} of ${shape.stars.length} stars connected`)}
@@ -1433,7 +1517,7 @@ export function GameLibrary({ onPick, completedIds = [], title = 'Pick a mission
   return (
     <div>
       <div className="mb-6 flex items-center gap-3 min-[390px]:gap-4">
-        <div className="zeno-bob w-14 shrink-0 min-[390px]:w-[72px]"><Astronaut size={72} /></div>
+        <div className="zeno-bob relative w-14 shrink-0 min-[390px]:w-[72px]"><AliveSparkles /><Astronaut size={72} /></div>
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-2xl font-black leading-tight" style={{ color: '#FFFFFF' }}>{title}</h2>
           <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>
@@ -1445,14 +1529,14 @@ export function GameLibrary({ onPick, completedIds = [], title = 'Pick a mission
         <section key={family} className="mb-7" aria-label={`${family} games`}>
           <p className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#9A92B8' }}>{family}</p>
           <p className="mb-3 mt-0.5 text-[13px] font-semibold" style={{ color: '#C9C2E0' }}>{FAMILY_BLURB[family]}</p>
-          <div className="grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
+          <div className="alive-stagger grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
             {GAME_CARDS.filter((g) => g.family === family).map((g, i) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => onPick?.(g.id)}
                 aria-label={`Play ${g.title}, ${g.mins} minute${g.mins === 1 ? '' : 's'}, plus ${g.xp} XP${done.has(g.id) ? ', completed before' : ''}`}
-                className="zeno-card-in relative min-w-0 overflow-hidden p-3.5 text-left transition active:scale-[0.97] min-[390px]:p-4"
+                className="alive-press alive-lift relative min-w-0 overflow-hidden p-3.5 text-left transition active:scale-[0.97] min-[390px]:p-4"
                 style={{ ...GLASS, animationDelay: `${i * 0.06}s`, minHeight: 44 }}
               >
                 <span aria-hidden="true" className="pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full" style={{ background: `${g.tint}26` }} />
@@ -1460,7 +1544,7 @@ export function GameLibrary({ onPick, completedIds = [], title = 'Pick a mission
                   className="relative mb-3 flex h-14 w-14 items-center justify-center rounded-3xl min-[390px]:h-16 min-[390px]:w-16"
                   style={{ background: `${g.tint}22`, border: `1px solid ${g.tint}55` }}
                 >
-                  <span className="block w-[42px] max-w-[84%] min-[390px]:w-12"><g.Art size={48} /></span>
+                  <span className="alive-face-bounce block w-[42px] max-w-[84%] min-[390px]:w-12"><g.Art size={48} /></span>
                 </span>
                 <span className="relative block break-words text-[15px] font-black leading-tight min-[390px]:text-base" style={{ color: '#FFFFFF' }}>{g.title}</span>
                 <span className="relative mt-1 block break-words text-xs font-semibold leading-relaxed" style={{ color: '#C9C2E0' }}>{g.desc}</span>
@@ -1532,7 +1616,7 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
       aria-label="Recovery missions"
     >
       <Stars />
-      <div className="relative mx-auto w-full max-w-md px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] min-[360px]:px-5">
+      <div className="alive-sheet relative mx-auto w-full max-w-md px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] min-[360px]:px-5">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-xs font-black uppercase tracking-[0.22em]" style={{ color: '#9A92B8' }}>
             Mission deck
@@ -1541,7 +1625,7 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
             type="button"
             onClick={onClose}
             aria-label="Close missions"
-            className="flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
+            className="alive-press flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
             style={{ ...GLASS, borderRadius: 999, color: '#FFFFFF' }}
           >
             <X size={19} />
@@ -1551,7 +1635,11 @@ export default function Games({ initialGame, onClose, onNavigate, onOpenChat, on
         {screen === 'picker' && <GameLibrary onPick={openGame} completedIds={completedIds} />}
         {GAME_COMPONENTS[screen] && (() => {
           const ActiveGame = GAME_COMPONENTS[screen];
-          return <ActiveGame key={runKey} onBack={backToPicker} onComplete={complete} />;
+          return (
+            <div key={`${screen}-${runKey}`} className="alive-msg-pop">
+              <ActiveGame onBack={backToPicker} onComplete={complete} />
+            </div>
+          );
         })()}
         {screen === 'complete' && result && (
           <MissionComplete

@@ -2,6 +2,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Copy, Check, Share2, ChevronLeft, ChevronRight, Sparkles, Star } from 'lucide-react';
 import { Astronaut, Planet, StarMascot, GuideMascot, Chest } from './Art';
 import { awardXP, levelForXP, MILESTONE_CHESTS } from '../../lib/zeno';
+import { SparkleBurst, CountUp } from './Alive';
+
+const SPARKLE_SPOTS = [[6, 10, 0], [88, 6, 0.3], [12, 82, 0.6], [92, 78, 0.15], [50, 2, 0.45]];
+function AliveSparkles() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {SPARKLE_SPOTS.map(([x, y, d], i) => (
+        <span key={i} className="alive-sparkle" style={{ '--x': `${x}%`, '--y': `${y}%`, '--d': `${d}s` }} />
+      ))}
+    </span>
+  );
+}
 
 /* Case-study extras: guided audio, illustrative stories, weekly report,
    share card, healing timeline, and in-concept loading/empty states.
@@ -25,7 +37,7 @@ const MUTED = '#C4BBDE';
 
 function Shell({ label, children, style }) {
   return (
-    <section className="zeno-card-in min-w-0 max-w-full p-4 min-[390px]:p-5" style={{ ...FONT, ...GLASS, color: INK, ...style }} aria-label={label}>
+    <section className="alive-msg-pop min-w-0 max-w-full p-4 min-[390px]:p-5" style={{ ...FONT, ...GLASS, color: INK, ...style }} aria-label={label}>
       {children}
     </section>
   );
@@ -40,7 +52,7 @@ export function ZenoSkeleton({ rows = 3, label = 'Loading your orbit…' }) {
         <span className="zeno-skeleton-star" aria-hidden="true" />
         <span className="min-w-0 break-words text-sm font-extrabold leading-snug" style={{ color: BODY }}>{label}</span>
       </div>
-      <div className="mt-4 space-y-3" aria-hidden="true">
+      <div className="alive-stagger mt-4 space-y-3" aria-hidden="true">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="zeno-skeleton" style={{ height: i === 0 ? 72 : 52, width: `${100 - i * 9}%` }} />
         ))}
@@ -52,14 +64,14 @@ export function ZenoSkeleton({ rows = 3, label = 'Loading your orbit…' }) {
 export function ZenoEmpty({ title = 'Nothing in this orbit yet', body, actionLabel, onAction }) {
   return (
     <div className="flex flex-col items-center px-4 py-6 text-center" style={FONT}>
-      <div className="zeno-float"><GuideMascot size={76} pose="sleep" /></div>
+      <div className="zeno-float relative"><AliveSparkles /><GuideMascot size={76} pose="sleep" /></div>
       <p className="mt-3 max-w-full break-words text-base font-black leading-tight" style={{ color: INK }}>{title}</p>
       {body && <p className="mt-1 w-full max-w-xs break-words text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>}
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 flex min-h-[48px] max-w-full items-center justify-center break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift mt-4 flex min-h-[48px] max-w-full items-center justify-center break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           {actionLabel}
@@ -72,14 +84,14 @@ export function ZenoEmpty({ title = 'Nothing in this orbit yet', body, actionLab
 export function ZenoError({ title = 'A little space static', body = 'Something did not load. Your progress is safe — try again in a moment.', onRetry }) {
   return (
     <div className="flex flex-col items-center px-4 py-6 text-center" style={FONT} role="alert">
-      <div className="zeno-bob"><Astronaut size={76} /></div>
+      <div className="zeno-bob relative"><AliveSparkles /><Astronaut size={76} /></div>
       <p className="mt-3 text-base font-black" style={{ color: INK }}>{title}</p>
       <p className="mt-1 w-full max-w-xs break-words text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 flex min-h-[48px] max-w-full items-center justify-center gap-2 break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift mt-4 flex min-h-[48px] max-w-full items-center justify-center gap-2 break-words px-5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           <RotateCcw size={16} /> Try again
@@ -212,7 +224,8 @@ export function GuidedAudio({
   return (
     <Shell label={title}>
       <div className="flex items-start gap-3 min-[390px]:gap-4">
-        <div className={`${playing ? 'zeno-breathe' : 'zeno-float'} w-14 shrink-0 min-[390px]:w-[72px]`}>
+        <div className={`${playing ? 'zeno-breathe' : 'zeno-float'} relative w-14 shrink-0 min-[390px]:w-[72px]`}>
+          <AliveSparkles />
           <Planet size={72} />
         </div>
         <div className="min-w-0 flex-1">
@@ -228,9 +241,10 @@ export function GuidedAudio({
           onClick={toggle}
           aria-label={finished ? `Replay ${title}` : playing ? `Pause ${title}` : `Play ${title}`}
           aria-pressed={playing}
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition active:scale-95"
+          className="alive-press relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition active:scale-95"
           style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', boxShadow: '0 12px 28px rgba(238,147,168,.35)' }}
         >
+          {playing && <span aria-hidden="true" className="alive-ring-pulse pointer-events-none rounded-full" style={{ position: 'absolute', inset: 0 }} />}
           {finished ? <RotateCcw size={22} /> : playing ? <Pause size={22} /> : <Play size={22} />}
         </button>
         <div className="min-w-0 flex-1">
@@ -256,7 +270,7 @@ export function GuidedAudio({
           type="button"
           onClick={() => { const next = !muted; setMuted(next); if (next) stopAudio(); else if (playing) startAudio(true); }}
           aria-pressed={muted}
-          className="min-h-[44px] shrink-0 break-words rounded-full px-2.5 py-2 text-center text-[11px] font-extrabold leading-tight transition active:scale-95 min-[390px]:px-3 min-[390px]:text-xs"
+          className="alive-press min-h-[44px] shrink-0 break-words rounded-full px-2.5 py-2 text-center text-[11px] font-extrabold leading-tight transition active:scale-95 min-[390px]:px-3 min-[390px]:text-xs"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', color: BODY }}
         >
           {muted ? 'Tones off' : 'Tones on'}
@@ -269,14 +283,14 @@ export function GuidedAudio({
         role="progressbar" aria-valuemin={0} aria-valuemax={durationSec} aria-valuenow={Math.floor(elapsed)}
         aria-label={`${title} progress`}
       >
-        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#67D7E8,#EE93A8)' }} />
+        <div className="alive-progress-fill h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#67D7E8,#EE93A8)' }} />
       </div>
 
-      <div className="mt-4 space-y-1.5" aria-label="Read-along transcript">
+      <div className="alive-stagger mt-4 space-y-1.5" aria-label="Read-along transcript">
         {lines.map((line, i) => (
           <p
             key={i}
-            className="break-words rounded-2xl px-3.5 py-2 text-sm font-semibold leading-relaxed transition-all [overflow-wrap:anywhere]"
+            className={`${i === activeLine && (playing || elapsed > 0) ? 'alive-msg-pop ' : ''}break-words rounded-2xl px-3.5 py-2 text-sm font-semibold leading-relaxed transition-all [overflow-wrap:anywhere]`}
             style={i === activeLine && (playing || elapsed > 0)
               ? { background: 'rgba(103,215,232,0.14)', border: '1px solid rgba(103,215,232,0.4)', color: INK }
               : { color: i < activeLine ? BODY : MUTED, border: '1px solid transparent' }}
@@ -288,7 +302,8 @@ export function GuidedAudio({
       </div>
 
       {finished && (
-        <p className="zeno-pop mt-4 flex items-center justify-center gap-2 text-sm font-black" style={{ color: '#F6C453' }} role="status">
+        <p className="alive-msg-pop relative mt-4 flex items-center justify-center gap-2 text-sm font-black" style={{ color: '#F6C453' }} role="status">
+          <SparkleBurst />
           <Sparkles size={17} /> Lesson complete{xp > 0 ? ` · +${xp} XP` : ''} — nice flying.
         </p>
       )}
@@ -345,9 +360,9 @@ export function StoryCards({ stories = DEFAULT_STORIES, onRead }) {
         </span>
       </div>
 
-      <div key={idx} className="zeno-card-in mt-4">
+      <div key={idx} className="alive-msg-pop mt-4">
         <div className="flex items-center gap-3">
-          <div className="zeno-float w-11 shrink-0 min-[390px]:w-[52px]"><StarMascot size={52} /></div>
+          <div className="zeno-float relative w-11 shrink-0 min-[390px]:w-[52px]"><AliveSparkles /><StarMascot size={52} /></div>
           <div className="min-w-0 flex-1">
             <h3 className="break-words text-lg font-black leading-tight [overflow-wrap:anywhere]">{story.title}</h3>
             <p className="break-words text-xs font-bold leading-snug" style={{ color: MUTED }}>
@@ -365,19 +380,19 @@ export function StoryCards({ stories = DEFAULT_STORIES, onRead }) {
       <div className="mt-5 flex items-center justify-between">
         <button
           type="button" onClick={() => go(idx - 1)} aria-label="Previous story"
-          className="flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
+          className="alive-press flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', color: INK }}
         >
           <ChevronLeft size={19} />
         </button>
         <div className="flex min-w-0 flex-1 flex-wrap justify-center gap-1.5 px-2" aria-hidden="true">
           {list.map((_, i) => (
-            <span key={i} className="h-2 rounded-full transition-all" style={{ width: i === idx ? 22 : 8, background: i === idx ? '#F2A9B8' : 'rgba(255,255,255,0.25)' }} />
+            <span key={i} className="h-2 rounded-full transition-all duration-500" style={{ width: i === idx ? 22 : 8, background: i === idx ? '#F2A9B8' : 'rgba(255,255,255,0.25)', transform: i === idx ? 'scale(1.2)' : 'scale(1)' }} />
           ))}
         </div>
         <button
           type="button" onClick={() => go(idx + 1)} aria-label="Next story"
-          className="flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
+          className="alive-press flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', color: INK }}
         >
           <ChevronRight size={19} />
@@ -438,7 +453,7 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
           <p className="break-words text-[11px] font-black uppercase leading-snug tracking-[0.2em]" style={{ color: '#67D7E8' }}>Weekly report</p>
           <h3 className="mt-1 text-xl font-black leading-tight">Your week in orbit</h3>
         </div>
-        <div className="zeno-float w-11 shrink-0 min-[390px]:w-[54px]"><Astronaut size={54} /></div>
+        <div className="zeno-float relative w-11 shrink-0 min-[390px]:w-[54px]"><AliveSparkles /><Astronaut size={54} /></div>
       </div>
 
       {weekCount === 0 ? (
@@ -448,7 +463,7 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
         />
       ) : (
         <>
-          <div className="mt-5 flex items-end justify-between gap-2" role="img"
+          <div className="alive-stagger mt-5 flex items-end justify-between gap-2" role="img"
             aria-label={`Daily average pull this week: ${bars.map((b) => b.avg === null ? 'no check-in' : `${b.avg.toFixed(1)} of 10`).join(', ')}`}>
             {bars.map((b, i) => (
               <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
@@ -457,7 +472,7 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
                 </span>
                 <div className="flex w-full items-end justify-center" style={{ height: 76 }}>
                   <div
-                    className="w-6 rounded-t-xl transition-all duration-500"
+                    className="alive-progress-fill w-6 rounded-t-xl transition-all duration-500"
                     style={{
                       height: b.avg === null ? 6 : Math.max(10, (b.avg / 10) * 76),
                       background: b.avg === null
@@ -479,14 +494,14 @@ export function WeeklyReport({ checkins = [], xp = 0, lessons = 0, triggers, day
         </>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
+      <div className="alive-stagger mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
         {[
           [`${weekCount}`, 'check-ins this week'],
           [avgPull === null ? '—' : `${avgPull}/10`, 'average pull'],
           [`${lessonCount}`, 'lessons & missions done'],
           [`Lv ${level.level} · ${Number(xp) || 0} XP`, `${level.pct}% to next level`],
         ].map(([big, small]) => (
-          <div key={small} className="min-w-0 break-words p-3 text-center min-[390px]:p-3.5" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20 }}>
+          <div key={small} className="alive-lift min-w-0 break-words p-3 text-center min-[390px]:p-3.5" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 20 }}>
             <p className="break-words text-base font-black leading-tight min-[390px]:text-lg">{big}</p>
             <p className="mt-0.5 text-[11px] font-bold" style={{ color: MUTED }}>{small}</p>
           </div>
@@ -546,19 +561,20 @@ export function ShareCard({ name, days = 0, xp = 0, level, message, onShare }) {
           border: '1px solid rgba(255,255,255,0.2)',
         }}
       >
+        <AliveSparkles />
         <span aria-hidden="true" className="pointer-events-none absolute inset-0">
           {[[8, 18], [88, 12], [16, 78], [92, 70], [50, 8], [70, 88]].map(([x, y], i) => (
             <span key={i} className="zeno-twinkle absolute rounded-full" style={{ left: `${x}%`, top: `${y}%`, width: 3, height: 3, background: i % 2 ? '#F6C453' : '#fff', animationDelay: `${i * 0.4}s` }} />
           ))}
         </span>
         <div className="relative flex flex-col items-center">
-          <div className="zeno-bob w-[72px] max-w-full min-[390px]:w-[84px]"><Astronaut size={84} /></div>
+          <div className="zeno-bob relative w-[72px] max-w-full min-[390px]:w-[84px]"><AliveSparkles /><Astronaut size={84} /></div>
           <p className="mt-2 text-[11px] font-black uppercase tracking-[0.22em]" style={{ color: '#A8E9F2' }}>RecoverWell</p>
           <p className="mt-1 break-words text-[28px] font-black leading-tight min-[390px]:text-3xl">
-            {days} {days === 1 ? 'day' : 'days'} in orbit
+            <CountUp value={days} /> {days === 1 ? 'day' : 'days'} in orbit
           </p>
           <p className="mt-1 max-w-full break-words text-sm font-bold leading-snug [overflow-wrap:anywhere]" style={{ color: BODY }}>
-            {name ? `${name} · ` : ''}Level {lvl} · {xp} XP
+            {name ? `${name} · ` : ''}Level {lvl} · <CountUp value={xp} /> XP
           </p>
           <p className="mt-2 max-w-xs text-sm font-semibold leading-relaxed" style={{ color: BODY }}>
             One small orbit at a time — and every single one counts.
@@ -568,17 +584,17 @@ export function ShareCard({ name, days = 0, xp = 0, level, message, onShare }) {
       <div className="mt-4 grid grid-cols-2 gap-2.5 min-[390px]:gap-3">
         <button
           type="button" onClick={share}
-          className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={CTA}
         >
           <Share2 size={17} /> Share
         </button>
         <button
           type="button" onClick={copy} aria-live="polite"
-          className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
+          className="alive-press alive-lift flex min-h-[52px] min-w-0 items-center justify-center gap-2 break-words px-2.5 py-2.5 text-center text-sm font-extrabold leading-tight transition active:scale-[0.98]"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 24, color: INK }}
         >
-          {copied ? <><Check size={17} style={{ color: '#5ED6A5' }} /> Copied!</> : <><Copy size={17} /> Copy text</>}
+          {copied ? <><span className="alive-face-bounce inline-flex"><Check size={17} style={{ color: '#5ED6A5' }} /></span> Copied!</> : <><Copy size={17} /> Copy text</>}
         </button>
       </div>
       <p className="mt-3 text-center text-[11px] font-semibold" style={{ color: MUTED }}>
@@ -611,7 +627,8 @@ export function HealingTimeline({ days = 0, milestones = MILESTONE_CHESTS }) {
               : 'Every milestone chest reached. Legend status, honestly earned.'}
           </p>
         </div>
-        <div className={`${next ? 'zeno-float' : 'zeno-coin'} w-[52px] shrink-0 min-[390px]:w-16`}>
+        <div className={`${next ? 'zeno-float' : 'alive-coin-spin'} relative w-[52px] shrink-0 min-[390px]:w-16`}>
+          <AliveSparkles />
           <Chest size={64} locked={Boolean(next)} />
         </div>
       </div>
@@ -619,10 +636,10 @@ export function HealingTimeline({ days = 0, milestones = MILESTONE_CHESTS }) {
       <div className="mt-5 h-2.5 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }}
         role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
         aria-label={next ? `${pct}% of the way to the ${next} day milestone` : 'All milestones reached'}>
-        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#F5C542,#EE93A8)' }} />
+        <div className="alive-progress-fill h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#F5C542,#EE93A8)' }} />
       </div>
 
-      <ol className="relative mt-6 space-y-0" aria-label="Milestones">
+      <ol className="alive-stagger relative mt-6 space-y-0" aria-label="Milestones">
         {list.map((m, i) => {
           const reached = safeDays >= m;
           const isNext = m === next;
@@ -633,14 +650,16 @@ export function HealingTimeline({ days = 0, milestones = MILESTONE_CHESTS }) {
                   style={{ background: reached ? 'linear-gradient(180deg,#F6C453,rgba(246,196,83,.25))' : 'rgba(255,255,255,0.14)' }} />
               )}
               <span
-                className={`${isNext ? 'zeno-node-pulse ' : ''}relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full`}
+                className={`${isNext ? 'alive-ring-pulse ' : ''}alive-count-pop relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full`}
                 style={{
+                  animationDelay: `${i * 0.18}s`,
                   background: reached ? 'radial-gradient(circle at 35% 30%, #FFE9A8, #F6C453)' : 'rgba(255,255,255,0.07)',
                   border: `2px solid ${reached ? '#F6C453' : isNext ? '#FFFFFF' : 'rgba(255,255,255,0.2)'}`,
                   color: reached ? '#3B1530' : MUTED,
                 }}
                 aria-hidden="true"
               >
+                {reached && <AliveSparkles />}
                 <Star size={18} fill={reached ? '#3B1530' : 'none'} />
               </span>
               <span className="min-w-0 flex-1">

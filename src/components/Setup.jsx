@@ -129,7 +129,7 @@ export default function Setup({ onComplete }) {
                       key={s}
                       aria-pressed={isSelected}
                       onClick={() => setForm(f => ({ ...f, substance: toggleSubstance(f.substance, s) }))}
-                      className={`flex items-center justify-between gap-2 text-left min-h-[52px] px-4 sm:px-5 py-3 rounded-full border transition-all active:scale-[0.98] ${
+                      className={`flex items-center justify-between gap-2 text-left min-h-[52px] px-4 sm:px-5 py-3 rounded-full border transition-all alive-press ${
                         isSelected
                           ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold shadow-[0_0_16px_rgba(103,215,232,.4)]'
                           : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
@@ -203,7 +203,7 @@ export default function Setup({ onComplete }) {
                 <button
                   key={g.id}
                   onClick={() => toggleGoal(g.id)}
-                  className={`flex items-center justify-between gap-2 text-left min-h-[52px] px-4 sm:px-5 py-3 rounded-full border transition-all active:scale-[0.98] ${
+                  className={`flex items-center justify-between gap-2 text-left min-h-[52px] px-4 sm:px-5 py-3 rounded-full border transition-all alive-press ${
                     form.goals.includes(g.id)
                       ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold shadow-[0_0_16px_rgba(103,215,232,.4)]'
                       : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
@@ -222,7 +222,7 @@ export default function Setup({ onComplete }) {
           {step > 0 && (
             <button
               onClick={() => setStep(s => s - 1)}
-              className="flex items-center justify-center gap-2 min-h-[52px] px-4 sm:px-5 py-3 rounded-full bg-gray-800 border border-gray-700 text-gray-200 font-bold hover:border-cyan-400/60 transition-all active:scale-95"
+              className="flex items-center justify-center gap-2 min-h-[52px] px-4 sm:px-5 py-3 rounded-full bg-gray-800 border border-gray-700 text-gray-200 font-bold hover:border-cyan-400/60 transition-all alive-press"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
@@ -231,7 +231,7 @@ export default function Setup({ onComplete }) {
           <button
             onClick={step === steps.length - 1 ? handleFinish : () => setStep(s => s + 1)}
             disabled={!canProceed()}
-            className={`flex-1 min-w-[10rem] flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded-full font-extrabold transition-all active:scale-[0.98] ${
+            className={`flex-1 min-w-[10rem] flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded-full font-extrabold transition-all alive-press ${
               canProceed()
                 ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
                 : 'bg-gray-800 text-gray-400 cursor-not-allowed'

@@ -156,7 +156,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
         <button
           onClick={() => setComposing(true)}
           aria-label="Share a transmission with the crew"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all hover:brightness-110 active:scale-95"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all hover:brightness-110 alive-press"
           style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', boxShadow: '0 6px 20px rgba(238,147,168,0.4)' }}
         >
           <Plus className="w-6 h-6" strokeWidth={3} />
@@ -172,7 +172,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
       <button
         onClick={() => setBurningDesire(true)}
         aria-expanded={burningDesire}
-        className="w-full min-h-[64px] flex items-center gap-3 rounded-[24px] px-4 py-3 transition-all hover:brightness-110 active:scale-[0.98]"
+        className="w-full min-h-[64px] flex items-center gap-3 rounded-[24px] px-4 py-3 transition-all hover:brightness-110 alive-press"
         style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 8px 26px rgba(245,197,66,0.35)' }}
       >
         <LifeBuoy className="w-6 h-6 shrink-0" />
@@ -252,7 +252,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
           <button
             onClick={submitPost}
             disabled={!postText.trim()}
-            className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2.5 rounded-[24px] font-extrabold text-sm transition-all active:scale-[0.98] ${
+            className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2.5 rounded-[24px] font-extrabold text-sm transition-all alive-press ${
               postText.trim() ? 'hover:brightness-110' : 'bg-white/10 text-[#C9C2E0] cursor-not-allowed'
             }`}
             style={postText.trim() ? { background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' } : undefined}
@@ -323,7 +323,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
                   onClick={() => toggleLike(post.id)}
                   aria-pressed={liked}
                   aria-label={`${liked ? 'Remove support from' : 'Send support to'} ${post.author}'s post`}
-                  className={`flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold transition-all active:scale-95 ${liked ? 'bg-[#F2A9B8]/15 text-[#F2A9B8]' : 'text-[#A79BCB] hover:bg-white/10 hover:text-[#F2A9B8]'}`}
+                  className={`flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold transition-all alive-press ${liked ? 'bg-[#F2A9B8]/15 text-[#F2A9B8]' : 'text-[#A79BCB] hover:bg-white/10 hover:text-[#F2A9B8]'}`}
                 >
                   <Heart className="w-4 h-4" fill={liked ? 'currentColor' : 'none'} />
                   <span>{post.likes + (liked ? 1 : 0)}</span>
@@ -331,7 +331,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
                 <button
                   onClick={() => { setPostTag('support'); setComposing(true); }}
                   aria-label={`Reply with support to ${post.author}`}
-                  className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold text-[#A79BCB] transition-all hover:bg-white/10 hover:text-[#67D7E8] active:scale-95"
+                  className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold text-[#A79BCB] transition-all hover:bg-white/10 hover:text-[#67D7E8] alive-press"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>{post.comments} · Reply</span>
@@ -346,7 +346,7 @@ export default function Community({ userData, onUpdateUser, onNavigate }) {
         <div className="flex flex-col items-center gap-2 py-10 text-center">
           <UFO size={92} className="zeno-bob" />
           <p className="text-[#C9C2E0] text-sm font-semibold">Quiet sector — no transmissions with this tag yet.</p>
-          <button onClick={() => setComposing(true)} className="min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold transition-all hover:brightness-110 active:scale-95"
+          <button onClick={() => setComposing(true)} className="min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold transition-all hover:brightness-110 alive-press"
             style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Send the first one</button>
         </div>
       )}

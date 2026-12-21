@@ -32,10 +32,12 @@ function Face({ cx = 100, cy = 100, gap = 17, eye = '#3B1530', cheek = '#F2A9B8'
     <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
       <ellipse cx={-gap - 12} cy={9} rx="9" ry="6" fill={cheek} opacity="0.75" />
       <ellipse cx={gap + 12} cy={9} rx="9" ry="6" fill={cheek} opacity="0.75" />
-      <circle cx={-gap} cy={-2} r="4.6" fill={eye} />
-      <circle cx={gap} cy={-2} r="4.6" fill={eye} />
-      <circle cx={-gap + 1.6} cy={-3.8} r="1.5" fill="#fff" />
-      <circle cx={gap + 1.6} cy={-3.8} r="1.5" fill="#fff" />
+      <g className="alive-blink">
+        <circle cx={-gap} cy={-2} r="4.6" fill={eye} />
+        <circle cx={gap} cy={-2} r="4.6" fill={eye} />
+        <circle cx={-gap + 1.6} cy={-3.8} r="1.5" fill="#fff" />
+        <circle cx={gap + 1.6} cy={-3.8} r="1.5" fill="#fff" />
+      </g>
       <path d="M -7 7 Q 0 14 7 7" fill="none" stroke={eye} strokeWidth="3.4" strokeLinecap="round" />
     </g>
   );
@@ -47,6 +49,8 @@ function Sparkles({ points = [[28, 42, 7], [172, 58, 6], [160, 140, 5]] }) {
       {points.map(([x, y, r], i) => (
         <path
           key={i}
+          className="alive-blink"
+          style={{ animationDelay: `${i * 0.45}s` }}
           d={`M ${x} ${y - r} Q ${x + r * 0.22} ${y - r * 0.22} ${x + r} ${y} Q ${x + r * 0.22} ${y + r * 0.22} ${x} ${y + r} Q ${x - r * 0.22} ${y + r * 0.22} ${x - r} ${y} Q ${x - r * 0.22} ${y - r * 0.22} ${x} ${y - r} Z`}
           opacity={0.9 - i * 0.15}
         />
@@ -85,16 +89,18 @@ export function Astronaut({ size = 160, className, style }) {
       <ellipse cx="120" cy="178" rx="17" ry="9" fill="#67D7E8" />
       {/* arms */}
       <path d="M62 104 Q34 112 30 138" fill="none" stroke="#EDE9FB" strokeWidth="21" strokeLinecap="round" />
-      <path d="M138 100 Q164 84 160 58" fill="none" stroke="#EDE9FB" strokeWidth="21" strokeLinecap="round" />
+      <g className="alive-wave-arm">
+        <path d="M138 100 Q164 84 160 58" fill="none" stroke="#EDE9FB" strokeWidth="21" strokeLinecap="round" />
+        <circle cx="160" cy="54" r="12" fill="#F7C8C8" />
+      </g>
       <circle cx="30" cy="141" r="12" fill="#F7C8C8" />
-      <circle cx="160" cy="54" r="12" fill="#F7C8C8" />
       {/* chubby suit body */}
       <rect x="56" y="88" width="88" height="70" rx="34" fill={`url(#${id}-suit)`} />
       <rect x="56" y="128" width="88" height="10" fill="#C9C2E0" opacity="0.55" />
       {/* chest panel */}
       <rect x="80" y="104" width="40" height="30" rx="11" fill="#241447" />
-      <circle cx="91" cy="115" r="4.5" fill="#67D7E8" />
-      <circle cx="104" cy="115" r="4.5" fill="#F5C542" />
+      <circle cx="91" cy="115" r="4.5" fill="#67D7E8" className="alive-blink" />
+      <circle cx="104" cy="115" r="4.5" fill="#F5C542" className="alive-blink" style={{ animationDelay: '0.5s' }} />
       <circle cx="91" cy="126" r="4.5" fill="#EE93A8" />
       <rect x="101" y="122" width="12" height="7" rx="3.5" fill="#9A92B8" />
       {/* helmet */}
@@ -130,9 +136,12 @@ export function Rocket({ size = 160, className, style }) {
         </radialGradient>
       </defs>
       <Sparkles points={[[26, 66, 7], [174, 44, 6], [166, 122, 5], [34, 140, 5]]} />
+      <g className="alive-face-bounce">
       {/* flame */}
-      <path d="M84 152 Q100 196 116 152 Q108 162 100 160 Q92 162 84 152Z" fill={`url(#${id}-flame)`} />
-      <path d="M92 154 Q100 178 108 154 Q100 160 92 154Z" fill="#FFF3C4" />
+      <g className="alive-flame">
+        <path d="M84 152 Q100 196 116 152 Q108 162 100 160 Q92 162 84 152Z" fill={`url(#${id}-flame)`} />
+        <path d="M92 154 Q100 178 108 154 Q100 160 92 154Z" fill="#FFF3C4" />
+      </g>
       {/* fins */}
       <path d="M66 108 Q38 128 40 160 Q58 152 70 140Z" fill="#EE93A8" />
       <path d="M134 108 Q162 128 160 160 Q142 152 130 140Z" fill="#EE93A8" />
@@ -145,11 +154,14 @@ export function Rocket({ size = 160, className, style }) {
       <circle cx="100" cy="100" r="19" fill={`url(#${id}-glass)`} />
       <circle cx="100" cy="104" r="11" fill="#FFE3C9" />
       <path d="M89 100 Q92 90 100 90 Q108 90 111 100 Q104 94 100 95 Q96 94 89 100Z" fill="#5B3A8E" />
-      <circle cx="96" cy="105" r="1.8" fill="#3B1530" />
-      <circle cx="104" cy="105" r="1.8" fill="#3B1530" />
+      <g className="alive-blink">
+        <circle cx="96" cy="105" r="1.8" fill="#3B1530" />
+        <circle cx="104" cy="105" r="1.8" fill="#3B1530" />
+      </g>
       <path d="M96.5 109 Q100 112 103.5 109" fill="none" stroke="#3B1530" strokeWidth="1.8" strokeLinecap="round" />
       <ellipse cx="91" cy="90" rx="7" ry="4" fill="#fff" opacity="0.65" transform="rotate(-24 91 90)" />
       <rect x="76" y="142" width="48" height="12" rx="6" fill="#67D7E8" />
+      </g>
     </Svg>
   );
 }
@@ -171,17 +183,21 @@ export function RobotCompanion({ size = 140, className, style }) {
       <ellipse cx="100" cy="186" rx="42" ry="8" fill="#000" opacity="0.22" />
       <Sparkles points={[[26, 70, 6], [176, 88, 5]]} />
       {/* antenna */}
-      <path d="M100 34 Q100 20 112 16" fill="none" stroke="#9A92B8" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="116" cy="15" r="9" fill="#F5C542" />
-      <circle cx="113" cy="12" r="3" fill="#FFF3C4" />
+      <g className="alive-antenna">
+        <path d="M100 34 Q100 20 112 16" fill="none" stroke="#9A92B8" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="116" cy="15" r="9" fill="#F5C542" />
+        <circle cx="113" cy="12" r="3" fill="#FFF3C4" />
+      </g>
       {/* ears */}
       <rect x="34" y="74" width="16" height="34" rx="8" fill="#67D7E8" />
       <rect x="150" y="74" width="16" height="34" rx="8" fill="#67D7E8" />
       {/* arms + feet */}
       <path d="M58 128 Q34 134 32 154" fill="none" stroke="#EDE9FB" strokeWidth="17" strokeLinecap="round" />
-      <path d="M142 124 Q166 112 162 92" fill="none" stroke="#EDE9FB" strokeWidth="17" strokeLinecap="round" />
+      <g className="alive-wave-arm">
+        <path d="M142 124 Q166 112 162 92" fill="none" stroke="#EDE9FB" strokeWidth="17" strokeLinecap="round" />
+        <circle cx="162" cy="88" r="10" fill="#EE93A8" />
+      </g>
       <circle cx="32" cy="157" r="10" fill="#EE93A8" />
-      <circle cx="162" cy="88" r="10" fill="#EE93A8" />
       <ellipse cx="78" cy="180" rx="18" ry="9" fill="#F5C542" />
       <ellipse cx="122" cy="180" rx="18" ry="9" fill="#F5C542" />
       {/* body */}
@@ -191,16 +207,20 @@ export function RobotCompanion({ size = 140, className, style }) {
       <circle cx="74" cy="158" r="4" fill="#67D7E8" />
       <circle cx="126" cy="158" r="4" fill="#67D7E8" />
       {/* head */}
+      <g className="alive-wiggle">
       <rect x="42" y="34" width="116" height="92" rx="42" fill={`url(#${id}-shell)`} />
       <rect x="56" y="48" width="88" height="64" rx="30" fill={`url(#${id}-screen)`} />
-      <circle cx="82" cy="76" r="7" fill="#67D7E8" />
-      <circle cx="118" cy="76" r="7" fill="#67D7E8" />
-      <circle cx="84.5" cy="73.5" r="2.4" fill="#fff" />
-      <circle cx="120.5" cy="73.5" r="2.4" fill="#fff" />
+      <g className="alive-blink">
+        <circle cx="82" cy="76" r="7" fill="#67D7E8" />
+        <circle cx="118" cy="76" r="7" fill="#67D7E8" />
+        <circle cx="84.5" cy="73.5" r="2.4" fill="#fff" />
+        <circle cx="120.5" cy="73.5" r="2.4" fill="#fff" />
+      </g>
       <path d="M90 92 Q100 100 110 92" fill="none" stroke="#67D7E8" strokeWidth="4" strokeLinecap="round" />
       <ellipse cx="70" cy="90" rx="7" ry="4.5" fill="#EE93A8" opacity="0.8" />
       <ellipse cx="130" cy="90" rx="7" ry="4.5" fill="#EE93A8" opacity="0.8" />
       <ellipse cx="72" cy="46" rx="16" ry="6" fill="#fff" opacity="0.55" transform="rotate(-10 72 46)" />
+      </g>
     </Svg>
   );
 }
@@ -224,7 +244,7 @@ export function StarMascot({ size = 140, className, style, pose = 'wave' }) {
       {pose === 'cheer' ? (
         <>
           <path d="M52 112 Q28 96 26 72" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
-          <path d="M148 112 Q172 96 174 72" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 112 Q172 96 174 72" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" className="alive-wave-arm" />
         </>
       ) : pose === 'point' ? (
         <>
@@ -239,10 +259,10 @@ export function StarMascot({ size = 140, className, style, pose = 'wave' }) {
       ) : (
         <>
           <path d="M52 118 Q30 124 28 142" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
-          <path d="M148 112 Q170 100 168 82" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 112 Q170 100 168 82" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" className="alive-wave-arm" />
         </>
       )}
-      <path d={STAR_PATH} fill={`url(#${id}-star)`} stroke="#EFA93C" strokeWidth="4" strokeLinejoin="round" />
+      <path d={STAR_PATH} fill={`url(#${id}-star)`} stroke="#EFA93C" strokeWidth="4" strokeLinejoin="round" className={pose === 'sleep' ? undefined : 'alive-face-bounce'} />
       <ellipse cx="76" cy="66" rx="15" ry="9" fill="#fff" opacity="0.45" transform="rotate(-24 76 66)" />
       {pose === 'sleep' ? (
         <g>
@@ -301,7 +321,7 @@ export function Planet({ size = 140, color = '#67D7E8', className, style }) {
       </defs>
       <Sparkles points={[[24, 40, 6], [178, 34, 5], [168, 166, 6]]} />
       {/* ring behind */}
-      <ellipse cx="100" cy="112" rx="88" ry="24" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="13" opacity="0.9" transform="rotate(-12 100 112)" />
+      <ellipse cx="100" cy="112" rx="88" ry="24" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="13" opacity="0.9" transform="rotate(-12 100 112)" className="alive-wiggle" />
       <circle cx="100" cy="100" r="56" fill={`url(#${id}-ball)`} />
       <g clipPath={`url(#${id}-clip)`}>
         <path d="M40 84 Q100 66 160 84 L160 100 Q100 82 40 100Z" fill="#fff" opacity="0.28" />
@@ -309,10 +329,10 @@ export function Planet({ size = 140, color = '#67D7E8', className, style }) {
         <circle cx="72" cy="70" r="9" fill="#241447" opacity="0.14" />
         <circle cx="128" cy="132" r="12" fill="#241447" opacity="0.14" />
         <circle cx="136" cy="76" r="6" fill="#fff" opacity="0.35" />
-        <ellipse cx="76" cy="62" rx="18" ry="10" fill="#fff" opacity="0.5" transform="rotate(-22 76 62)" />
+        <ellipse cx="76" cy="62" rx="18" ry="10" fill="#fff" opacity="0.5" transform="rotate(-22 76 62)" className="alive-planet-shine" />
       </g>
       {/* ring in front (lower arc only) */}
-      <path d="M18 128 Q100 168 182 92" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="13" strokeLinecap="round" transform="rotate(-4 100 112)" opacity="0.95" />
+      <path d="M18 128 Q100 168 182 92" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="13" strokeLinecap="round" transform="rotate(-4 100 112)" opacity="0.95" className="alive-planet-shine" />
       <Face cx={100} cy={104} gap={15} />
     </Svg>
   );
@@ -321,7 +341,7 @@ export function Planet({ size = 140, color = '#67D7E8', className, style }) {
 export function Chest({ size = 140, locked = true, className, style }) {
   const id = uid();
   return (
-    <Svg size={size} className={className} style={style}>
+    <Svg size={size} className={`${className || ''}${locked ? '' : ' alive-chest-wiggle'}`} style={style}>
       <defs>
         <linearGradient id={`${id}-wood`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#B07CC6" />
@@ -389,7 +409,7 @@ export function Chest({ size = 140, locked = true, className, style }) {
 export function UFO({ size = 160, className, style }) {
   const id = uid();
   return (
-    <Svg size={size} className={className} style={style}>
+    <Svg size={size} className={`${className || ''} alive-ufo-drift`} style={style}>
       <defs>
         <linearGradient id={`${id}-saucer`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#EDE9FB" />
@@ -412,10 +432,12 @@ export function UFO({ size = 160, className, style }) {
       <ellipse cx="100" cy="76" rx="24" ry="27" fill="#8FE3B0" />
       <path d="M100 50 Q96 36 84 32" fill="none" stroke="#5FBF83" strokeWidth="5" strokeLinecap="round" />
       <path d="M100 50 Q104 36 116 32" fill="none" stroke="#5FBF83" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="82" cy="31" r="6" fill="#F5C542" />
-      <circle cx="118" cy="31" r="6" fill="#F5C542" />
-      <ellipse cx="90" cy="76" rx="5.5" ry="8" fill="#241447" transform="rotate(-14 90 76)" />
-      <ellipse cx="110" cy="76" rx="5.5" ry="8" fill="#241447" transform="rotate(14 110 76)" />
+      <circle cx="82" cy="31" r="6" fill="#F5C542" className="alive-antenna" />
+      <circle cx="118" cy="31" r="6" fill="#F5C542" className="alive-antenna" style={{ animationDelay: '0.4s' }} />
+      <g className="alive-blink">
+        <ellipse cx="90" cy="76" rx="5.5" ry="8" fill="#241447" transform="rotate(-14 90 76)" />
+        <ellipse cx="110" cy="76" rx="5.5" ry="8" fill="#241447" transform="rotate(14 110 76)" />
+      </g>
       <circle cx="88.5" cy="72" r="1.8" fill="#fff" />
       <circle cx="111.5" cy="72" r="1.8" fill="#fff" />
       <path d="M94 90 Q100 95 106 90" fill="none" stroke="#241447" strokeWidth="3" strokeLinecap="round" />
@@ -428,10 +450,10 @@ export function UFO({ size = 160, className, style }) {
       <ellipse cx="100" cy="112" rx="82" ry="30" fill={`url(#${id}-saucer)`} />
       <ellipse cx="100" cy="104" rx="82" ry="26" fill="#F4F1FE" />
       <path d="M24 116 Q100 148 176 116 Q168 140 100 142 Q32 140 24 116Z" fill="#7C74A6" />
-      <circle cx="46" cy="118" r="7" fill="#67D7E8" />
-      <circle cx="78" cy="128" r="7" fill="#F5C542" />
-      <circle cx="112" cy="128" r="7" fill="#EE93A8" />
-      <circle cx="144" cy="118" r="7" fill="#8FE3B0" />
+      <circle cx="46" cy="118" r="7" fill="#67D7E8" className="alive-blink" style={{ animationDelay: '0.0s' }} />
+      <circle cx="78" cy="128" r="7" fill="#F5C542" className="alive-blink" style={{ animationDelay: '0.3s' }} />
+      <circle cx="112" cy="128" r="7" fill="#EE93A8" className="alive-blink" style={{ animationDelay: '0.6s' }} />
+      <circle cx="144" cy="118" r="7" fill="#8FE3B0" className="alive-blink" style={{ animationDelay: '0.8999999999999999s' }} />
       <circle cx="44" cy="115.5" r="2.2" fill="#fff" />
       <circle cx="76" cy="125.5" r="2.2" fill="#fff" />
       <circle cx="110" cy="125.5" r="2.2" fill="#fff" />
@@ -479,8 +501,8 @@ function AvatarFace({ id }) {
         <g>
           <path d="M100 44 Q94 26 78 20" fill="none" stroke="#5FBF83" strokeWidth="7" strokeLinecap="round" />
           <path d="M100 44 Q106 26 122 20" fill="none" stroke="#5FBF83" strokeWidth="7" strokeLinecap="round" />
-          <circle cx="75" cy="19" r="9" fill="#F5C542" />
-          <circle cx="125" cy="19" r="9" fill="#F5C542" />
+          <circle cx="75" cy="19" r="9" fill="#F5C542" className="alive-antenna" />
+          <circle cx="125" cy="19" r="9" fill="#F5C542" className="alive-antenna" style={{ animationDelay: '0.4s' }} />
           <ellipse cx="100" cy="108" rx="52" ry="60" fill="#8FE3B0" />
           <ellipse cx="76" cy="66" rx="16" ry="9" fill="#fff" opacity="0.4" transform="rotate(-22 76 66)" />
           <ellipse cx="78" cy="106" rx="10" ry="16" fill="#241447" transform="rotate(-14 78 106)" />
@@ -510,7 +532,7 @@ function AvatarFace({ id }) {
       return (
         <g>
           <path d="M100 40 Q100 24 114 20" fill="none" stroke="#9A92B8" strokeWidth="7" strokeLinecap="round" />
-          <circle cx="118" cy="19" r="10" fill="#F5C542" />
+          <circle cx="118" cy="19" r="10" fill="#F5C542" className="alive-antenna" />
           <rect x="26" y="92" width="18" height="40" rx="9" fill="#67D7E8" />
           <rect x="156" y="92" width="18" height="40" rx="9" fill="#67D7E8" />
           <rect x="38" y="42" width="124" height="124" rx="48" fill="#EDE9FB" />
