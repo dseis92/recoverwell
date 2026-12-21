@@ -48,8 +48,8 @@ Deno.serve(async (_req) => {
       let localTime: string;
       try {
         localTime = new Intl.DateTimeFormat('en-GB', {
-          timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false,
-        }).format(now);
+          timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        }).format(now).replace(/^24:/, '00:');
       } catch {
         localTime = currentUTCTime;
       }

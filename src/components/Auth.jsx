@@ -28,7 +28,10 @@ export default function Auth({ onAuth }) {
 
     try {
       if (mode === 'signup') {
-        if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
+        if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+          setError('Password must be at least 6 characters and include an uppercase letter, a lowercase letter, and a number.');
+          return;
+        }
         if (password !== confirm) { setError('Passwords do not match.'); return; }
 
         const { data, error: err } = await supabase.auth.signUp({ email, password });
@@ -145,7 +148,7 @@ export default function Auth({ onAuth }) {
                   <input
                     type={showPw ? 'text' : 'password'} value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
+                    placeholder={mode === 'signup' ? 'Uppercase, lowercase, and a number' : 'Your password'}
                     required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-11 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
                   />
@@ -154,6 +157,9 @@ export default function Auth({ onAuth }) {
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {mode === 'signup' && (
+                  <p className="text-gray-500 text-xs mt-1.5">At least 6 characters, with an uppercase letter, a lowercase letter, and a number.</p>
+                )}
               </div>
 
               {/* Confirm password (signup only) */}

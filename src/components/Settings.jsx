@@ -9,13 +9,21 @@ const SUBSTANCES = [
 
 export default function Settings({ userData, onUpdateUser, onClose, onReset, onSignOut, userEmail, userId }) {
   const [section, setSection] = useState(null);
+  // Derive the editable date/time in LOCAL time (toISOString is UTC and could
+  // shift the calendar day), and remember them so save() can tell whether the
+  // user actually changed them.
+  const initialSobriety = userData.sobrietyDate ? new Date(userData.sobrietyDate) : null;
+  const initialSobrietyDate = initialSobriety
+    ? `${initialSobriety.getFullYear()}-${String(initialSobriety.getMonth() + 1).padStart(2, '0')}-${String(initialSobriety.getDate()).padStart(2, '0')}`
+    : '';
+  const initialSobrietyTime = initialSobriety
+    ? `${String(initialSobriety.getHours()).padStart(2, '0')}:${String(initialSobriety.getMinutes()).padStart(2, '0')}`
+    : '00:00';
   const [form, setForm] = useState({
     name: userData.name || '',
     substance: userData.substance || '',
-    sobrietyDate: userData.sobrietyDate ? new Date(userData.sobrietyDate).toISOString().split('T')[0] : '',
-    sobrietyTime: userData.sobrietyDate
-      ? `${String(new Date(userData.sobrietyDate).getHours()).padStart(2,'0')}:${String(new Date(userData.sobrietyDate).getMinutes()).padStart(2,'0')}`
-      : '00:00',
+    sobrietyDate: initialSobrietyDate,
+    sobrietyTime: initialSobrietyTime,
     dailyCost: userData.dailyCost || '20',
     sponsorName: userData.sponsorName || '',
     sponsorPhone: userData.sponsorPhone || '',
@@ -46,7 +54,16 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
   const save = (updates) => {
     const merged = { ...form, ...updates };
     setForm(merged);
-    const sobrietyDateTime = new Date(`${merged.sobrietyDate}T${merged.sobrietyTime}:00`).toISOString();
+    // Only recompute the sobriety instant if the user actually edited the
+    // date/time; otherwise preserve the stored value exactly so saving other
+    // settings (or a timezone change) can't drift the counter.
+    const sobrietyChanged = merged.sobrietyDate !== initialSobrietyDate || merged.sobrietyTime !== initialSobrietyTime;
+    const parsedSobriety = sobrietyChanged && merged.sobrietyDate
+      ? new Date(`${merged.sobrietyDate}T${merged.sobrietyTime || '00:00'}:00`)
+      : null;
+    const sobrietyDateTime = parsedSobriety && !isNaN(parsedSobriety)
+      ? parsedSobriety.toISOString()
+      : userData.sobrietyDate;
     onUpdateUser({
       name: merged.name,
       substance: merged.substance,
