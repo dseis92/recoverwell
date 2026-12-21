@@ -372,10 +372,12 @@ function CBTExercises({ onBack }) {
 // ─── Cost-Benefit Analysis (SMART Recovery) ────────────────────────────────────
 function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
   const [cba, setCba] = useState(userData.cbaAnalysis || { pros_use: '', cons_use: '', pros_quit: '', cons_quit: '' });
+  const [saved, setSaved] = useState(false);
 
   const save = () => {
     onUpdateUser({ cbaAnalysis: cba });
-    alert('Your Cost-Benefit Analysis has been saved.');
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
@@ -428,7 +430,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
       </div>
 
       <button onClick={save} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
-        <Check className="w-4 h-4" /> Save My Analysis
+        <Check className="w-4 h-4" /> {saved ? '✓ Saved' : 'Save My Analysis'}
       </button>
     </div>
   );
