@@ -167,7 +167,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <span className="text-gray-300 text-sm">{elapsed.hours}h {elapsed.minutes}m</span>
           <span className="text-gray-500 text-sm">•</span>
           <div className="flex flex-wrap gap-1.5">
-            {userData.substance.split(', ').map((sub, i) => (
+            {(userData.substance || '').split(', ').filter(Boolean).map((sub, i) => (
               <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700">
                 {sub}
               </span>
