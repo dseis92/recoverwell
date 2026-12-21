@@ -398,8 +398,18 @@ export default function App() {
         </div>
       )}
       <SyncDot status={syncStatus} />
-      <QuickDialButton userData={userData} onUpdateUser={saveUserData} />
-      <SOSButton />
+      <div style={{
+        position: 'fixed',
+        bottom: '96px',
+        right: 'max(16px, calc(50vw - 208px))',
+        zIndex: 40,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '14px',
+      }}>
+        <QuickDialButton userData={userData} onUpdateUser={saveUserData} />
+        <SOSButton />
+      </div>
       <Confetti show={showConfetti} />
 
       {/* Offline Banner */}

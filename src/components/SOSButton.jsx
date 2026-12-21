@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Phone, X, MessageSquare } from 'lucide-react';
 
 const LINES = [
@@ -15,10 +16,6 @@ export default function SOSButton() {
       <button
         onClick={() => setOpen(true)}
         style={{
-          position: 'fixed',
-          bottom: '96px',
-          right: 'max(16px, calc(50vw - 208px))',
-          zIndex: 40,
           width: '52px',
           height: '52px',
           borderRadius: '50%',
@@ -36,7 +33,7 @@ export default function SOSButton() {
         <Phone style={{ width: '22px', height: '22px', color: 'white' }} />
       </button>
 
-      {open && (
+      {open && createPortal((
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 50,
@@ -119,7 +116,7 @@ export default function SOSButton() {
             </p>
           </div>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }

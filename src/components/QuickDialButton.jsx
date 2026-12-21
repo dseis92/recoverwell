@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Users, X, Phone, MessageSquare, Pencil, Plus, Trash2 } from 'lucide-react';
 
 const MAX_EXTRA = 3;
@@ -80,10 +81,6 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
       <button
         onClick={() => setOpen(true)}
         style={{
-          position: 'fixed',
-          bottom: '96px',
-          left: 'max(16px, calc(50vw - 208px))',
-          zIndex: 40,
           width: '52px',
           height: '52px',
           borderRadius: '50%',
@@ -94,13 +91,14 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
           alignItems: 'center',
           justifyContent: 'center',
           boxShadow: '0 4px 20px rgba(37,99,235,0.5)',
+          animation: 'quickdial-pulse 2s ease-in-out infinite',
         }}
         aria-label="Quick dial contacts"
       >
         <Users style={{ width: '22px', height: '22px', color: 'white' }} />
       </button>
 
-      {open && (
+      {open && createPortal((
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 50,
@@ -234,7 +232,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
             </p>
           </div>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }
