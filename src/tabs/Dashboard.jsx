@@ -5,6 +5,7 @@ import CheckIn from '../components/zeno/CheckIn';
 import SupportMenu from '../components/zeno/SupportMenu';
 import Games from '../components/zeno/Games';
 import { levelForXP } from '../lib/zeno';
+import { parseSubstances } from '../lib/substances';
 import JournalSection, { JOURNAL_PROMPTS, getDailyJournalPromptIndex } from '../components/JournalSection';
 import { Astronaut, Planet, StarMascot } from '../components/zeno/Art';
 
@@ -258,8 +259,8 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
           <span className="text-[#E3DEF5] text-sm">{elapsed.hours}h {elapsed.minutes}m</span>
           <span className="text-[#A79BCB] text-sm">•</span>
           <div className="flex flex-wrap gap-1.5">
-            {(userData.substance || '').split(', ').filter(Boolean).map((sub, i) => (
-              <span key={i} className="max-w-full break-words rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs text-[#E3DEF5]">
+            {parseSubstances(userData.substance).map((sub) => (
+              <span key={sub} className="max-w-full break-words rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs text-[#E3DEF5]">
                 {sub}
               </span>
             ))}

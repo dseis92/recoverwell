@@ -3,11 +3,7 @@ import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, Lo
 import { subscribeToPush, unsubscribeFromPush, getPushSubscription, deleteAccount } from '../lib/supabase';
 import { AvatarArt, AVATARS } from './zeno/Art';
 import { levelForXP, STRUGGLES } from '../lib/zeno';
-
-const SUBSTANCES = [
-  'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
-  'Benzodiazepines', 'Nicotine', 'Gambling', 'Multiple substances', 'Other',
-];
+import { SUBSTANCES, parseSubstances, toggleSubstance, normalizeSubstanceString } from '../lib/substances';
 
 export default function Settings({ userData, onUpdateUser, onClose, onReset, onSignOut, userEmail, userId }) {
   const [section, setSection] = useState(null);
@@ -23,7 +19,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     : '00:00';
   const [form, setForm] = useState({
     name: userData.name || '',
-    substance: userData.substance || '',
+    substance: normalizeSubstanceString(userData.substance || ''),
     sobrietyDate: initialSobrietyDate,
     sobrietyTime: initialSobrietyTime,
     dailyCost: userData.dailyCost || '20',
@@ -72,7 +68,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       : userData.sobrietyDate;
     onUpdateUser({
       name: merged.name,
-      substance: merged.substance,
+      substance: normalizeSubstanceString(merged.substance),
       sobrietyDate: sobrietyDateTime,
       dailyCost: merged.dailyCost,
       sponsorName: merged.sponsorName,
@@ -231,21 +227,12 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
               <label className="text-gray-400 text-xs font-medium mb-1.5 block">Substances (select all that apply)</label>
               <div className="space-y-1.5">
                 {SUBSTANCES.map(s => {
-                  const substances = form.substance ? form.substance.split(', ') : [];
-                  const isSelected = substances.includes(s);
+                  const isSelected = parseSubstances(form.substance).includes(s);
                   return (
                     <button
                       key={s}
                       aria-pressed={isSelected}
-                      onClick={() => {
-                        if (isSelected) {
-                          const updated = substances.filter(sub => sub !== s).join(', ');
-                          setForm(f => ({ ...f, substance: updated }));
-                        } else {
-                          const updated = [...substances, s].join(', ');
-                          setForm(f => ({ ...f, substance: updated }));
-                        }
-                      }}
+                      onClick={() => setForm(f => ({ ...f, substance: toggleSubstance(f.substance, s) }))}
                       className={`flex min-h-[48px] w-full items-center justify-between gap-3 break-words rounded-3xl border px-4 py-2.5 text-left text-sm transition-all ${
                         isSelected
                           ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold'

@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import { Rocket, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { Astronaut, Planet } from './zeno/Art';
-
-const SUBSTANCES = [
-  'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
-  'Benzodiazepines', 'Nicotine', 'Gambling', 'Multiple substances', 'Other',
-];
+import { SUBSTANCES, parseSubstances, toggleSubstance, normalizeSubstanceString } from '../lib/substances';
 
 const GOALS = [
   { id: 'sobriety', label: 'Maintain sobriety' },
@@ -70,6 +66,7 @@ export default function Setup({ onComplete }) {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     onComplete({
       ...form,
+      substance: normalizeSubstanceString(form.substance),
       sobrietyDate: sobrietyDateTime,
       timezone,
       createdAt: new Date().toISOString()
@@ -126,21 +123,12 @@ export default function Setup({ onComplete }) {
               <p className="text-gray-400 text-xs mb-3">Select all that apply</p>
               <div className="grid grid-cols-1 gap-2">
                 {SUBSTANCES.map(s => {
-                  const substances = form.substance ? form.substance.split(', ') : [];
-                  const isSelected = substances.includes(s);
+                  const isSelected = parseSubstances(form.substance).includes(s);
                   return (
                     <button
                       key={s}
                       aria-pressed={isSelected}
-                      onClick={() => {
-                        if (isSelected) {
-                          const updated = substances.filter(sub => sub !== s).join(', ');
-                          setForm(f => ({ ...f, substance: updated }));
-                        } else {
-                          const updated = [...substances, s].join(', ');
-                          setForm(f => ({ ...f, substance: updated }));
-                        }
-                      }}
+                      onClick={() => setForm(f => ({ ...f, substance: toggleSubstance(f.substance, s) }))}
                       className={`flex items-center justify-between gap-2 text-left min-h-[52px] px-4 sm:px-5 py-3 rounded-full border transition-all active:scale-[0.98] ${
                         isSelected
                           ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold shadow-[0_0_16px_rgba(103,215,232,.4)]'
