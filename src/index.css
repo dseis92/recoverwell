@@ -52,6 +52,11 @@ body {
   50%       { box-shadow: 0 4px 30px rgba(220,38,38,0.85); }
 }
 
+@keyframes quickdial-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(37,99,235,0.5); }
+  50%       { box-shadow: 0 4px 30px rgba(37,99,235,0.85); }
+}
+
 @keyframes milestone-pop {
   0%   { transform: scale(0.8); opacity: 0; }
   70%  { transform: scale(1.1); }

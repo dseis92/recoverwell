@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, DollarSign, Activity, Check, Plus, X, BookOpen, Flame } from 'lucide-react';
+import { Clock, DollarSign, Activity, Check, Plus, X, Flame } from 'lucide-react';
+import JournalSection from '../components/JournalSection';
 
 const MILESTONES = [
   { days: 1,    label: '24 Hours', emoji: '🌱', desc: 'Your first day is the hardest.' },
@@ -57,36 +58,12 @@ function getStreak(habitId, habitLog) {
   return streak;
 }
 
-function formatJournalDate(isoStr) {
-  const d = new Date(isoStr);
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-}
-
-const JOURNAL_PROMPTS = [
-  'What are you grateful for today?',
-  'What was the hardest moment today, and how did you get through it?',
-  'What is one thing your sober self can do that your using self could not?',
-  'Who supported you recently? Have you thanked them?',
-  'What trigger showed up today, and what did you do instead?',
-  'What are you proud of this week, however small?',
-  'What does tomorrow need from you to stay on track?',
-  'Write a short note to yourself for a hard day.',
-  'What has recovery given back to you so far?',
-  'What feeling are you avoiding, and what is it trying to tell you?',
-  'What healthy habit is starting to stick?',
-  'Describe a moment today when you felt present.',
-  'What boundary do you need to set or keep?',
-  'What would you say to someone on day one?',
-];
-
 export default function Tracker({ userData, onUpdateUser }) {
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [activeSection, setActiveSection] = useState('timer');
   const [newHabit, setNewHabit] = useState('');
   const [addingHabit, setAddingHabit] = useState(false);
   const [habitError, setHabitError] = useState('');
-  const [journalText, setJournalText] = useState('');
-  const [expandedEntry, setExpandedEntry] = useState(null);
   const [showRelapse, setShowRelapse] = useState(false);
   const [relapseDate, setRelapseDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [relapseLearned, setRelapseLearned] = useState('');
@@ -96,16 +73,7 @@ export default function Tracker({ userData, onUpdateUser }) {
     return () => clearInterval(id);
   }, [userData.sobrietyDate]);
 
-  // Pre-fill today's journal entry if it exists
-  useEffect(() => {
-    const today = new Date().toDateString();
-  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
-    const entry = (userData.journalEntries || []).find(e => new Date(e.date).toDateString() === today);
-    if (entry) setJournalText(entry.text);
-  }, []);
-
   const today = new Date().toDateString();
-  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
   const moneySaved = elapsed.days * parseFloat(userData.dailyCost || 0);
 
   const isHabitDoneToday = id => (userData.habitLog?.[today] || []).includes(id);
@@ -130,18 +98,6 @@ export default function Tracker({ userData, onUpdateUser }) {
   };
 
   const removeHabit = id => onUpdateUser({ habits: (userData.habits || []).filter(h => h.id !== id) });
-
-  const saveJournal = () => {
-    if (!journalText.trim()) return;
-    const entries = (userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today);
-    entries.unshift({ date: new Date().toISOString(), text: journalText.trim(), prompt: journalPrompt });
-    onUpdateUser({ journalEntries: entries });
-  };
-
-  const deleteJournalEntry = (dateStr) => {
-    const entries = (userData.journalEntries || []).filter(e => e.date !== dateStr);
-    onUpdateUser({ journalEntries: entries });
-  };
 
   const confirmRelapse = () => {
     const history = [...(userData.relapseHistory || []), {
@@ -354,71 +310,7 @@ export default function Tracker({ userData, onUpdateUser }) {
 
       {/* ── Journal ────────────────────────────────────────── */}
       {activeSection === 'journal' && (
-        <div className="space-y-4">
-          <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-purple-400" />
-              <p className="text-white text-sm font-semibold">Today's Entry</p>
-              <span className="text-gray-500 text-xs ml-auto">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-            </div>
-            <p className="text-purple-300 text-sm italic">{journalPrompt}</p>
-            <textarea
-              value={journalText}
-              onChange={e => setJournalText(e.target.value)}
-              placeholder={journalPrompt}
-              className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
-              rows={5}
-            />
-            <button
-              onClick={saveJournal}
-              disabled={!journalText.trim()}
-              className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'}`}
-            >
-              Save Entry
-            </button>
-          </div>
-
-          {/* Past entries */}
-          {(userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today).length > 0 && (
-            <div className="space-y-2">
-              <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Past Entries</p>
-              {(userData.journalEntries || [])
-                .filter(e => new Date(e.date).toDateString() !== today)
-                .map(entry => (
-                  <div key={entry.date} className="bg-gray-900 rounded-xl border border-gray-800">
-                    <button
-                      onClick={() => setExpandedEntry(expandedEntry === entry.date ? null : entry.date)}
-                      className="w-full flex items-center justify-between px-4 py-3 text-left"
-                    >
-                      <div className="flex items-center gap-2">
-                        <BookOpen className="w-3.5 h-3.5 text-gray-500" />
-                        <span className="text-gray-300 text-sm">{formatJournalDate(entry.date)}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-400 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
-                        <span className="text-gray-500 text-xs">{expandedEntry === entry.date ? '▲' : '▼'}</span>
-                      </div>
-                    </button>
-                    {expandedEntry === entry.date && (
-                      <div className="px-4 pb-4 space-y-3 border-t border-gray-800 pt-3">
-                        <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{entry.text}</p>
-                        <button
-                          onClick={() => deleteJournalEntry(entry.date)}
-                          className="text-red-500 text-xs hover:text-red-400 transition-colors"
-                        >
-                          Delete entry
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          )}
-
-          {!(userData.journalEntries?.length) && (
-            <p className="text-gray-400 text-sm text-center py-4">No past entries yet. Start writing!</p>
-          )}
-        </div>
+        <JournalSection userData={userData} onUpdateUser={onUpdateUser} />
       )}
 
       {/* ── Withdrawal Timeline ─────────────────────────────── */}

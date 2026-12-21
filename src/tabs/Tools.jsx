@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Zap, Brain, BarChart2, Wind, Shield, ArrowLeft, ChevronRight, Check, RefreshCw, Heart } from 'lucide-react';
 import Affirmations from '../components/Affirmations';
 import PhotoDiary from '../components/PhotoDiary';
+import JournalSection from '../components/JournalSection';
 
 // ─── Craving Manager ───────────────────────────────────────────────────────────
 const CRAVING_TRIGGERS = [
@@ -617,6 +618,7 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
 // ─── Main Tools Tab ─────────────────────────────────────────────────────────────
 const TOOL_CARDS = [
   { id: 'affirmations', title: 'Daily Affirmations', desc: 'Motivational quotes and personal affirmations', emoji: '💚', color: 'emerald' },
+  { id: 'journal', title: 'Journal', desc: 'Daily prompt or write about anything on your mind', emoji: '📓', color: 'purple' },
   { id: 'photodiary', title: 'Photo Diary', desc: 'Document your recovery journey visually', emoji: '📸', color: 'blue' },
   { id: 'craving', title: 'Craving Manager', desc: 'Get immediate help when cravings hit', emoji: '⚡', color: 'red' },
   { id: 'cbt', title: 'CBT Exercises', desc: 'Thought records, behavioral activation & urge surfing', emoji: '🧠', color: 'blue' },
@@ -656,6 +658,7 @@ export default function Tools({ userData, onUpdateUser, initialTool }) {
         <h2 className="text-xl font-bold text-white mb-4">
           {TOOL_CARDS.find(t => t.id === activeTool)?.title}
         </h2>
+        {activeTool === 'journal' && <JournalSection userData={userData} onUpdateUser={onUpdateUser} />}
         {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} />}
         {activeTool === 'cbt' && <CBTExercises onBack={() => setActiveTool(null)} />}
         {activeTool === 'cba' && <CostBenefitAnalysis userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />}
