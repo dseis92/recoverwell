@@ -13,7 +13,12 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
-    if (file && file.type.startsWith('image/')) {
+    e.target.value = '';
+    if (file && !file.type.startsWith('image/')) {
+      setFileError('Please choose an image file');
+      return;
+    }
+    if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setFileError('Image must be less than 5MB');
         return;
@@ -245,7 +250,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
         <div className="space-y-4">
           <p className="text-gray-400 text-xs">{photoDiary.length} {photoDiary.length === 1 ? 'photo' : 'photos'}</p>
           <div className="grid grid-cols-2 gap-3">
-            {photoDiary
+            {[...photoDiary]
               .sort((a, b) => new Date(b.date) - new Date(a.date))
               .map(photo => (
                 <button
