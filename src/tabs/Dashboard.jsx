@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Zap, MapPin, TrendingUp, Star, ChevronRight, Sun, Moon, Settings, Phone } from 'lucide-react';
+import { Heart, Zap, MapPin, TrendingUp, Star, ChevronRight, ChevronDown, Sun, Moon, Settings, Phone, BookOpen } from 'lucide-react';
+import JournalSection, { JOURNAL_PROMPTS, getDailyJournalPromptIndex } from '../components/JournalSection';
 
 const AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -103,6 +104,8 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [moodDate, setMoodDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [energy, setEnergy] = useState(5);
   const [sleep, setSleep] = useState(5);
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [journalPromptIndex, setJournalPromptIndex] = useState(getDailyJournalPromptIndex);
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -135,6 +138,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
     onUpdateUser({ moodLog });
   };
   const moodHistory = [...(userData.moodLog || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 7);
+  const hasTodayJournalEntry = (userData.journalEntries || []).some(e => new Date(e.date).toDateString() === new Date().toDateString());
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
@@ -344,6 +348,44 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <ChevronRight className="w-4 h-4 text-gray-500" />
           </button>
         ))}
+      </div>
+
+      {/* Journal — visible prompt with inline editor */}
+      <div className="bg-purple-900/30 border border-purple-700/40 rounded-xl p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-purple-400" />
+          <p className="text-white text-sm font-semibold">Journal</p>
+          {journalOpen && (
+            <button
+              onClick={() => setJournalOpen(false)}
+              aria-expanded={journalOpen}
+              className="ml-auto flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all"
+            >
+              Close <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+            </button>
+          )}
+        </div>
+        {!journalOpen && (
+          <>
+            <p className="text-gray-400 text-xs leading-relaxed">Today's prompt — just a suggestion. Or write about anything on your mind.</p>
+            <p className="text-purple-300 text-sm italic">{JOURNAL_PROMPTS[journalPromptIndex]}</p>
+            <button
+              onClick={() => setJournalOpen(true)}
+              aria-expanded={journalOpen}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2"
+            >
+              <BookOpen className="w-4 h-4" /> {hasTodayJournalEntry ? "Open today's entry" : "Write today's entry"}
+            </button>
+          </>
+        )}
+        <div className={journalOpen ? '' : 'hidden'}>
+          <JournalSection
+            userData={userData}
+            onUpdateUser={onUpdateUser}
+            promptIndex={journalPromptIndex}
+            onPromptIndexChange={setJournalPromptIndex}
+          />
+        </div>
       </div>
     </div>
   );
