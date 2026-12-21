@@ -67,6 +67,7 @@ export default function Tracker({ userData, onUpdateUser }) {
   const [activeSection, setActiveSection] = useState('timer');
   const [newHabit, setNewHabit] = useState('');
   const [addingHabit, setAddingHabit] = useState(false);
+  const [habitError, setHabitError] = useState('');
   const [journalText, setJournalText] = useState('');
   const [expandedEntry, setExpandedEntry] = useState(null);
 
@@ -97,7 +98,8 @@ export default function Tracker({ userData, onUpdateUser }) {
   };
 
   const addHabit = () => {
-    if (!newHabit.trim()) return;
+    if (!newHabit.trim()) { setHabitError('Give your habit a name first.'); return; }
+    setHabitError('');
     const habits = [...(userData.habits || [])];
     habits.push({ id: Date.now(), name: newHabit.trim(), emoji: '✨' });
     onUpdateUser({ habits });
@@ -253,10 +255,11 @@ export default function Tracker({ userData, onUpdateUser }) {
           {addingHabit ? (
             <div className="bg-gray-900 rounded-xl border border-gray-700 p-4 space-y-3">
               <input
-                type="text" value={newHabit} onChange={e => setNewHabit(e.target.value)}
+                type="text" value={newHabit} onChange={e => { setNewHabit(e.target.value); setHabitError(''); }}
                 placeholder="Habit name..." autoFocus onKeyDown={e => e.key === 'Enter' && addHabit()}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
               />
+              {habitError && <p className="text-red-400 text-xs" role="alert">{habitError}</p>}
               <div className="flex gap-2">
                 <button onClick={addHabit} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold">Add</button>
                 <button onClick={() => setAddingHabit(false)} className="px-4 bg-gray-800 text-gray-300 rounded-lg text-sm">Cancel</button>

@@ -249,6 +249,7 @@ function CBTExercises({ onBack }) {
   const [selected, setSelected] = useState(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [error, setError] = useState('');
 
   if (!selected) {
     return (
@@ -257,7 +258,7 @@ function CBTExercises({ onBack }) {
         {CBT_EXERCISES.map(ex => (
           <button
             key={ex.id}
-            onClick={() => { setSelected(ex); setStep(0); setAnswers({}); }}
+            onClick={() => { setSelected(ex); setStep(0); setAnswers({}); setError(''); }}
             className="w-full flex items-center gap-4 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-blue-700/50 transition-all text-left"
           >
             <span className="text-3xl">{ex.emoji}</span>
@@ -310,13 +311,14 @@ function CBTExercises({ onBack }) {
         <p className="text-white font-medium text-sm">{currentStep.prompt}</p>
         <textarea
           value={answers[step] || ''}
-          onChange={e => setAnswers(a => ({ ...a, [step]: e.target.value }))}
+          onChange={e => { setAnswers(a => ({ ...a, [step]: e.target.value })); setError(''); }}
           placeholder={currentStep.placeholder}
           className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 text-sm resize-none"
           rows={4}
         />
       </div>
 
+      {error && <p className="text-red-400 text-xs" role="alert">{error}</p>}
       <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
         <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${((step + 1) / selected.steps.length) * 100}%` }} />
       </div>
@@ -326,7 +328,11 @@ function CBTExercises({ onBack }) {
           Back
         </button>
         <button
-          onClick={() => setStep(s => s + 1)}
+          onClick={() => {
+            if (!(answers[step] || '').trim()) { setError('Write a few words for this step before continuing.'); return; }
+            setError('');
+            setStep(s => s + 1);
+          }}
           className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-semibold"
         >
           {step === selected.steps.length - 1 ? 'Finish' : 'Next'}
