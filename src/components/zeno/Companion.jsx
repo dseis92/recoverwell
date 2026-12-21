@@ -232,7 +232,7 @@ function VoiceBubble({ text }) {
         onClick={toggle}
         aria-label={playing ? 'Pause Nova voice note (simulated)' : 'Play Nova voice note (simulated)'}
         aria-pressed={playing}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95"
+        className="alive-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95"
         style={{ background: '#67D7E8', color: '#12303A' }}
       >
         {playing ? <Pause size={18} /> : <Play size={18} />}
@@ -380,6 +380,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
   return (
     <section className="min-w-0 max-w-full p-4 min-[390px]:p-5" style={{ ...FONT, ...GLASS, color: '#FFFFFF' }} aria-label="Chat with Nova">
       <div className="flex items-center gap-3">
+        <div className="alive-tilt shrink-0">
         <div
           className="zeno-float flex shrink-0 items-center justify-center rounded-full"
           style={{
@@ -388,7 +389,8 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
             border: '1px solid rgba(103,215,232,0.45)',
           }}
         >
-          <RobotCompanion size={44} />
+          <span className="alive-blink inline-flex"><RobotCompanion size={44} /></span>
+        </div>
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-lg font-black leading-tight">Nova, your ship companion</h3>
@@ -411,10 +413,10 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
           return (
             <div key={i} className={`flex ${mine ? 'justify-end' : 'justify-start'} items-end gap-2`}>
               {!mine && (
-                <span className="mb-0.5 shrink-0"><RobotCompanion size={26} /></span>
+                <span className="alive-blink mb-0.5 shrink-0"><RobotCompanion size={26} /></span>
               )}
               <p
-                className="zeno-card-in min-w-0 max-w-[82%] break-words px-3.5 py-3 text-sm font-semibold leading-relaxed [overflow-wrap:anywhere] min-[390px]:px-4"
+                className="alive-msg-pop min-w-0 max-w-[82%] break-words px-3.5 py-3 text-sm font-semibold leading-relaxed [overflow-wrap:anywhere] min-[390px]:px-4"
                 style={mine
                   ? {
                       background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)',
@@ -434,7 +436,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
                   <button
                     type="button"
                     onClick={() => runAction(m.action)}
-                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words rounded-2xl px-3 py-2 text-center text-sm font-black leading-tight transition active:scale-[0.98]"
+                    className="alive-press mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 break-words rounded-2xl px-3 py-2 text-center text-sm font-black leading-tight transition active:scale-[0.98]"
                     style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
                   >
                     {m.action.label} <ArrowRight size={16} />
@@ -446,9 +448,9 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
         })}
         {typing && (
           <div className="flex items-end gap-2" aria-label="Nova is typing">
-            <span className="mb-0.5 shrink-0"><RobotCompanion size={26} /></span>
+            <span className="alive-blink mb-0.5 shrink-0"><RobotCompanion size={26} /></span>
             <span
-              className="flex items-center gap-1.5 px-4 py-3.5"
+              className="alive-msg-pop flex items-center gap-1.5 px-4 py-3.5"
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '22px 22px 22px 6px' }}
             >
               {[0, 1, 2].map((i) => (
@@ -463,13 +465,13 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="alive-stagger mt-4 flex flex-wrap gap-2">
         {QUICK_REPLIES.map((q) => (
           <button
             key={q.id}
             type="button"
             onClick={() => quickReply(q.id)}
-            className="min-h-[44px] max-w-full break-words rounded-full px-3.5 py-2 text-left text-[13px] font-extrabold leading-tight transition active:scale-95"
+            className="alive-press min-h-[44px] max-w-full break-words rounded-full px-3.5 py-2 text-left text-[13px] font-extrabold leading-tight transition active:scale-95"
             style={mode === q.id
               ? { background: 'rgba(103,215,232,0.22)', border: '1px solid #67D7E8', color: '#FFFFFF' }
               : { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.16)', color: '#C9C2E0' }}
@@ -499,7 +501,7 @@ export default function Companion({ userData, onNavigate, onOpenGame, onOpenChec
           type="submit"
           aria-label="Send message"
           disabled={!input.trim()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
+          className="alive-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
           style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
         >
           <Send size={19} />

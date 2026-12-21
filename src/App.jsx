@@ -9,6 +9,8 @@ import SOSButton from './components/SOSButton';
 import CravingFollowUp from './components/CravingFollowUp';
 import QuickDialButton from './components/QuickDialButton';
 import Onboarding from './components/zeno/Onboarding';
+import { Starfield, LevelUpOverlay } from './components/zeno/Alive';
+import { levelForXP } from './lib/zeno';
 import { Star } from 'lucide-react';
 
 // Lazy load tab components for better performance
@@ -56,6 +58,10 @@ export default function App() {
     return tabs.includes(parts[0]) ? { tab: parts[0], target: parts[1] || null } : { tab: 'home', target: null };
   };
   const [activeTab, setActiveTab] = useState(() => parseHash().tab);
+  const tabOrder = ['home', 'tools', 'community', 'tracker', 'analytics', 'resources'];
+  const prevTabRef = useRef(activeTab);
+  const tabDir = tabOrder.indexOf(activeTab) >= tabOrder.indexOf(prevTabRef.current) ? 'alive-tab-fwd' : 'alive-tab-back';
+  useEffect(() => { prevTabRef.current = activeTab; }, [activeTab]);
   const [navTarget, setNavTarget] = useState(() => parseHash().target);
   const navigate = (tab, target) => {
     setNavTarget(target || null);
@@ -81,6 +87,8 @@ export default function App() {
   const [pinError, setPinError] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [xpToast, setXpToast] = useState(null);
+  const [levelUp, setLevelUp] = useState(null);
+  const xpRef = useRef(0);
   const [showOnboarding, setShowOnboarding] = useState(false);
   useEffect(() => {
     const handler = (e) => {
@@ -156,6 +164,9 @@ export default function App() {
       if (!amount) return;
       setUserData(prev => {
         if (!prev) return prev;
+        const before = levelForXP(prev.zenoXP || 0).level;
+        const after = levelForXP((prev.zenoXP || 0) + amount).level;
+        if (after > before) setTimeout(() => setLevelUp(after), 650);
         const updated = { ...prev, zenoXP: (prev.zenoXP || 0) + amount };
         localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
         if (session) saveProfile(session.user.id, updated).catch(() => {});
@@ -329,7 +340,7 @@ export default function App() {
 
   // ── No session → Auth screen ───────────────────────────
   if (!session) {
-    return <Auth onAuth={handleAuth} />;
+    return <><Starfield /><div className="relative z-10"><Auth onAuth={handleAuth} /></div></>;
   }
 
   // ── Authenticated but no profile → Setup ───────────────
@@ -346,7 +357,7 @@ export default function App() {
 
   // ── Profile exists but setup not complete ──────────────
   if (!userData.sobrietyDate) {
-    return <Setup onComplete={handleSetupComplete} />;
+    return <><Starfield /><div className="relative z-10"><Setup onComplete={handleSetupComplete} /></div></>;
   }
 
   // ── App lock (PIN set in Settings > Privacy & App Lock) ──
@@ -385,9 +396,9 @@ export default function App() {
   }
 
   if (showOnboarding || !userData.zenoOnboarded) {
-    return <Onboarding userData={userData}
+    return <><Starfield /><div className="relative z-10"><Onboarding userData={userData}
       onComplete={(updates) => { saveUserData(updates); setShowOnboarding(false); }}
-      onSkip={() => { saveUserData({ zenoOnboarded: true }); setShowOnboarding(false); }} />;
+      onSkip={() => { saveUserData({ zenoOnboarded: true }); setShowOnboarding(false); }} /></div></>;
   }
 
   const renderTab = () => {
@@ -404,8 +415,9 @@ export default function App() {
 
   return (
     <div className={`min-h-dvh w-full text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
-      <div className="w-full max-w-md md:max-w-2xl min-w-0 min-h-dvh relative flex flex-col">
-        <div className="flex-1 min-w-0 w-full pt-[env(safe-area-inset-top)] pb-[calc(10rem+env(safe-area-inset-bottom))] tab-content" key={activeTab}>
+      <Starfield />
+      <div className="w-full max-w-md md:max-w-2xl min-w-0 min-h-dvh relative z-10 flex flex-col">
+        <div className={`flex-1 min-w-0 w-full pt-[env(safe-area-inset-top)] pb-[calc(10rem+env(safe-area-inset-bottom))] tab-content ${tabDir}`} key={activeTab}>
           <Suspense fallback={<TabLoader />}>
             {renderTab()}
           </Suspense>
@@ -418,7 +430,7 @@ export default function App() {
           <p className="text-gray-300 text-xs flex-1 min-w-[10rem]">Install RecoverWell to keep your mission deck one tap away, even offline.</p>
           <button
             onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
-            className="bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] text-xs font-extrabold px-4 min-h-[44px] rounded-full flex-shrink-0"
+            className="alive-press bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] text-xs font-extrabold px-4 min-h-[44px] rounded-full flex-shrink-0"
           >Install</button>
           <button
             onClick={() => { localStorage.setItem('recoverwell_install_dismissed', '1'); setInstallPrompt(null); }}
@@ -460,7 +472,7 @@ export default function App() {
       )}
 
       {xpToast && (
-        <div className="zeno-toast" role="status" style={{
+        <div className="alive-toast-bounce" role="status" style={{
           position: 'fixed', top: 'calc(56px + env(safe-area-inset-top))', left: '50%', zIndex: 9999,
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           width: 'max-content', maxWidth: 'calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right))',
@@ -470,11 +482,12 @@ export default function App() {
           padding: '10px 18px', borderRadius: 999, fontWeight: 800, fontSize: 14,
           boxShadow: '0 8px 32px rgba(0,0,0,.45)',
         }}>
-          <Star className="w-4 h-4 flex-shrink-0" style={{ color: '#F6C453' }} fill="#F6C453" />
+          <Star className="alive-wiggle w-4 h-4 flex-shrink-0" style={{ color: '#F6C453' }} fill="#F6C453" />
           +{xpToast.amount} XP{xpToast.label ? ` · ${xpToast.label}` : ''}
         </div>
       )}
 
+      {levelUp && <LevelUpOverlay level={levelUp} onClose={() => setLevelUp(null)} />}
       {showSettings && (
         <Settings
           userData={userData}

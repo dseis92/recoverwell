@@ -90,7 +90,7 @@ export default function Auth({ onAuth }) {
         {mode === 'reset' ? (
           /* ── Forgot Password ──────────────────────── */
           <div className="bg-gray-900 rounded-[32px] p-4 min-[390px]:p-6 border border-gray-800 zeno-card-in">
-            <button onClick={() => reset('signin')} className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-full bg-gray-800 border border-gray-700 text-gray-300 hover:text-white hover:border-cyan-400/60 text-sm font-bold mb-5 transition-all active:scale-95">
+            <button onClick={() => reset('signin')} className="inline-flex items-center gap-1.5 min-h-[48px] px-4 py-2 rounded-full bg-gray-800 border border-gray-700 text-gray-300 hover:text-white hover:border-cyan-400/60 text-sm font-bold mb-5 transition-all alive-press">
               <ArrowLeft className="w-4 h-4" /> Back to sign in
             </button>
             <h2 className="text-white font-extrabold text-lg mb-1">🛰️ Lost your access code?</h2>
@@ -108,7 +108,7 @@ export default function Auth({ onAuth }) {
               {error && <p className="text-red-400 text-sm flex items-start gap-2 break-words" role="alert"><AlertCircle className="w-4 h-4 flex-shrink-0" />{error}</p>}
               {message && <p className="text-emerald-400 text-sm flex items-start gap-2 break-words" role="status"><CheckCircle className="w-4 h-4 flex-shrink-0" />{message}</p>}
               <button type="submit" disabled={loading}
-                className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-700 disabled:text-gray-400 text-white font-extrabold px-4 py-3.5 min-h-[52px] rounded-full transition-all active:scale-[0.98]">
+                className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-700 disabled:text-gray-400 text-white font-extrabold px-4 py-3.5 min-h-[52px] rounded-full transition-all alive-press">
                 {loading ? 'Transmitting…' : 'Send reset link'}
               </button>
             </form>
@@ -199,7 +199,7 @@ export default function Auth({ onAuth }) {
 
               {/* Submit */}
               <button type="submit" disabled={loading || !email || !password}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-extrabold px-4 py-3.5 min-h-[52px] rounded-full transition-all active:scale-[0.98]">
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-extrabold px-4 py-3.5 min-h-[52px] rounded-full transition-all alive-press">
                 {loading
                   ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {mode === 'signup' ? 'Creating account…' : 'Signing in…'}</span>
                   : mode === 'signup' ? '🚀 Create account & launch' : 'Sign in & continue the journey'

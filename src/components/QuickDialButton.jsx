@@ -116,7 +116,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
           onClick={e => e.target === e.currentTarget && closeSheet()}
         >
           <div
-            className="sheet-slide sheet-pad-x pt-6"
+            className="alive-sheet sheet-slide sheet-pad-x pt-6"
             style={{
               width: '100%',
               maxWidth: '448px',
@@ -129,12 +129,12 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
               border: '1px solid rgba(255,255,255,0.14)', borderBottom: 'none',
               borderRadius: '32px 32px 0 0',
               paddingBottom: 'calc(24px + env(safe-area-inset-bottom))',
-              animation: 'slide-up 0.25s ease-out',
+              animation: 'alive-sheet-in 0.46s cubic-bezier(.22,1,.36,1) both',
             }}
           >
             <div className="flex items-center justify-between gap-3 mb-2">
               <h3 className="text-white text-lg font-extrabold flex-1 min-w-0 break-words">📡 Ground Control</h3>
-              <button onClick={closeSheet} aria-label="Close ground control" className="w-11 h-11 flex-shrink-0 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/60 transition-all active:scale-95">
+              <button onClick={closeSheet} aria-label="Close ground control" className="w-11 h-11 flex-shrink-0 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/60 transition-all alive-press">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -206,7 +206,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                           <button
                             onClick={() => startEdit(slot)}
                             aria-label={`Edit ${slot.name}`}
-                            className="w-11 h-11 flex-shrink-0 rounded-full flex items-center justify-center text-gray-400 hover:text-cyan-400 transition-all active:scale-95"
+                            className="w-11 h-11 flex-shrink-0 rounded-full flex items-center justify-center text-gray-400 hover:text-cyan-400 transition-all alive-press"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>

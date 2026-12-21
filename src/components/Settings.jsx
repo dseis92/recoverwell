@@ -188,7 +188,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       onClick={() => setForm(f => ({ ...f, zenoAvatar: a.id }))}
                       aria-pressed={active}
                       aria-label={`Avatar: ${a.label}`}
-                      className={`flex min-h-[76px] min-w-0 flex-col items-center gap-1 rounded-3xl border p-2 transition-all active:scale-95 ${active ? 'border-cyan-300 bg-cyan-400/15 shadow-[0_0_16px_rgba(103,215,232,.45)]' : 'border-gray-700 bg-gray-800 hover:border-cyan-400/50'}`}
+                      className={`flex min-h-[76px] min-w-0 flex-col items-center gap-1 rounded-3xl border p-2 transition-all alive-press ${active ? 'border-cyan-300 bg-cyan-400/15 shadow-[0_0_16px_rgba(103,215,232,.45)]' : 'border-gray-700 bg-gray-800 hover:border-cyan-400/50'}`}
                     >
                       <AvatarArt id={a.id} size={44} />
                       <span className={`max-w-full break-words text-center text-[10px] font-extrabold leading-tight ${active ? 'text-cyan-400' : 'text-gray-400'}`}>{a.label}</span>
@@ -215,7 +215,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                           ? f.zenoStruggles.filter(id => id !== x.id)
                           : [...f.zenoStruggles, x.id].slice(0, 6),
                       }))}
-                      className={`min-h-[44px] max-w-full break-words rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all active:scale-95 disabled:opacity-40 ${active ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-cyan-400/50'}`}
+                      className={`min-h-[44px] max-w-full break-words rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all alive-press disabled:opacity-40 ${active ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-cyan-400/50'}`}
                     >
                       {x.icon} {x.label}
                     </button>
@@ -800,18 +800,18 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     >
       <div
         className="mx-auto max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[32px] border-t border-gray-800 bg-gray-950"
-        style={{ animation: 'slide-up 0.25s ease-out' }}
+        style={{ animation: 'alive-sheet-in 0.46s cubic-bezier(.22,1,.36,1) both' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-gray-800 px-4 pb-4 pt-5 min-[390px]:px-5">
           {section ? (
-            <button onClick={() => setSection(null)} className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-gray-800 bg-gray-900 px-4 py-2 text-sm font-bold text-gray-300 transition-all hover:border-cyan-400/60 hover:text-white active:scale-95">
+            <button onClick={() => setSection(null)} className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-gray-800 bg-gray-900 px-4 py-2 text-sm font-bold text-gray-300 transition-all hover:border-cyan-400/60 hover:text-white alive-press">
               ← Back
             </button>
           ) : (
             <div className="min-w-0"><p className="break-words text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">Mission Control</p><h2 className="break-words text-2xl font-black leading-tight text-white">Headquarters</h2></div>
           )}
-          <button onClick={onClose} aria-label="Close Headquarters" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-800 bg-gray-900 text-gray-400 transition-all hover:border-cyan-400/60 hover:text-white active:scale-95">
+          <button onClick={onClose} aria-label="Close Headquarters" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-800 bg-gray-900 text-gray-400 transition-all hover:border-cyan-400/60 hover:text-white alive-press">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -848,7 +848,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       })}
                     </div>
                   )}
-                  <button onClick={() => setSection('profile')} className="mt-3 min-h-[44px] max-w-full break-words rounded-full px-4 py-2 bg-gray-900/70 border border-cyan-400/40 text-cyan-400 text-xs font-extrabold transition-all active:scale-95">
+                  <button onClick={() => setSection('profile')} className="mt-3 min-h-[44px] max-w-full break-words rounded-full px-4 py-2 bg-gray-900/70 border border-cyan-400/40 text-cyan-400 text-xs font-extrabold transition-all alive-press">
                     Edit avatar &amp; forces
                   </button>
                 </div>); })()}
@@ -869,7 +869,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 <button
                   key={s.id}
                   onClick={() => setSection(s.id)}
-                  className={`zeno-card-in flex min-h-[64px] w-full items-center gap-3 rounded-[24px] border p-4 text-left transition-all active:scale-[0.98] min-[390px]:gap-4 ${
+                  className={`zeno-card-in flex min-h-[64px] w-full items-center gap-3 rounded-[24px] border p-4 text-left transition-all alive-press min-[390px]:gap-4 ${
                     s.id === 'danger'
                       ? 'border-red-900/40 bg-red-900/10 hover:bg-red-900/20'
                       : 'border-gray-800 bg-gray-900 hover:bg-gray-800'

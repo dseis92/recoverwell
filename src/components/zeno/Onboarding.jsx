@@ -22,13 +22,24 @@ const GLASS = {
   WebkitBackdropFilter: 'blur(14px)',
 };
 
+const SPARKLE_SPOTS = [[6, 10, 0], [88, 6, 0.3], [12, 82, 0.6], [92, 78, 0.15], [50, 2, 0.45]];
+function AliveSparkles() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {SPARKLE_SPOTS.map(([x, y, d], i) => (
+        <span key={i} className="alive-sparkle" style={{ '--x': `${x}%`, '--y': `${y}%`, '--d': `${d}s` }} />
+      ))}
+    </span>
+  );
+}
+
 function PrimaryButton({ children, onClick, ariaLabel }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className="w-full break-words px-4 py-3 text-base font-extrabold leading-tight transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-4 min-[360px]:text-lg"
+      className="alive-press alive-lift w-full break-words px-4 py-3 text-base font-extrabold leading-tight transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-4 min-[360px]:text-lg"
       style={{
         minHeight: 64,
         borderRadius: 24,
@@ -58,13 +69,13 @@ function OrbitProgress({ step }) {
           {i > 0 && (
             <span
               aria-hidden="true"
-              className="h-[3px] min-w-[6px] flex-1 rounded-full"
+              className={`${i <= step ? 'alive-progress-fill ' : ''}h-[3px] min-w-[6px] flex-1 rounded-full transition-all duration-500`}
               style={{ background: i <= step ? GOLD : 'rgba(255,255,255,0.18)' }}
             />
           )}
           <span
             aria-hidden="true"
-            className={i === step ? 'zeno-node-pulse' : undefined}
+            className={i === step ? 'alive-ring-pulse' : i < step ? 'alive-count-pop' : undefined}
             style={{
               width: i === step ? 18 : 12,
               height: i === step ? 18 : 12,
@@ -73,7 +84,8 @@ function OrbitProgress({ step }) {
               background: i < step ? GOLD : i === step ? CYAN : 'rgba(255,255,255,0.22)',
               border: i === step ? '3px solid rgba(103,215,232,0.35)' : '3px solid transparent',
               boxShadow: i === step ? '0 0 16px rgba(103,215,232,0.8)' : 'none',
-              transition: 'all 0.3s ease',
+              transition: 'all 0.45s cubic-bezier(.34,1.56,.64,1)',
+              transform: i === step ? 'scale(1.15)' : 'scale(1)',
             }}
           />
         </React.Fragment>
@@ -183,7 +195,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               type="button"
               onClick={() => setStep(step - 1)}
               aria-label={`Back to ${STEPS[step - 1]}`}
-              className="flex items-center gap-1 rounded-full px-3 font-bold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+              className="alive-press flex items-center gap-1 rounded-full px-3 font-bold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
               style={{ ...GLASS, minHeight: 44, minWidth: 44, color: BODY, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
             >
               <span aria-hidden="true">←</span> Back
@@ -196,7 +208,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             type="button"
             onClick={() => onSkip?.()}
             aria-label="Skip onboarding"
-            className="rounded-full px-3 font-bold underline-offset-4 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+            className="alive-press rounded-full px-3 font-bold underline-offset-4 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
             style={{ minHeight: 44, minWidth: 56, color: MUTED, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
           >
             Skip
@@ -205,7 +217,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (a) Welcome ─────────────────────────────── */}
         {step === 0 && (
-          <div key="welcome" className="zeno-card-in flex flex-1 flex-col">
+          <div key="welcome" className="alive-msg-pop flex flex-1 flex-col">
             <h1
               className="mt-6 break-words text-center text-[40px] font-extrabold leading-tight tracking-tight min-[390px]:text-5xl"
               style={{
@@ -223,11 +235,12 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
             {/* guide speech bubble */}
             <div className="relative mt-7 flex items-end gap-2 min-[390px]:gap-3">
-              <div className="zeno-bob w-16 shrink-0 min-[390px]:w-[86px]">
+              <div className="zeno-bob relative w-16 shrink-0 min-[390px]:w-[86px]">
+                <AliveSparkles />
                 <Astronaut size={86} />
               </div>
               <div
-                className="relative min-w-0 flex-1 break-words p-4"
+                className="alive-msg-pop relative min-w-0 flex-1 break-words p-4"
                 style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}
               >
                 <p className="text-[15px] font-semibold leading-relaxed" style={{ color: INK }}>
@@ -244,9 +257,11 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             {/* hero scene */}
             <div className="relative mx-auto mt-4 w-full max-w-[340px]" aria-hidden="true">
               <div className="zeno-float absolute left-0 top-6 w-16 min-[390px]:w-[84px]">
+                <AliveSparkles />
                 <Planet size={84} color="#B07CC6" />
               </div>
               <div className="zeno-bob absolute right-0 top-0 w-14 min-[390px]:w-[72px]" style={{ animationDelay: '0.6s' }}>
+                <AliveSparkles />
                 <GuideMascot size={72} pose="cheer" />
               </div>
               <div className="flex items-end justify-center">
@@ -272,7 +287,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (b) Nickname + avatar ───────────────────── */}
         {step === 1 && (
-          <div key="traveller" className="zeno-card-in flex flex-1 flex-col">
+          <div key="traveller" className="alive-msg-pop flex flex-1 flex-col">
             <h2 className="mt-7 text-3xl font-extrabold leading-tight" style={{ color: INK }}>
               Who&apos;s travelling with us?
             </h2>
@@ -309,7 +324,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             <p className="mt-7 text-sm font-extrabold uppercase tracking-wide" style={{ color: MUTED }}>
               Choose your traveller
             </p>
-            <div className="mt-3 grid grid-cols-3 gap-2 min-[390px]:grid-cols-4 min-[390px]:gap-3" role="group" aria-label="Avatar choices">
+            <div className="alive-stagger mt-3 grid grid-cols-3 gap-2 min-[390px]:grid-cols-4 min-[390px]:gap-3" role="group" aria-label="Avatar choices">
               {AVATARS.map((a) => {
                 const selected = avatar === a.id;
                 return (
@@ -319,7 +334,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     onClick={() => setAvatar(a.id)}
                     aria-pressed={selected}
                     aria-label={`${a.label}${selected ? ', selected' : ''}`}
-                    className="relative flex min-w-0 flex-col items-center gap-1.5 rounded-[24px] px-1 py-3 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                    className="alive-press alive-lift relative flex min-w-0 flex-col items-center gap-1.5 rounded-[24px] px-1 py-3 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                     style={{
                       ...GLASS,
                       minHeight: 44,
@@ -328,7 +343,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       '--tw-ring-color': 'rgba(103,215,232,0.7)',
                     }}
                   >
-                    <span className={selected ? 'zeno-pop block w-full max-w-[56px]' : 'block w-full max-w-[56px]'}>
+                    <span className={selected ? 'alive-face-bounce block w-full max-w-[56px]' : 'block w-full max-w-[56px]'}>
                       <AvatarArt id={a.id} size={56} />
                     </span>
                     <span
@@ -337,10 +352,14 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     >
                       {a.label}
                     </span>
+                    {selected && <AliveSparkles />}
+                    {selected && (
+                      <span aria-hidden="true" className="alive-ring-pulse pointer-events-none rounded-[24px]" style={{ position: 'absolute', inset: 0 }} />
+                    )}
                     {selected && (
                       <span
                         aria-hidden="true"
-                        className="absolute -right-1 -top-1 flex items-center justify-center rounded-full text-xs font-extrabold"
+                        className="alive-count-pop absolute -right-1 -top-1 flex items-center justify-center rounded-full text-xs font-extrabold"
                         style={{ width: 24, height: 24, background: CYAN, color: PLUM }}
                       >
                         ✓
@@ -361,7 +380,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (c) Struggle Bingo ──────────────────────── */}
         {step === 2 && (
-          <div key="bingo" className="zeno-card-in flex flex-1 flex-col">
+          <div key="bingo" className="alive-msg-pop flex flex-1 flex-col">
             <div className="mt-7 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-3xl font-extrabold leading-tight" style={{ color: INK }}>
@@ -373,7 +392,8 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                 </p>
               </div>
               <span
-                className="shrink-0 rounded-full px-3 py-1.5 text-sm font-extrabold"
+                key={picked.length}
+                className="alive-count-pop shrink-0 rounded-full px-3 py-1.5 text-sm font-extrabold"
                 style={{ ...GLASS, color: picked.length ? CYAN : MUTED }}
                 aria-label={`${picked.length} of ${MAX_STRUGGLES} chosen`}
               >
@@ -381,7 +401,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Struggles, choose up to 6">
+            <div className="alive-stagger mt-5 grid grid-cols-2 gap-2.5 min-[390px]:gap-3" role="group" aria-label="Struggles, choose up to 6">
               {STRUGGLES.map((s) => {
                 const selected = picked.includes(s.id);
                 const full = !selected && picked.length >= MAX_STRUGGLES;
@@ -392,7 +412,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                     onClick={() => toggleStruggle(s.id)}
                     aria-pressed={selected}
                     aria-label={`${s.label}${selected ? ', selected' : ''}${full ? ', board full' : ''}`}
-                    className="relative flex min-w-0 items-center gap-2 px-3 py-3.5 text-left transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-4 min-[390px]:gap-2.5 min-[390px]:px-4"
+                    className="alive-press alive-lift relative flex min-w-0 items-center gap-2 px-3 py-3.5 text-left transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-4 min-[390px]:gap-2.5 min-[390px]:px-4"
                     style={{
                       minHeight: 64,
                       borderRadius: 24,
@@ -404,14 +424,15 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       '--tw-ring-color': 'rgba(103,215,232,0.7)',
                     }}
                   >
-                    <span aria-hidden="true" className="shrink-0 text-xl leading-none min-[390px]:text-2xl">
+                    <span aria-hidden="true" className={`shrink-0 text-xl leading-none min-[390px]:text-2xl ${selected ? 'alive-face-bounce' : ''}`}>
                       {s.icon}
                     </span>
                     <span className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug min-[390px]:text-[15px]">{s.label}</span>
+                    {selected && <AliveSparkles />}
                     {selected && (
                       <span
                         aria-hidden="true"
-                        className="zeno-pop flex shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
+                        className="alive-count-pop flex shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
                         style={{ width: 22, height: 22, background: PLUM, color: CYAN }}
                       >
                         ✓
@@ -440,7 +461,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (d) Planet-map reveal + how it works ────── */}
         {step === 3 && (
-          <div key="planetmap" className="zeno-card-in flex flex-1 flex-col">
+          <div key="planetmap" className="alive-msg-pop flex flex-1 flex-col">
             <h2 className="mt-7 break-words text-3xl font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: INK }}>
               Your planet map, {displayName}
             </h2>
@@ -467,7 +488,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                 return (
                   <span
                     key={node.id}
-                    className={i === 0 ? 'zeno-node-pulse absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-black' : 'absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-black'}
+                    className="alive-count-pop absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-black"
                     style={{
                       left: `${50 + Math.cos(angle) * ring}%`,
                       top: `${50 + Math.sin(angle) * ring}%`,
@@ -478,16 +499,18 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       animationDelay: `${i * 0.12}s`,
                     }}
                   >
+                    {i === 0 && <span aria-hidden="true" className="alive-ring-pulse pointer-events-none rounded-full" style={{ position: 'absolute', inset: 0 }} />}
                     {i + 1}
                   </span>
                 );
               })}
               <span className="zeno-bob absolute bottom-0 right-0 w-12 min-[390px]:w-16">
+                <AliveSparkles />
                 <GuideMascot size={64} pose="point" />
               </span>
             </div>
 
-            <ul className="mt-2 flex flex-wrap justify-center gap-2" aria-label="Worlds on your planet map">
+            <ul className="alive-stagger mt-2 flex flex-wrap justify-center gap-2" aria-label="Worlds on your planet map">
               {WORLDS.map((w) => (
                 <li
                   key={w.id}
@@ -500,7 +523,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               ))}
             </ul>
 
-            <div className="mt-6 space-y-3">
+            <div className="alive-stagger mt-6 space-y-3">
               {[
                 ['1 · Check in (15 seconds)', 'Rate the pull, tap what is nearby, get pointed at the right tool for that altitude.'],
                 ['2 · Fly missions, earn XP', 'Short games and lessons — distraction, mindful, tactile. None of them can be failed.'],
@@ -523,9 +546,10 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (e) First check-in ──────────────────────── */}
         {step === 4 && (
-          <div key="firstcheckin" className="zeno-card-in flex flex-1 flex-col">
+          <div key="firstcheckin" className="alive-msg-pop flex flex-1 flex-col">
             <div className="mt-6 flex items-end gap-2 min-[390px]:gap-3">
-              <div className="zeno-bob w-14 shrink-0 min-[390px]:w-[72px]">
+              <div className="zeno-bob relative w-14 shrink-0 min-[390px]:w-[72px]">
+                <AliveSparkles />
                 <GuideMascot size={72} pose="think" />
               </div>
               <div className="min-w-0 flex-1 break-words p-4" style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}>
@@ -538,7 +562,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
             <div className="mt-6 p-4 min-[390px]:p-5" style={{ ...GLASS, borderRadius: 28 }}>
               <div className="flex items-end justify-between">
-                <p className="text-5xl font-extrabold leading-none" style={{ color: INK }} aria-live="polite">
+                <p key={firstPull} className="alive-count-pop text-5xl font-extrabold leading-none" style={{ color: INK }} aria-live="polite">
                   {firstPull}<span className="text-xl" style={{ color: MUTED }}>/10</span>
                 </p>
                 <p className="text-sm font-extrabold" style={{ color: firstPull >= 8 ? '#F27059' : firstPull >= 4 ? '#F2C94C' : CYAN }}>
@@ -568,7 +592,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               <p className="mt-5 text-xs font-extrabold uppercase tracking-wide" style={{ color: MUTED }}>
                 Anything drifting nearby? (optional)
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Triggers nearby">
+              <div className="alive-stagger mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Triggers nearby">
                 {TRIGGERS.slice(0, 8).map((t) => {
                   const selected = firstTriggers.includes(t);
                   return (
@@ -577,7 +601,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleFirstTrigger(t)}
-                      className="max-w-full break-words rounded-full px-3.5 py-2 text-left text-sm font-extrabold leading-tight transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                      className={`alive-press relative max-w-full break-words rounded-full px-3.5 py-2 text-left text-sm font-extrabold leading-tight transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 ${selected ? 'alive-count-pop' : ''}`}
                       style={{
                         minHeight: 44,
                         background: selected ? CYAN : 'rgba(255,255,255,0.08)',
@@ -586,13 +610,14 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                         '--tw-ring-color': 'rgba(103,215,232,0.7)',
                       }}
                     >
+                      {selected && <AliveSparkles />}
                       {t}
                     </button>
                   );
                 })}
               </div>
               {firstPull >= 8 && (
-                <p className="mt-4 text-sm font-semibold leading-relaxed" style={{ color: '#F7C8C8' }} role="status">
+                <p className="alive-msg-pop mt-4 text-sm font-semibold leading-relaxed" style={{ color: '#F7C8C8' }} role="status">
                   That is a strong pull, and saying so is a brave first log. After
                   lift-off, the support station and craving tools will be right
                   there — and 988 is always one call away.
@@ -611,7 +636,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                 <button
                   type="button"
                   onClick={() => onOpenCheckIn()}
-                  className="w-full rounded-full font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                  className="alive-press alive-lift w-full rounded-full font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                   style={{ ...GLASS, minHeight: 52, color: BODY, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
                 >
                   Open the full check-in instead
@@ -620,7 +645,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               <button
                 type="button"
                 onClick={() => { setFirstCheckIn('skipped'); setStep(5); }}
-                className="w-full font-bold underline-offset-4 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                className="alive-press w-full font-bold underline-offset-4 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                 style={{ minHeight: 44, color: MUTED, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
               >
                 Not right now — I will check in later
@@ -631,7 +656,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
 
         {/* ── (d) Confirm ─────────────────────────────── */}
         {step === 5 && (
-          <div key="confirm" className="zeno-card-in flex flex-1 flex-col">
+          <div key="confirm" className="alive-msg-pop flex flex-1 flex-col">
             <h2 className="mt-7 break-words text-3xl font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: INK }}>
               Ready for lift-off, {displayName}?
             </h2>
@@ -640,9 +665,10 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               can be changed later in Settings.
             </p>
 
-            <div className="mt-6 p-4 min-[390px]:p-5" style={{ ...GLASS, borderRadius: 32 }}>
+            <div className="alive-msg-pop mt-6 p-4 min-[390px]:p-5" style={{ ...GLASS, borderRadius: 32 }}>
               <div className="flex items-center gap-3 min-[390px]:gap-4">
-                <div className="zeno-breathe w-16 shrink-0 min-[390px]:w-[84px]">
+                <div className="zeno-breathe relative w-16 shrink-0 min-[390px]:w-[84px]">
+                  <AliveSparkles />
                   <AvatarArt id={avatar} size={84} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -657,7 +683,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                   type="button"
                   onClick={() => setStep(1)}
                   aria-label="Edit nickname and avatar"
-                  className="shrink-0 rounded-full px-4 font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                  className="alive-press shrink-0 rounded-full px-4 font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                   style={{
                     minHeight: 44,
                     background: '#F5C542',
@@ -683,7 +709,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
                   type="button"
                   onClick={() => setStep(2)}
                   aria-label="Edit your Struggle Bingo picks"
-                  className="rounded-full px-4 font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                  className="alive-press rounded-full px-4 font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
                   style={{
                     minHeight: 44,
                     background: '#F5C542',
@@ -696,7 +722,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
               </div>
 
               {picked.length > 0 ? (
-                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Your chosen struggles">
+                <ul className="alive-stagger mt-3 flex flex-wrap gap-2" aria-label="Your chosen struggles">
                   {picked.map((id) => {
                     const s = STRUGGLES.find((x) => x.id === id);
                     if (!s) return null;
@@ -720,16 +746,18 @@ export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCh
             </div>
 
             {firstCheckIn && firstCheckIn !== 'skipped' && (
-              <p className="mt-4 text-center text-sm font-bold" style={{ color: CYAN }} role="status">
+              <p className="alive-msg-pop mt-4 text-center text-sm font-bold" style={{ color: CYAN }} role="status">
                 First check-in ready to log: pull {firstCheckIn.intensity}/10
                 {firstCheckIn.triggers.length ? ` · ${firstCheckIn.triggers.join(', ')}` : ''}
               </p>
             )}
             <div className="relative mx-auto mt-6 w-full max-w-[200px]" aria-hidden="true">
-              <div className="zeno-float mx-auto w-[104px] max-w-[56%]">
+              <div className="zeno-float relative mx-auto w-[104px] max-w-[56%]">
+                <AliveSparkles />
                 <Rocket size={104} />
               </div>
               <div className="zeno-bob absolute right-0 top-2 w-12 min-[390px]:w-14" style={{ animationDelay: '0.5s' }}>
+                <AliveSparkles />
                 <GuideMascot size={56} pose="wave" />
               </div>
             </div>

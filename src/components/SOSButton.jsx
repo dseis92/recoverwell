@@ -45,7 +45,7 @@ export default function SOSButton() {
           onClick={e => e.target === e.currentTarget && setOpen(false)}
         >
           <div
-            className="sheet-slide sheet-pad-x pt-6"
+            className="alive-sheet sheet-slide sheet-pad-x pt-6"
             style={{
               width: '100%',
               maxWidth: '448px',
@@ -58,7 +58,7 @@ export default function SOSButton() {
               border: '1px solid rgba(255,255,255,0.14)', borderBottom: 'none',
               borderRadius: '32px 32px 0 0',
               paddingBottom: 'calc(24px + env(safe-area-inset-bottom))',
-              animation: 'slide-up 0.25s ease-out',
+              animation: 'alive-sheet-in 0.46s cubic-bezier(.22,1,.36,1) both',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>

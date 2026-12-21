@@ -24,15 +24,15 @@ export default function Navigation({ activeTab, onTabChange, onOpenSettings }) {
             <button key={id}
               onClick={() => id === 'hq' ? onOpenSettings() : onTabChange(id)}
               aria-label={label} aria-current={active ? 'page' : undefined}
-              className="flex flex-1 min-w-0 flex-col items-center gap-0.5 px-0.5 sm:px-2 py-1.5 rounded-[28px] transition-all min-h-[56px] justify-center active:scale-95"
+              className="alive-nav-pill alive-press flex flex-1 min-w-0 flex-col items-center gap-0.5 px-0.5 sm:px-2 py-1.5 rounded-[28px] min-h-[56px] justify-center"
               style={active ? { background: 'rgba(103,215,232,.18)', boxShadow: '0 0 20px rgba(103,215,232,.45), inset 0 0 0 1px rgba(103,215,232,.45)' } : {}}>
-              <Icon className={`w-6 h-6 transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`} strokeWidth={active ? 2.4 : 1.7} />
+              <Icon key={active ? 'on' : 'off'} className={`w-6 h-6 transition-colors ${active ? 'alive-nav-active-icon text-cyan-400' : 'text-gray-400'}`} strokeWidth={active ? 2.4 : 1.7} />
               <span className={`text-[10px] leading-tight text-center font-extrabold transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`}>
                 {label === 'Headquarters' ? (
                   <><span className="min-[380px]:hidden" aria-hidden="true">HQ</span><span className="hidden min-[380px]:inline">{label}</span></>
                 ) : label}
               </span>
-              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full transition-all ${active ? 'bg-yellow-300 shadow-[0_0_8px_rgba(246,196,83,.9)]' : 'bg-transparent'}`} />
+              <span aria-hidden="true" className={`h-1.5 rounded-full transition-all duration-300 ${active ? 'w-5 bg-yellow-300 shadow-[0_0_8px_rgba(246,196,83,.9)]' : 'w-1.5 bg-transparent'}`} />
             </button>
           );
         })}
