@@ -62,6 +62,23 @@ function formatJournalDate(isoStr) {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
+const JOURNAL_PROMPTS = [
+  'What are you grateful for today?',
+  'What was the hardest moment today, and how did you get through it?',
+  'What is one thing your sober self can do that your using self could not?',
+  'Who supported you recently? Have you thanked them?',
+  'What trigger showed up today, and what did you do instead?',
+  'What are you proud of this week, however small?',
+  'What does tomorrow need from you to stay on track?',
+  'Write a short note to yourself for a hard day.',
+  'What has recovery given back to you so far?',
+  'What feeling are you avoiding, and what is it trying to tell you?',
+  'What healthy habit is starting to stick?',
+  'Describe a moment today when you felt present.',
+  'What boundary do you need to set or keep?',
+  'What would you say to someone on day one?',
+];
+
 export default function Tracker({ userData, onUpdateUser }) {
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [activeSection, setActiveSection] = useState('timer');
@@ -82,11 +99,13 @@ export default function Tracker({ userData, onUpdateUser }) {
   // Pre-fill today's journal entry if it exists
   useEffect(() => {
     const today = new Date().toDateString();
+  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
     const entry = (userData.journalEntries || []).find(e => new Date(e.date).toDateString() === today);
     if (entry) setJournalText(entry.text);
   }, []);
 
   const today = new Date().toDateString();
+  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
   const moneySaved = elapsed.days * parseFloat(userData.dailyCost || 0);
 
   const isHabitDoneToday = id => (userData.habitLog?.[today] || []).includes(id);
@@ -115,7 +134,7 @@ export default function Tracker({ userData, onUpdateUser }) {
   const saveJournal = () => {
     if (!journalText.trim()) return;
     const entries = (userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today);
-    entries.unshift({ date: new Date().toISOString(), text: journalText.trim() });
+    entries.unshift({ date: new Date().toISOString(), text: journalText.trim(), prompt: journalPrompt });
     onUpdateUser({ journalEntries: entries });
   };
 
@@ -342,10 +361,11 @@ export default function Tracker({ userData, onUpdateUser }) {
               <p className="text-white text-sm font-semibold">Today's Entry</p>
               <span className="text-gray-500 text-xs ml-auto">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
             </div>
+            <p className="text-purple-300 text-sm italic">{journalPrompt}</p>
             <textarea
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
-              placeholder="How are you doing today? What's on your mind? What are you grateful for?"
+              placeholder={journalPrompt}
               className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
               rows={5}
             />

@@ -148,7 +148,7 @@ function RecoveryArticles() {
           <div className="text-4xl">{selected.emoji}</div>
           <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs">{selected.category}</span>
           <h2 className="text-xl font-bold text-white">{selected.title}</h2>
-          <p className="text-gray-400 text-xs">{selected.readTime}</p>
+          <p className="text-gray-400 text-xs">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
           {selected.content.split('\n\n').map((para, i) => (
             <p key={i} className="text-gray-200 text-sm leading-relaxed">{para}</p>
           ))}
@@ -171,7 +171,7 @@ function RecoveryArticles() {
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs text-emerald-400 font-medium">{article.category}</span>
                 <span className="text-gray-400 text-xs">•</span>
-                <span className="text-gray-500 text-xs">{article.readTime}</span>
+                <span className="text-gray-500 text-xs">{Math.max(1, Math.round(article.content.split(/\s+/).length / 200))} min read</span>
               </div>
               <p className="text-white font-semibold text-sm mb-1">{article.title}</p>
               <p className="text-gray-400 text-xs leading-snug line-clamp-2">{article.preview}</p>
@@ -251,7 +251,7 @@ function TwelveStepResources() {
 
       {view === 'bigbook' && (
         <div className="space-y-3">
-          <p className="text-gray-400 text-xs">Excerpts from Alcoholics Anonymous (The Big Book)</p>
+          <p className="text-gray-400 text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
           {BIG_BOOK_EXCERPTS.map((e, i) => (
             <div key={i} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
               <p className="text-emerald-400 text-xs font-semibold">{e.title}</p>
