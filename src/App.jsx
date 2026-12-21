@@ -6,6 +6,7 @@ import Navigation from './components/Navigation';
 import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import SOSButton from './components/SOSButton';
+import QuickDialButton from './components/QuickDialButton';
 
 // Lazy load tab components for better performance
 const Dashboard = lazy(() => import('./tabs/Dashboard'));
@@ -397,6 +398,7 @@ export default function App() {
         </div>
       )}
       <SyncDot status={syncStatus} />
+      <QuickDialButton userData={userData} onUpdateUser={saveUserData} />
       <SOSButton />
       <Confetti show={showConfetti} />
 
