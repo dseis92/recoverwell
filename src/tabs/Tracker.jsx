@@ -70,6 +70,9 @@ export default function Tracker({ userData, onUpdateUser }) {
   const [habitError, setHabitError] = useState('');
   const [journalText, setJournalText] = useState('');
   const [expandedEntry, setExpandedEntry] = useState(null);
+  const [showRelapse, setShowRelapse] = useState(false);
+  const [relapseDate, setRelapseDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [relapseLearned, setRelapseLearned] = useState('');
 
   useEffect(() => {
     const id = setInterval(() => setElapsed(getElapsed(userData.sobrietyDate)), 1000);
@@ -119,6 +122,22 @@ export default function Tracker({ userData, onUpdateUser }) {
   const deleteJournalEntry = (dateStr) => {
     const entries = (userData.journalEntries || []).filter(e => e.date !== dateStr);
     onUpdateUser({ journalEntries: entries });
+  };
+
+  const confirmRelapse = () => {
+    const history = [...(userData.relapseHistory || []), {
+      date: new Date(relapseDate + 'T12:00:00').toISOString(),
+      previousSobrietyDate: userData.sobrietyDate,
+      daysSober: elapsed.days,
+      learned: relapseLearned.trim(),
+    }];
+    onUpdateUser({
+      relapseHistory: history,
+      sobrietyDate: new Date(relapseDate + 'T12:00:00').toISOString(),
+      lastMilestoneDays: 0,
+    });
+    setShowRelapse(false);
+    setRelapseLearned('');
   };
 
   const earnedMilestones = MILESTONES.filter(m => elapsed.days >= m.days);
@@ -172,6 +191,45 @@ export default function Tracker({ userData, onUpdateUser }) {
               <div className="flex items-center gap-2 mb-2"><Activity className="w-4 h-4 text-blue-400" /><p className="text-gray-400 text-xs font-medium">This Week</p></div>
               <p className="text-2xl font-bold text-blue-400">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
             </div>
+          </div>
+
+          {/* Compassionate relapse reset — history is kept, never erased */}
+          <div className="bg-gray-900 rounded-xl p-4 border border-gray-800 space-y-3">
+            <p className="text-white text-sm font-semibold">Had a slip?</p>
+            <p className="text-gray-400 text-xs leading-relaxed">A relapse doesn't erase your progress. Reset your date, keep your history, and note what you learned. One day at a time — starting again counts.</p>
+            {!showRelapse ? (
+              <button onClick={() => setShowRelapse(true)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 py-2.5 rounded-xl text-sm font-medium transition-all">
+                I relapsed — reset my date
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">New sobriety start date</label>
+                  <input type="date" value={relapseDate} max={new Date().toISOString().slice(0, 10)} onChange={e => setRelapseDate(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">What did you learn? (optional)</label>
+                  <textarea value={relapseLearned} onChange={e => setRelapseLearned(e.target.value)} rows={3}
+                    placeholder="What triggered it? What will you do differently?"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm resize-none" />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={confirmRelapse} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold">Start again</button>
+                  <button onClick={() => setShowRelapse(false)} className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm">Cancel</button>
+                </div>
+              </div>
+            )}
+            {(userData.relapseHistory || []).length > 0 && (
+              <div className="pt-3 border-t border-gray-800 space-y-1">
+                <p className="text-gray-500 text-xs font-medium">Past resets (your history is kept)</p>
+                {[...userData.relapseHistory].reverse().map((r, i) => (
+                  <p key={i} className="text-gray-400 text-xs">
+                    {new Date(r.date).toLocaleDateString()} — after {r.daysSober} {r.daysSober === 1 ? 'day' : 'days'} sober{r.learned ? `: ${r.learned}` : ''}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
