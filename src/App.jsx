@@ -75,6 +75,15 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      if (!localStorage.getItem('recoverwell_install_dismissed')) setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
   const [unlocked, setUnlocked] = useState(() => !localStorage.getItem('recoverwell_pin_hash') || sessionStorage.getItem('recoverwell_unlocked') === '1');
   const notifChecked = useRef(false);
   const syncQueue = useRef([]);
@@ -373,6 +382,20 @@ export default function App() {
         <Navigation activeTab={activeTab} onTabChange={(tab) => navigate(tab)} />
       </div>
 
+      {installPrompt && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center gap-3">
+          <p className="text-gray-300 text-xs flex-1">Install RecoverWell for offline access and reminders.</p>
+          <button
+            onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
+            className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0"
+          >Install</button>
+          <button
+            onClick={() => { localStorage.setItem('recoverwell_install_dismissed', '1'); setInstallPrompt(null); }}
+            aria-label="Dismiss install prompt"
+            className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0"
+          >Not now</button>
+        </div>
+      )}
       <SyncDot status={syncStatus} />
       <SOSButton />
       <Confetti show={showConfetti} />

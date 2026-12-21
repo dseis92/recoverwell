@@ -1,5 +1,5 @@
-const CACHE = 'recoverwell-v2';
-const PRECACHE = ['/', '/index.html'];
+const CACHE = 'recoverwell-v3';
+const PRECACHE = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 // ── Install ────────────────────────────────────────────────
 self.addEventListener('install', e => {
@@ -20,6 +20,9 @@ self.addEventListener('activate', e => {
 // ── Fetch (cache-first) ────────────────────────────────────
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  // Never cache API/auth traffic — only same-origin app assets.
+  if (url.origin !== self.location.origin) return;
   e.respondWith(
     caches.match(e.request).then(cached => {
       const network = fetch(e.request).then(res => {
@@ -28,6 +31,10 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, clone));
         }
         return res;
+      }).catch(() => {
+        // Offline: serve the cached app shell for navigations.
+        if (e.request.mode === 'navigate') return caches.match('/index.html');
+        return cached;
       });
       return cached || network;
     })
