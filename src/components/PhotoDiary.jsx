@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Image, Upload, X, Trash2, Calendar, MessageCircle, ChevronLeft } from 'lucide-react';
+import { Camera, Image, Upload, X, Trash2, Calendar, MessageCircle, ChevronLeft, ArrowLeft } from 'lucide-react';
 
-export default function PhotoDiary({ userData, onUpdateUser }) {
+export default function PhotoDiary({userData, onUpdateUser, onBack}) {
   const [showAdd, setShowAdd] = useState(false);
   const [newPhoto, setNewPhoto] = useState({ image: null, caption: '', date: new Date().toISOString() });
   const [viewPhoto, setViewPhoto] = useState(null);
@@ -188,6 +188,11 @@ export default function PhotoDiary({ userData, onUpdateUser }) {
 
   return (
     <div className="p-6 pb-24">
+      {onBack && (
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Tools
+        </button>
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white mb-1">Photo Diary</h1>
         <p className="text-gray-400 text-sm">Capture your recovery journey visually</p>

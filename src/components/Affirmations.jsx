@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, RefreshCw, Plus, Star, X, Copy, Check } from 'lucide-react';
+import { Heart, RefreshCw, Plus, Star, X, Copy, Check, ArrowLeft } from 'lucide-react';
 
 const DEFAULT_AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -44,7 +44,7 @@ const DEFAULT_AFFIRMATIONS = [
   "You've got this. And even on days when you don't feel like you do, you still do.",
 ];
 
-export default function Affirmations({ userData, onUpdateUser }) {
+export default function Affirmations({userData, onUpdateUser, onBack}) {
   const [current, setCurrent] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [newAffirmation, setNewAffirmation] = useState('');
@@ -116,6 +116,11 @@ export default function Affirmations({ userData, onUpdateUser }) {
 
   return (
     <div className="p-6 pb-24">
+      {onBack && (
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Tools
+        </button>
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white mb-1">Daily Affirmations</h1>
         <p className="text-gray-400 text-sm">Words of strength for your journey</p>

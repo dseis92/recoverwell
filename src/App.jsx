@@ -46,9 +46,28 @@ function SyncDot({ status }) {
 export default function App() {
   const [session, setSession] = useState(undefined); // undefined = loading, null = no session
   const [userData, setUserData] = useState(null);
-  const [activeTab, setActiveTab] = useState('home');
-  const [navTarget, setNavTarget] = useState(null);
-  const navigate = (tab, target) => { setNavTarget(target || null); setActiveTab(tab); };
+  const parseHash = () => {
+    const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    const tabs = ['home', 'tracker', 'analytics', 'tools', 'community', 'resources'];
+    return tabs.includes(parts[0]) ? { tab: parts[0], target: parts[1] || null } : { tab: 'home', target: null };
+  };
+  const [activeTab, setActiveTab] = useState(() => parseHash().tab);
+  const [navTarget, setNavTarget] = useState(() => parseHash().target);
+  const navigate = (tab, target) => {
+    setNavTarget(target || null);
+    setActiveTab(tab);
+    const hash = '#/' + tab + (target ? '/' + target : '');
+    if (window.location.hash !== hash) window.location.hash = hash;
+  };
+  useEffect(() => {
+    const onHashChange = () => {
+      const { tab, target } = parseHash();
+      setActiveTab(tab);
+      setNavTarget(target);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   const [showSettings, setShowSettings] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiMsg, setConfettiMsg] = useState('');

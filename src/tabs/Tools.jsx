@@ -602,10 +602,10 @@ export default function Tools({ userData, onUpdateUser, initialTool }) {
 
   if (activeTool) {
     if (activeTool === 'affirmations') {
-      return <Affirmations userData={userData} onUpdateUser={onUpdateUser} />;
+      return <Affirmations userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />;
     }
     if (activeTool === 'photodiary') {
-      return <PhotoDiary userData={userData} onUpdateUser={onUpdateUser} />;
+      return <PhotoDiary userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />;
     }
 
     return (
