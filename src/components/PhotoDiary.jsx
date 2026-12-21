@@ -13,6 +13,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file && !file.type.startsWith('image/')) {
       setFileError('Please choose an image file');
       return;
