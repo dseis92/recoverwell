@@ -100,6 +100,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [todayMood, setTodayMood] = useState(null);
   const [moodSaved, setMoodSaved] = useState(false);
+  const [moodDate, setMoodDate] = useState(() => new Date().toISOString().slice(0, 10));
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -117,19 +118,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   }, [userData.sobrietyDate]);
 
   useEffect(() => {
-    const today = new Date().toDateString();
-    const entry = userData.moodLog?.find(m => new Date(m.date).toDateString() === today);
+    const selected = new Date(moodDate + 'T12:00:00').toDateString();
+    const entry = userData.moodLog?.find(m => new Date(m.date).toDateString() === selected);
     if (entry) { setTodayMood(entry.mood); setMoodSaved(true); }
     else { setTodayMood(null); setMoodSaved(false); }
-  }, [userData.moodLog]);
+  }, [userData.moodLog, moodDate]);
 
   const saveMood = (mood) => {
     setTodayMood(mood); setMoodSaved(true);
-    const today = new Date().toDateString();
-    const moodLog = (userData.moodLog || []).filter(m => new Date(m.date).toDateString() !== today);
-    moodLog.push({ date: new Date().toISOString(), mood });
+    const selected = new Date(moodDate + 'T12:00:00').toDateString();
+    const moodLog = (userData.moodLog || []).filter(m => new Date(m.date).toDateString() !== selected);
+    moodLog.push({ date: new Date(moodDate + 'T12:00:00').toISOString(), mood });
+    moodLog.sort((a, b) => new Date(a.date) - new Date(b.date));
     onUpdateUser({ moodLog });
   };
+  const moodHistory = [...(userData.moodLog || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 7);
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
@@ -242,13 +245,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       {/* Mood check-in */}
       <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
         <p className="text-white text-sm font-semibold mb-3">How are you feeling today?</p>
+        <input
+          type="date"
+          value={moodDate}
+          max={new Date().toISOString().slice(0, 10)}
+          onChange={e => setMoodDate(e.target.value)}
+          aria-label="Check-in date"
+          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 mb-3"
+        />
         <div className="flex justify-between">
           {MOODS.map(m => (
             <button
               key={m.id}
-              onClick={() => !moodSaved && saveMood(m.id)}
+              onClick={() => saveMood(m.id)}
               className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
-                todayMood === m.id ? 'scale-110' : moodSaved ? 'opacity-50' : 'hover:bg-gray-800 active:scale-95'
+                todayMood === m.id ? 'scale-110' : 'hover:bg-gray-800 active:scale-95'
               }`}
               style={todayMood === m.id ? { backgroundColor: m.color + '22' } : {}}
             >
@@ -257,7 +268,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             </button>
           ))}
         </div>
-        {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged for today</p>}
+        {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged — tap another mood to change it</p>}
+        {moodHistory.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-800 space-y-1">
+            <p className="text-gray-500 text-xs font-medium">Recent check-ins</p>
+            {moodHistory.map((entry, i) => {
+              const mood = MOODS.find(m => m.id === entry.mood);
+              return (
+                <div key={i} className="flex items-center justify-between text-xs">
+                  <span className="text-gray-400">{new Date(entry.date).toLocaleDateString()}</span>
+                  <span className="text-gray-300">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Analytics */}
