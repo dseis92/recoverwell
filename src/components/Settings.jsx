@@ -23,6 +23,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     emergencyPhone: userData.emergencyPhone || '',
     reminderEnabled: userData.reminderEnabled || false,
     reminderTime: userData.reminderTime || '09:00',
+    reminderTypes: userData.reminderTypes || { checkin: true, meeting: false, milestone: false },
+    meetingReminderTime: userData.meetingReminderTime || '18:00',
     timezone: userData.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
     lightMode: userData.lightMode || false,
     customMilestones: userData.customMilestones || [],
@@ -56,6 +58,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       emergencyPhone: merged.emergencyPhone,
       reminderEnabled: merged.reminderEnabled,
       reminderTime: merged.reminderTime,
+      reminderTypes: merged.reminderTypes,
+      meetingReminderTime: merged.meetingReminderTime,
       timezone: merged.timezone,
       lightMode: merged.lightMode,
       customMilestones: merged.customMilestones,
@@ -399,6 +403,33 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                         <option value="Australia/Sydney">Sydney (AEDT/AEST)</option>
                         <option value="Pacific/Auckland">Auckland (NZDT/NZST)</option>
                       </select>
+                      <p className="text-gray-500 text-xs mt-1">Detected: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-gray-400 text-xs font-medium">Remind me about</p>
+                      {[['checkin', 'Daily check-in'], ['meeting', 'Meeting'], ['milestone', 'Milestones']].map(([key, label]) => (
+                        <div key={key} className="flex items-center justify-between">
+                          <span className="text-gray-300 text-sm">{label}</span>
+                          <button
+                            role="switch" aria-checked={!!form.reminderTypes?.[key]} aria-label={`${label} reminder`}
+                            onClick={() => save({ reminderTypes: { ...form.reminderTypes, [key]: !form.reminderTypes?.[key] } })}
+                            className={`w-12 h-6 rounded-full relative transition-all ${form.reminderTypes?.[key] ? 'bg-emerald-500' : 'bg-gray-700'}`}
+                          >
+                            <div className={`w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all ${form.reminderTypes?.[key] ? 'left-6' : 'left-0.5'}`} />
+                          </button>
+                        </div>
+                      ))}
+                      {form.reminderTypes?.meeting && (
+                        <div>
+                          <label className="text-gray-400 text-xs font-medium mb-1.5 block">Meeting Reminder Time</label>
+                          <input
+                            type="time"
+                            value={form.meetingReminderTime}
+                            onChange={e => save({ meetingReminderTime: e.target.value })}
+                            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
@@ -406,7 +437,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
             )}
 
             <div className="bg-gray-900 rounded-xl border border-gray-800 p-3">
-              <p className="text-gray-500 text-xs">Reminders are sent by our server — they arrive even when RecoverWell is closed. Your reminder time is matched in UTC.</p>
+              <p className="text-gray-500 text-xs">Reminders are sent by our server — they arrive even when RecoverWell is closed. Your reminder time is in your local timezone above — the server converts it for you.</p>
             </div>
           </div>
         );
