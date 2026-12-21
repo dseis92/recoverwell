@@ -134,7 +134,7 @@ export default function Community({ userData, onUpdateUser }) {
   };
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
+    <div className="px-5 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Community</h1>

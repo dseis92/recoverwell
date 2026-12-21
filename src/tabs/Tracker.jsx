@@ -124,7 +124,7 @@ export default function Tracker({ userData, onUpdateUser }) {
   const sectionLabels = ['Timer', 'Badges', 'Habits', 'Journal', 'Timeline'];
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
+    <div className="px-5 pt-6 pb-4 space-y-4 fade-in">
       <h1 className="text-2xl font-bold text-white">My Progress</h1>
 
       {/* Section tabs */}

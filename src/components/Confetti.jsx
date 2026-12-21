@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+const COLORS = ['#66c770', '#577aff', '#f0a90c', '#e14664', '#b273e8', '#f086d2', '#35a5bc', '#93a3ff'];
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 

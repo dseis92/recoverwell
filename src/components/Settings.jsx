@@ -139,14 +139,14 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
   };
 
   const SECTIONS = [
-    { id: 'profile', label: 'Profile & Sobriety', icon: User, color: '#10b981' },
-    { id: 'sponsor', label: 'Sponsor & Emergency Contact', icon: Phone, color: '#3b82f6' },
-    { id: 'notifications', label: 'Daily Reminder', icon: Bell, color: '#f59e0b' },
-    { id: 'milestones', label: 'Custom Milestones', icon: Calendar, color: '#ec4899' },
-    { id: 'appearance', label: 'Appearance', icon: Sun, color: '#8b5cf6' },
-    { id: 'export', label: 'Export Your Data', icon: Download, color: '#06b6d4' },
-    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#10b981' },
-    { id: 'danger', label: 'Reset Data', icon: AlertTriangle, color: '#ef4444' },
+    { id: 'profile', label: 'Profile & Sobriety', icon: User, color: '#66c770' },
+    { id: 'sponsor', label: 'Sponsor & Emergency Contact', icon: Phone, color: '#577aff' },
+    { id: 'notifications', label: 'Daily Reminder', icon: Bell, color: '#f0a90c' },
+    { id: 'milestones', label: 'Custom Milestones', icon: Calendar, color: '#f086d2' },
+    { id: 'appearance', label: 'Appearance', icon: Sun, color: '#b273e8' },
+    { id: 'export', label: 'Export Your Data', icon: Download, color: '#35a5bc' },
+    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#66c770' },
+    { id: 'danger', label: 'Reset Data', icon: AlertTriangle, color: '#e14664' },
   ];
 
   const [signOutConfirm, setSignOutConfirm] = useState(false);
@@ -746,7 +746,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     <div
       style={{
         position: 'fixed', inset: 0, zIndex: 100,
-        backgroundColor: 'rgba(0,0,0,0.85)',
+        backgroundColor: 'rgba(20,24,56,0.55)',
         display: 'flex', alignItems: 'flex-end',
       }}
       onClick={e => e.target === e.currentTarget && onClose()}

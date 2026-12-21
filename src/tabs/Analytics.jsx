@@ -10,11 +10,11 @@ const MOOD_VALUES = {
 };
 
 const MOOD_COLORS = {
-  'Great': '#10b981',
-  'Good': '#3b82f6',
-  'Okay': '#f59e0b',
-  'Struggling': '#f97316',
-  'Crisis': '#ef4444',
+  'Great': '#66c770',
+  'Good': '#577aff',
+  'Okay': '#f0a90c',
+  'Struggling': '#e76f51',
+  'Crisis': '#e14664',
 };
 
 // Mood check-ins are stored as numbers 1-5 (see Dashboard); older entries may be labels.
@@ -22,7 +22,7 @@ const MOOD_LABELS = { 1: 'Crisis', 2: 'Struggling', 3: 'Okay', 4: 'Good', 5: 'Gr
 const moodValue = (mood) => typeof mood === 'number' ? mood : (MOOD_VALUES[mood] || 3);
 const moodLabel = (mood) => typeof mood === 'number' ? (MOOD_LABELS[mood] || 'Okay') : (mood || 'Okay');
 
-function MiniLineChart({ data, height = 60, color = '#10b981' }) {
+function MiniLineChart({ data, height = 60, color = '#66c770' }) {
   if (!data || data.length === 0) return null;
 
   const max = Math.max(...data, 1);
@@ -56,7 +56,7 @@ function MiniLineChart({ data, height = 60, color = '#10b981' }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value, sublabel, trend, color = '#10b981' }) {
+function StatCard({ icon: Icon, label, value, sublabel, trend, color = '#66c770' }) {
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
       <div className="flex items-start justify-between mb-2">
@@ -288,28 +288,28 @@ export default function Analytics({ userData, onNavigate }) {
           value={getMoodLabel(analytics.avgMood)}
           sublabel="Last 30 days"
           trend={Math.round(analytics.moodTrend)}
-          color="#10b981"
+          color="#66c770"
         />
         <StatCard
           icon={Zap}
           label="Check-in Streak"
           value={`${analytics.streakDays}d`}
           sublabel={`${analytics.totalEntries} total ${analytics.totalEntries === 1 ? 'entry' : 'entries'}`}
-          color="#f59e0b"
+          color="#f0a90c"
         />
         <StatCard
           icon={Zap}
           label="Avg Energy"
           value={analytics.avgEnergy == null ? '—' : `${analytics.avgEnergy.toFixed(1)}/10`}
           sublabel="Last 30 days"
-          color="#3b82f6"
+          color="#577aff"
         />
         <StatCard
           icon={Moon}
           label="Avg Sleep Quality"
           value={analytics.avgSleep == null ? '—' : `${analytics.avgSleep.toFixed(1)}/10`}
           sublabel="Last 30 days"
-          color="#8b5cf6"
+          color="#b273e8"
         />
       </div>
 
@@ -323,7 +323,7 @@ export default function Analytics({ userData, onNavigate }) {
           <TrendingUp className="w-4 h-4 text-emerald-400" />
         </div>
         <div className="h-32">
-          <MiniLineChart data={analytics.moodTrendData} height={128} color="#10b981" />
+          <MiniLineChart data={analytics.moodTrendData} height={128} color="#66c770" />
         </div>
         <div className="flex justify-between mt-2 text-xs text-gray-500">
           <span>14d ago</span>
@@ -338,14 +338,14 @@ export default function Analytics({ userData, onNavigate }) {
             <Zap className="w-3.5 h-3.5 text-blue-400" />
             <h3 className="text-white font-medium text-xs">Energy</h3>
           </div>
-          <MiniLineChart data={analytics.energyTrendData} height={48} color="#3b82f6" />
+          <MiniLineChart data={analytics.energyTrendData} height={48} color="#577aff" />
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-3">
           <div className="flex items-center gap-2 mb-3">
             <Moon className="w-3.5 h-3.5 text-purple-400" />
             <h3 className="text-white font-medium text-xs">Sleep</h3>
           </div>
-          <MiniLineChart data={analytics.sleepTrendData} height={48} color="#8b5cf6" />
+          <MiniLineChart data={analytics.sleepTrendData} height={48} color="#b273e8" />
         </div>
       </div>
 
@@ -369,7 +369,7 @@ export default function Analytics({ userData, onNavigate }) {
                         className="h-full rounded-full transition-all"
                         style={{
                           width: `${percentage}%`,
-                          backgroundColor: MOOD_COLORS[mood] || '#6b7280'
+                          backgroundColor: MOOD_COLORS[mood] || '#8b94c7'
                         }}
                       />
                     </div>

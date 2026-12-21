@@ -12,25 +12,28 @@ const tabs = [
 
 export default function Navigation({ activeTab, onTabChange }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-gray-900 border-t border-gray-800 z-50">
-      <div className="flex items-center justify-around px-2 py-2 pb-safe">
+    <nav aria-label="Main" className="rw-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl z-50">
+      <div className="flex items-center justify-between gap-1 px-3 pt-2 pb-safe">
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
             <button
               key={id}
               onClick={() => onTabChange(id)}
-              className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all"
+              aria-label={label}
+              aria-current={active ? 'page' : undefined}
+              className={`rw-nav-btn flex items-center justify-center gap-1.5 rounded-full transition-all duration-200 ${
+                active ? 'rw-nav-btn-active px-3.5 py-2' : 'px-2.5 py-2'
+              }`}
             >
               <Icon
-                className={`w-5 h-5 transition-colors ${active ? 'text-emerald-400' : 'text-gray-500'}`}
-                strokeWidth={active ? 2.5 : 1.5}
+                className="w-5 h-5 flex-shrink-0"
+                strokeWidth={active ? 2 : 1.5}
+                fill={active ? 'currentColor' : 'none'}
+                fillOpacity={active ? 0.18 : 0}
               />
-              <span className={`text-xs font-medium transition-colors ${active ? 'text-emerald-400' : 'text-gray-500'}`}>
-                {label}
-              </span>
               {active && (
-                <div className="w-1 h-1 rounded-full bg-emerald-400 mt-0.5" />
+                <span className="text-xs font-semibold whitespace-nowrap">{label}</span>
               )}
             </button>
           );

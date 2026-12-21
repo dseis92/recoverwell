@@ -21,11 +21,11 @@ const AFFIRMATIONS = [
 ];
 
 const MOODS = [
-  { id: 1, emoji: '😰', label: 'Struggling', color: '#ef4444' },
-  { id: 2, emoji: '😔', label: 'Low',       color: '#f97316' },
-  { id: 3, emoji: '😐', label: 'Okay',      color: '#eab308' },
-  { id: 4, emoji: '🙂', label: 'Good',      color: '#22c55e' },
-  { id: 5, emoji: '😊', label: 'Great',     color: '#10b981' },
+  { id: 1, emoji: '😰', label: 'Struggling', color: '#e14664' },
+  { id: 2, emoji: '😔', label: 'Low',       color: '#e76f51' },
+  { id: 3, emoji: '😐', label: 'Okay',      color: '#ffc01f' },
+  { id: 4, emoji: '🙂', label: 'Good',      color: '#66c770' },
+  { id: 5, emoji: '😊', label: 'Great',     color: '#3b8f47' },
 ];
 
 const MILESTONES = [
@@ -50,7 +50,7 @@ function MoodChart({ moodLog }) {
     const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d;
   });
   const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-  const MOOD_COLORS = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+  const MOOD_COLORS = ['', '#e14664', '#e76f51', '#ffc01f', '#66c770', '#3b8f47'];
 
   return (
     <svg width="100%" viewBox="0 0 245 68" preserveAspectRatio="xMidYMid meet">
@@ -58,11 +58,11 @@ function MoodChart({ moodLog }) {
         const entry = moodLog?.find(m => new Date(m.date).toDateString() === day.toDateString());
         const mood = entry?.mood || 0;
         const barH = mood ? Math.max(8, (mood / 5) * 44) : 4;
-        const color = mood ? MOOD_COLORS[mood] : '#1f2937';
+        const color = mood ? MOOD_COLORS[mood] : 'var(--rw-surface-2)';
         return (
           <g key={i}>
             <rect x={i * 35 + 2} y={52 - barH} width={28} height={barH} rx={4} fill={color} opacity={mood ? 1 : 0.4} />
-            <text x={i * 35 + 16} y={66} textAnchor="middle" fill="#6b7280" fontSize={9}>
+            <text x={i * 35 + 16} y={66} textAnchor="middle" fill="var(--rw-muted)" fontSize={9}>
               {DAY_LABELS[day.getDay()]}
             </text>
             {mood > 0 && (
@@ -141,7 +141,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const hasTodayJournalEntry = (userData.journalEntries || []).some(e => new Date(e.date).toDateString() === new Date().toDateString());
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
+    <div className="px-5 pt-6 pb-4 space-y-4 fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

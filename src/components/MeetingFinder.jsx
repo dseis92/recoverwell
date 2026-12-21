@@ -8,7 +8,7 @@ const MEETING_TYPES = [
     website: 'https://www.aa.org/find-aa',
     phone: '1-212-870-3400',
     types: ['Open', 'Closed', 'Speaker', 'Big Book Study'],
-    color: '#3b82f6'
+    color: '#577aff'
   },
   {
     name: 'Narcotics Anonymous (NA)',
@@ -16,7 +16,7 @@ const MEETING_TYPES = [
     website: 'https://www.na.org/meetingsearch/',
     phone: '1-818-773-9999',
     types: ['Open', 'Closed', 'Literature', 'Step Study'],
-    color: '#8b5cf6'
+    color: '#b273e8'
   },
   {
     name: 'SMART Recovery',
@@ -24,7 +24,7 @@ const MEETING_TYPES = [
     website: 'https://www.smartrecovery.org/community/',
     phone: '1-866-951-5357',
     types: ['In-person', 'Online', 'Phone', 'Teen/Youth'],
-    color: '#10b981'
+    color: '#66c770'
   },
   {
     name: 'Cocaine Anonymous (CA)',
@@ -32,7 +32,7 @@ const MEETING_TYPES = [
     website: 'https://ca.org/meetings/',
     phone: '1-310-559-5833',
     types: ['Open', 'Closed', 'Step Study', 'Speaker'],
-    color: '#f59e0b'
+    color: '#f0a90c'
   },
   {
     name: 'Al-Anon / Nar-Anon',
@@ -40,7 +40,7 @@ const MEETING_TYPES = [
     website: 'https://al-anon.org/al-anon-meetings/',
     phone: 'Al-Anon: 1-888-425-2666',
     types: ['Family Support', 'Spouse/Partner', 'Adult Children'],
-    color: '#ec4899'
+    color: '#f086d2'
   },
   {
     name: 'Celebrate Recovery',
@@ -48,7 +48,7 @@ const MEETING_TYPES = [
     website: 'https://www.celebraterecovery.com/crgroups',
     phone: '1-949-581-7138',
     types: ['Open', 'Gender-specific', 'Youth', 'Step Study'],
-    color: '#06b6d4'
+    color: '#35a5bc'
   },
 ];
 

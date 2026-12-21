@@ -4,8 +4,8 @@
   "description": "Your all-in-one addiction recovery companion",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#030712",
-  "theme_color": "#10b981",
+  "background_color": "#f4f6fb",
+  "theme_color": "#577aff",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -33,5 +33,9 @@
       "purpose": "any"
     }
   ],
-  "categories": ["health", "lifestyle", "medical"]
+  "categories": [
+    "health",
+    "lifestyle",
+    "medical"
+  ]
 }

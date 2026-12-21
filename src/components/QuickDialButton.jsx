@@ -90,13 +90,13 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
           width: '52px',
           height: '52px',
           borderRadius: '50%',
-          backgroundColor: '#2563eb',
+          backgroundColor: '#577aff',
           border: 'none',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 4px 20px rgba(37,99,235,0.5)',
+          boxShadow: '0 4px 20px rgba(87,122,255,0.45)',
           animation: 'quickdial-pulse 2s ease-in-out infinite',
         }}
         aria-label="Quick dial contacts"
@@ -108,7 +108,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 50,
-            backgroundColor: 'rgba(0,0,0,0.85)',
+            backgroundColor: 'rgba(20,24,56,0.55)',
             display: 'flex', alignItems: 'flex-end',
           }}
           onClick={e => e.target === e.currentTarget && closeSheet()}
@@ -120,8 +120,8 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
               maxHeight: '85vh',
               overflowY: 'auto',
               margin: '0 auto',
-              backgroundColor: '#111827',
-              borderRadius: '20px 20px 0 0',
+              backgroundColor: 'var(--rw-surface)',
+              borderRadius: '28px 28px 0 0',
               padding: '24px',
               animation: 'slide-up 0.25s ease-out',
             }}

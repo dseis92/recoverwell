@@ -316,8 +316,8 @@ function UrgeWave() {
     <div className="space-y-3">
       <div className="relative h-32 rounded-xl bg-blue-900/20 border border-blue-700/30 overflow-hidden" aria-hidden="true">
         <svg className="urge-wave absolute bottom-0 left-0 w-[112%] h-full" viewBox="0 0 400 140" preserveAspectRatio="none">
-          <path d="M0,95 C50,55 90,125 140,85 C190,45 230,120 280,80 C330,40 370,110 400,85 L400,140 L0,140 Z" fill="rgba(59,130,246,0.45)" />
-          <path d="M0,110 C60,75 110,135 170,100 C230,65 280,130 340,95 C370,78 390,100 400,95 L400,140 L0,140 Z" fill="rgba(16,185,129,0.35)" />
+          <path d="M0,95 C50,55 90,125 140,85 C190,45 230,120 280,80 C330,40 370,110 400,85 L400,140 L0,140 Z" fill="rgba(87,122,255,0.45)" />
+          <path d="M0,110 C60,75 110,135 170,100 C230,65 280,130 340,95 C370,78 390,100 400,95 L400,140 L0,140 Z" fill="rgba(201,147,245,0.40)" />
         </svg>
         <p className="absolute top-2 left-0 right-0 text-center text-blue-200 text-xs font-medium">Rise · Peak · Fall</p>
       </div>
@@ -1244,7 +1244,7 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
     }
 
     return (
-      <div className="px-4 pt-6 pb-4 fade-in">
+      <div className="px-5 pt-6 pb-4 fade-in">
         <button
           onClick={() => setActiveTool(null)}
           className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors"
@@ -1265,7 +1265,7 @@ export default function Tools({ userData, onUpdateUser, initialTool, onNavigate 
   }
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
+    <div className="px-5 pt-6 pb-4 space-y-4 fade-in">
       <div>
         <h1 className="text-2xl font-bold text-white">Recovery Tools</h1>
         <p className="text-gray-400 text-sm mt-1">Evidence-based tools to support your journey</p>

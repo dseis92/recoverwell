@@ -427,9 +427,9 @@ export default function App() {
       {showConfetti && (
         <div style={{
           position: 'fixed', top: '60px', left: '50%', transform: 'translateX(-50%)',
-          zIndex: 9998, backgroundColor: '#10b981', color: 'white',
+          zIndex: 9998, backgroundColor: '#577aff', color: 'white',
           padding: '12px 24px', borderRadius: '999px', fontWeight: 700,
-          fontSize: '15px', boxShadow: '0 4px 20px rgba(16,185,129,0.5)',
+          fontSize: '15px', boxShadow: '0 4px 20px rgba(87,122,255,0.45)',
           animation: 'fade-in 0.3s ease-out', whiteSpace: 'nowrap',
         }}>
           {confettiMsg}
