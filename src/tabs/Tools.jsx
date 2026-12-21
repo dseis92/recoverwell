@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Zap, Brain, BarChart2, Wind, Shield, ArrowLeft, ChevronRight, Check, RefreshCw, Heart } from 'lucide-react';
 import Affirmations from '../components/Affirmations';
 import PhotoDiary from '../components/PhotoDiary';
@@ -596,8 +596,9 @@ const CARD_COLORS = {
   amber: 'border-amber-700/40 hover:border-amber-600/60',
 };
 
-export default function Tools({ userData, onUpdateUser }) {
-  const [activeTool, setActiveTool] = useState(null);
+export default function Tools({ userData, onUpdateUser, initialTool }) {
+  const [activeTool, setActiveTool] = useState(initialTool || null);
+  useEffect(() => { if (initialTool) setActiveTool(initialTool); }, [initialTool]);
 
   if (activeTool) {
     if (activeTool === 'affirmations') {

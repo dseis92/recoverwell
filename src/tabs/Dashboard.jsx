@@ -280,7 +280,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       <div className="space-y-2">
         <p className="text-gray-400 text-xs font-medium uppercase tracking-wide px-1">Quick Actions</p>
         {[
-          { tab: 'tools', bg: 'bg-red-900/30', border: 'border-red-700/40', hoverBg: 'hover:bg-red-900/50', iconBg: 'bg-red-500/20', iconColor: 'text-red-400', Icon: Zap, title: "I'm Having a Craving", sub: 'Get immediate support' },
+          { tab: 'tools', section: 'craving', bg: 'bg-red-900/30', border: 'border-red-700/40', hoverBg: 'hover:bg-red-900/50', iconBg: 'bg-red-500/20', iconColor: 'text-red-400', Icon: Zap, title: "I'm Having a Craving", sub: 'Get immediate support' },
           { tab: 'resources', section: 'meetings', bg: 'bg-blue-900/30', border: 'border-blue-700/40', hoverBg: 'hover:bg-blue-900/50', iconBg: 'bg-blue-500/20', iconColor: 'text-blue-400', Icon: MapPin, title: 'Find Support Near Me', sub: 'Meetings, counselors, facilities' },
           { tab: 'tracker', bg: 'bg-purple-900/30', border: 'border-purple-700/40', hoverBg: 'hover:bg-purple-900/50', iconBg: 'bg-purple-500/20', iconColor: 'text-purple-400', Icon: TrendingUp, title: 'View My Progress', sub: 'Milestones, habits, journal' },
         ].map(({ tab, section, bg, border, hoverBg, iconBg, iconColor, Icon, title, sub }) => (

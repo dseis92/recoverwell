@@ -298,7 +298,7 @@ export default function App() {
       case 'home':      return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
       case 'tracker':   return <Tracker userData={userData} onUpdateUser={saveUserData} />;
       case 'analytics': return <Analytics userData={userData} onNavigate={setActiveTab} />;
-      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} />;
+      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} initialTool={navTarget} />;
       case 'community': return <Community userData={userData} onUpdateUser={saveUserData} />;
       case 'resources': return <Resources initialSection={navTarget} />;
       default:          return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
