@@ -17,6 +17,11 @@ const MOOD_COLORS = {
   'Crisis': '#ef4444',
 };
 
+// Mood check-ins are stored as numbers 1-5 (see Dashboard); older entries may be labels.
+const MOOD_LABELS = { 1: 'Crisis', 2: 'Struggling', 3: 'Okay', 4: 'Good', 5: 'Great' };
+const moodValue = (mood) => typeof mood === 'number' ? mood : (MOOD_VALUES[mood] || 3);
+const moodLabel = (mood) => typeof mood === 'number' ? (MOOD_LABELS[mood] || 'Okay') : (mood || 'Okay');
+
 function MiniLineChart({ data, height = 60, color = '#10b981' }) {
   if (!data || data.length === 0) return null;
 
@@ -79,8 +84,8 @@ export default function Analytics({ userData, onNavigate }) {
     if (moodLog.length === 0) {
       return {
         avgMood: 0,
-        avgEnergy: 0,
-        avgSleep: 0,
+        avgEnergy: null,
+        avgSleep: null,
         moodTrend: [],
         energyTrend: [],
         sleepTrend: [],
@@ -95,21 +100,23 @@ export default function Analytics({ userData, onNavigate }) {
     const last7Days = moodLog.slice(-7);
 
     // Calculate averages
-    const avgMood = last30Days.reduce((sum, e) => sum + (MOOD_VALUES[e.mood] || 3), 0) / last30Days.length;
-    const avgEnergy = last30Days.reduce((sum, e) => sum + (e.energy || 0), 0) / last30Days.length;
-    const avgSleep = last30Days.reduce((sum, e) => sum + (e.sleep || 0), 0) / last30Days.length;
+    const avgMood = last30Days.reduce((sum, e) => sum + moodValue(e.mood), 0) / last30Days.length;
+    const energyEntries = last30Days.filter(e => e.energy);
+    const sleepEntries = last30Days.filter(e => e.sleep);
+    const avgEnergy = energyEntries.length ? energyEntries.reduce((sum, e) => sum + e.energy, 0) / energyEntries.length : null;
+    const avgSleep = sleepEntries.length ? sleepEntries.reduce((sum, e) => sum + e.sleep, 0) / sleepEntries.length : null;
 
     // Previous period for trends
     const prev30Days = moodLog.slice(-60, -30);
     const prevAvgMood = prev30Days.length > 0
-      ? prev30Days.reduce((sum, e) => sum + (MOOD_VALUES[e.mood] || 3), 0) / prev30Days.length
+      ? prev30Days.reduce((sum, e) => sum + moodValue(e.mood), 0) / prev30Days.length
       : avgMood;
 
     const moodTrend = ((avgMood - prevAvgMood) / (prevAvgMood || 1)) * 100;
 
     // Trends for charts (last 14 days)
     const last14 = moodLog.slice(-14);
-    const moodTrendData = last14.map(e => MOOD_VALUES[e.mood] || 3);
+    const moodTrendData = last14.map(e => moodValue(e.mood));
     const energyTrendData = last14.map(e => e.energy || 0);
     const sleepTrendData = last14.map(e => e.sleep || 0);
 
@@ -128,7 +135,7 @@ export default function Analytics({ userData, onNavigate }) {
     // Mood distribution
     const moodDistribution = {};
     last30Days.forEach(e => {
-      const mood = e.mood || 'Okay';
+      const mood = moodLabel(e.mood);
       moodDistribution[mood] = (moodDistribution[mood] || 0) + 1;
     });
 
@@ -186,10 +193,10 @@ export default function Analytics({ userData, onNavigate }) {
             Start tracking your mood and wellness to see analytics and trends.
           </p>
           <button
-            onClick={() => onNavigate('tracker')}
+            onClick={() => onNavigate('home')}
             className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2.5 rounded-xl font-medium text-sm"
           >
-            Go to Tracker
+            Go to Check-in
           </button>
         </div>
       </div>
@@ -217,20 +224,20 @@ export default function Analytics({ userData, onNavigate }) {
           icon={Zap}
           label="Check-in Streak"
           value={`${analytics.streakDays}d`}
-          sublabel={`${analytics.totalEntries} total entries`}
+          sublabel={`${analytics.totalEntries} total ${analytics.totalEntries === 1 ? 'entry' : 'entries'}`}
           color="#f59e0b"
         />
         <StatCard
           icon={Zap}
           label="Avg Energy"
-          value={`${analytics.avgEnergy.toFixed(1)}/10`}
+          value={analytics.avgEnergy == null ? '—' : `${analytics.avgEnergy.toFixed(1)}/10`}
           sublabel="Last 30 days"
           color="#3b82f6"
         />
         <StatCard
           icon={Moon}
-          label="Avg Sleep"
-          value={`${analytics.avgSleep.toFixed(1)}/10`}
+          label="Avg Sleep Quality"
+          value={analytics.avgSleep == null ? '—' : `${analytics.avgSleep.toFixed(1)}/10`}
           sublabel="Last 30 days"
           color="#8b5cf6"
         />
@@ -280,12 +287,12 @@ export default function Analytics({ userData, onNavigate }) {
             {Object.entries(analytics.moodDistribution)
               .sort((a, b) => b[1] - a[1])
               .map(([mood, count]) => {
-                const percentage = (count / analytics.moodDistribution[Object.keys(analytics.moodDistribution)[0]] * 100);
+                const percentage = (count / Math.max(...Object.values(analytics.moodDistribution)) * 100);
                 return (
                   <div key={mood}>
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-gray-400">{mood}</span>
-                      <span className="text-gray-300 font-medium">{count} days</span>
+                      <span className="text-gray-300 font-medium">{count} {count === 1 ? 'day' : 'days'}</span>
                     </div>
                     <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
                       <div
@@ -358,7 +365,7 @@ export default function Analytics({ userData, onNavigate }) {
             ? `Your mood has been challenging lately. Consider reaching out to your support network or reviewing your tools.`
             : analytics.streakDays >= 7
             ? `Amazing ${analytics.streakDays}-day check-in streak! Consistency is key to recovery.`
-            : `You've logged ${analytics.totalEntries} mood check-ins. Keep tracking to see patterns and progress!`}
+            : `You've logged ${analytics.totalEntries} mood check-in${analytics.totalEntries === 1 ? '' : 's'}. Keep tracking to see patterns and progress!`}
         </p>
       </div>
     </div>

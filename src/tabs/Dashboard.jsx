@@ -101,6 +101,8 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [todayMood, setTodayMood] = useState(null);
   const [moodSaved, setMoodSaved] = useState(false);
   const [moodDate, setMoodDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [energy, setEnergy] = useState(5);
+  const [sleep, setSleep] = useState(5);
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -120,7 +122,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   useEffect(() => {
     const selected = new Date(moodDate + 'T12:00:00').toDateString();
     const entry = userData.moodLog?.find(m => new Date(m.date).toDateString() === selected);
-    if (entry) { setTodayMood(entry.mood); setMoodSaved(true); }
+    if (entry) { setTodayMood(entry.mood); setMoodSaved(true); if (entry.energy) setEnergy(entry.energy); if (entry.sleep) setSleep(entry.sleep); }
     else { setTodayMood(null); setMoodSaved(false); }
   }, [userData.moodLog, moodDate]);
 
@@ -128,7 +130,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
     setTodayMood(mood); setMoodSaved(true);
     const selected = new Date(moodDate + 'T12:00:00').toDateString();
     const moodLog = (userData.moodLog || []).filter(m => new Date(m.date).toDateString() !== selected);
-    moodLog.push({ date: new Date(moodDate + 'T12:00:00').toISOString(), mood });
+    moodLog.push({ date: new Date(moodDate + 'T12:00:00').toISOString(), mood, energy, sleep });
     moodLog.sort((a, b) => new Date(a.date) - new Date(b.date));
     onUpdateUser({ moodLog });
   };
@@ -267,6 +269,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
               <span className="text-gray-400 text-xs">{m.label}</span>
             </button>
           ))}
+        </div>
+        <div className="mt-3 space-y-2">
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-24 flex-shrink-0">Energy: {energy}/10</span>
+            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="flex-1 accent-emerald-500" />
+          </label>
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-24 flex-shrink-0">Sleep quality: {sleep}/10</span>
+            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="flex-1 accent-emerald-500" />
+          </label>
+          {moodSaved && (
+            <button onClick={() => saveMood(todayMood)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium py-2 rounded-xl transition-all">
+              Save energy &amp; sleep for this check-in
+            </button>
+          )}
         </div>
         {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged — tap another mood to change it</p>}
         {moodHistory.length > 0 && (
