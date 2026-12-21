@@ -570,6 +570,7 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
     contacts: (userData.relapseContacts || []).join('\n'),
     safePlace: userData.relapseSafePlace || '',
   });
+  const [saved, setSaved] = useState(false);
 
   const save = () => {
     onUpdateUser({
@@ -578,7 +579,8 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
       relapseContacts: plan.contacts.split('\n').filter(Boolean),
       relapseSafePlace: plan.safePlace,
     });
-    alert('Relapse Prevention Plan saved.');
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
@@ -606,7 +608,7 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
       ))}
 
       <button onClick={save} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
-        <Check className="w-4 h-4" /> Save My Plan
+        <Check className="w-4 h-4" /> {saved ? '✓ Saved' : 'Save My Plan'}
       </button>
     </div>
   );

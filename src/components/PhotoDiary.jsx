@@ -5,6 +5,8 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
   const [showAdd, setShowAdd] = useState(false);
   const [newPhoto, setNewPhoto] = useState({ image: null, caption: '', date: new Date().toISOString() });
   const [viewPhoto, setViewPhoto] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInputRef = useRef(null);
 
   const photoDiary = userData.photoDiary || [];
@@ -13,9 +15,10 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith('image/')) {
       if (file.size > 5 * 1024 * 1024) {
-        alert('Image must be less than 5MB');
+        setFileError('Image must be less than 5MB');
         return;
       }
+      setFileError('');
 
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -43,12 +46,11 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
   };
 
   const deletePhoto = (id) => {
-    if (confirm('Delete this photo?')) {
-      onUpdateUser({
-        photoDiary: photoDiary.filter(p => p.id !== id)
-      });
-      setViewPhoto(null);
-    }
+    onUpdateUser({
+      photoDiary: photoDiary.filter(p => p.id !== id)
+    });
+    setConfirmDelete(false);
+    setViewPhoto(null);
   };
 
   if (viewPhoto) {
@@ -58,7 +60,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
     return (
       <div className="p-6 pb-24">
         <button
-          onClick={() => setViewPhoto(null)}
+          onClick={() => { setConfirmDelete(false); setViewPhoto(null); }}
           className="flex items-center gap-2 text-gray-400 hover:text-white mb-4"
         >
           <ChevronLeft className="w-4 h-4" /> Back to Gallery
@@ -95,13 +97,34 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
             </div>
           </div>
 
-          <button
-            onClick={() => deletePhoto(photo.id)}
-            className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all flex items-center justify-center gap-2"
-          >
-            <Trash2 className="w-4 h-4" />
-            Delete Photo
-          </button>
+          {confirmDelete ? (
+            <div className="bg-gray-900 border border-red-700/60 rounded-xl p-4 space-y-3">
+              <p className="text-white text-sm font-semibold text-center">Delete this photo?</p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setConfirmDelete(false)}
+                  className="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 py-3 rounded-xl font-semibold transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => deletePhoto(photo.id)}
+                  className="flex-1 border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all flex items-center justify-center gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirmDelete(true)}
+              className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all flex items-center justify-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete Photo
+            </button>
+          )}
         </div>
       </div>
     );
@@ -115,6 +138,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
           <button
             onClick={() => {
               setShowAdd(false);
+              setFileError('');
               setNewPhoto({ image: null, caption: '', date: new Date().toISOString() });
             }}
             className="text-gray-400 hover:text-white"
@@ -145,6 +169,7 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
                 onChange={handleFileSelect}
                 className="hidden"
               />
+              {fileError && <p className="text-red-400 text-sm text-center" role="alert">{fileError}</p>}
             </div>
           ) : (
             <div className="space-y-4">
