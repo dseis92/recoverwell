@@ -338,8 +338,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: #67D7E8; }
 /* Tab transitions (direction-aware) */
 @keyframes alive-tab-fwd { from { opacity: 0; transform: translateX(26px) scale(.995); } to { opacity: 1; transform: translateX(0) scale(1); } }
 @keyframes alive-tab-back { from { opacity: 0; transform: translateX(-26px) scale(.995); } to { opacity: 1; transform: translateX(0) scale(1); } }
-.alive-tab-fwd { animation: alive-tab-fwd .34s cubic-bezier(.22,1,.36,1) both; }
-.alive-tab-back { animation: alive-tab-back .34s cubic-bezier(.22,1,.36,1) both; }
+.alive-tab-fwd { animation: alive-tab-fwd .34s cubic-bezier(.22,1,.36,1) backwards; }
+.alive-tab-back { animation: alive-tab-back .34s cubic-bezier(.22,1,.36,1) backwards; }
 
 /* Sheets / modals / toasts */
 @keyframes alive-sheet-in { 0% { transform: translateY(56px) scale(.98); opacity: 0; } 60% { transform: translateY(-6px) scale(1.005); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }

@@ -285,8 +285,8 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             <p className="text-[#F7C8C8] text-xs font-black uppercase tracking-[0.18em] mb-1.5">Signal for today</p>
             <p key={affirmation} className="relative break-words text-white text-base font-bold leading-relaxed">
               <SparkleBurst count={5} />
-              &quot;{affirmation.split(' ').map((w, i) => (
-                <span key={i} className="alive-word" style={{ '--d': `${i * 0.07}s` }}>{w}{i < affirmation.split(' ').length - 1 ? ' ' : ''}</span>
+              &quot;{affirmation.split(' ').map((w, i, arr) => (
+                <React.Fragment key={i}><span className="alive-word" style={{ '--d': `${i * 0.07}s` }}>{w}</span>{i < arr.length - 1 ? ' ' : ''}</React.Fragment>
               ))}&quot;
             </p>
           </div>
