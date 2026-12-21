@@ -6,21 +6,28 @@ import JournalSection from '../components/JournalSection';
 
 // ─── Craving Manager ───────────────────────────────────────────────────────────
 const CRAVING_TRIGGERS = [
-  { id: 'stress', label: 'I\'m stressed or overwhelmed', emoji: '😤' },
-  { id: 'bored', label: 'I\'m bored', emoji: '😑' },
-  { id: 'social', label: 'Social pressure or situation', emoji: '👥' },
-  { id: 'sad', label: 'I\'m sad or depressed', emoji: '😢' },
-  { id: 'angry', label: 'I\'m angry or frustrated', emoji: '😠' },
-  { id: 'lonely', label: 'I\'m feeling lonely', emoji: '🥺' },
-  { id: 'celebrate', label: 'Something good happened', emoji: '🎉' },
-  { id: 'pain', label: 'I\'m in physical pain', emoji: '🤕' },
-  { id: 'insomnia', label: 'I can\'t sleep', emoji: '😴' },
-  { id: 'habit', label: 'It\'s a habitual time/place', emoji: '🔄' },
+  { id: 'stress', label: 'I\'m stressed or overwhelmed', emoji: '😤', feelsLike: 'Racing thoughts, tight chest, everything feels urgent' },
+  { id: 'bored', label: 'I\'m bored', emoji: '😑', feelsLike: 'Restless and flat, scrolling with nothing landing' },
+  { id: 'social', label: 'Social pressure or situation', emoji: '👥', feelsLike: 'Everyone else is using, and saying no feels awkward' },
+  { id: 'sad', label: 'I\'m sad or depressed', emoji: '😢', feelsLike: 'Heavy, empty, or numb — wanting the feeling to stop' },
+  { id: 'angry', label: 'I\'m angry or frustrated', emoji: '😠', feelsLike: 'Hot, tense, replaying what happened on a loop' },
+  { id: 'lonely', label: 'I\'m feeling lonely', emoji: '🥺', feelsLike: 'Alone with your thoughts, wanting connection or escape' },
+  { id: 'celebrate', label: 'Something good happened', emoji: '🎉', feelsLike: 'Good news or a win, and using feels like the reward' },
+  { id: 'pain', label: 'I\'m in physical pain', emoji: '🤕', feelsLike: 'Body hurts and you just want relief right now' },
+  { id: 'insomnia', label: 'I can\'t sleep', emoji: '😴', feelsLike: 'Wide awake, mind won\'t shut off, clock-watching' },
+  { id: 'habit', label: 'It\'s a habitual time/place', emoji: '🔄', feelsLike: 'Same time, same place — your brain expects the old routine' },
 ];
 
 const CRAVING_TOOLS = {
   stress: {
     title: 'Stress Relief Toolkit',
+    definition: "Stress cravings hit when life feels like too much at once and your brain wants a fast off-switch. The urge is usually less about wanting to use and more about wanting the pressure to stop for a minute.",
+    examples: [
+      "Your jaw or shoulders are clenched and you didn't notice until now",
+      "Thoughts like 'I can't handle this' or 'I just need a break from my own head'",
+      "A bill, a shift at work, a hard conversation — then the craving shows up right after",
+      "Snapping at people over small things because you're already maxed out",
+    ],
     steps: [
       'Stop. Take 5 slow, deep breaths — in for 4 counts, hold for 4, out for 6.',
       'Name 3 things in the room you can see. This anchors you to the present.',
@@ -32,6 +39,13 @@ const CRAVING_TOOLS = {
   },
   bored: {
     title: 'Beat the Boredom',
+    definition: "Boredom cravings come from an understimulated brain looking for a spark. Nothing is wrong exactly — everything just feels flat, and using used to be the fastest way to feel something.",
+    examples: [
+      "Scrolling your phone for an hour without actually seeing anything",
+      "Pacing, opening the fridge, checking the same apps over and over",
+      "Thoughts like 'there's nothing to do' even when there are options",
+      "A quiet evening with no plans, and the silence itself feels itchy",
+    ],
     steps: [
       'Boredom is a signal — your brain is ready for something new.',
       'Stand up and move. Walk around the block, do 10 push-ups, stretch.',
@@ -43,6 +57,13 @@ const CRAVING_TOOLS = {
   },
   social: {
     title: 'Navigate Social Pressure',
+    definition: "Social cravings show up around other people who are using, or places where you used to use. It's part wanting to fit in, part your brain remembering the old routine in that setting.",
+    examples: [
+      "Friends passing something around and all eyes landing on you",
+      "Feeling like the odd one out holding a soda while everyone else is lit",
+      "Thoughts like 'one time won't hurt' or 'they'll think I'm judging them'",
+      "Being back at a bar, party, or someone's place where you always used",
+    ],
     steps: [
       'You have the right to say no. You don\'t owe anyone an explanation.',
       'Prepare a simple phrase: "No thanks, I\'m good." Practice it now.',
@@ -54,6 +75,13 @@ const CRAVING_TOOLS = {
   },
   sad: {
     title: 'Working Through Sadness',
+    definition: "Sadness cravings are about escape — the feeling is heavy and using promises a quick lift or numbness. Sadness itself is normal in recovery; if low mood sticks around or gets worse, talking to a doctor, therapist, or hotline is a strength, not a failure.",
+    examples: [
+      "A heavy chest, low energy, wanting to stay in bed or cancel everything",
+      "Thoughts like 'what's the point' or 'I just don't want to feel this'",
+      "Crying, or feeling too numb to cry",
+      "A loss, bad news, or a memory hitting out of nowhere",
+    ],
     steps: [
       'Sadness is valid. Allow yourself to feel it without acting on it.',
       'Using won\'t erase sadness — it will come back stronger after.',
@@ -65,6 +93,13 @@ const CRAVING_TOOLS = {
   },
   angry: {
     title: 'Managing Anger',
+    definition: "Anger cravings flare when you feel wronged, disrespected, or trapped — and using feels like a way to cool down or get back control. The urge often peaks fast and fades faster than it feels like it will.",
+    examples: [
+      "Heat in your face, tight fists, heart pounding",
+      "Replaying the argument word for word, thinking of what you should have said",
+      "Thoughts like 'screw it' or 'why should I even try'",
+      "An urge to text, confront, or do something you'll regret in an hour",
+    ],
     steps: [
       'STOP. Do not make any decisions right now.',
       'Leave the triggering environment if you can.',
@@ -76,6 +111,13 @@ const CRAVING_TOOLS = {
   },
   lonely: {
     title: 'Coping with Loneliness',
+    definition: "Loneliness cravings grow in isolation — no one's around, no one's checking in, and using used to fill that space or was the company itself. It's one of the most common relapse triggers there is.",
+    examples: [
+      "A quiet house and nobody to call, or feeling like a burden if you do",
+      "Seeing other people together online and feeling left out of life",
+      "Thoughts like 'nobody would notice' or 'what's the difference'",
+      "Weekends, holidays, or late nights when the day has no structure",
+    ],
     steps: [
       'Loneliness is one of the biggest relapse triggers. Take it seriously.',
       'Reach out to one person right now — text, call, or go see them.',
@@ -87,6 +129,13 @@ const CRAVING_TOOLS = {
   },
   celebrate: {
     title: 'Celebrate Without Using',
+    definition: "Celebration cravings are sneaky — something good happens and your brain links reward with using, because that's how celebrations used to work. Feeling this doesn't mean you're doing recovery wrong.",
+    examples: [
+      "A paycheck, promotion, clean test, or good news — and the first thought is to party",
+      "Thoughts like 'I earned this' or 'I can handle just one now'",
+      "Friends saying 'come on, we're celebrating you'",
+      "A milestone day where pride and the urge show up at the same time",
+    ],
     steps: [
       'Positive events can trigger cravings too — that\'s completely normal.',
       'Plan a sober reward in advance for good moments.',
@@ -98,6 +147,13 @@ const CRAVING_TOOLS = {
   },
   pain: {
     title: 'Managing Physical Pain',
+    definition: "Pain cravings are your body asking for relief, and old habits offering the fastest version of it. Pain deserves real treatment — telling your doctor or care team you're in recovery helps them find options that are safe for you.",
+    examples: [
+      "A back, tooth, or injury that won't let you focus on anything else",
+      "Thoughts like 'I can't take another night of this'",
+      "Being offered painkillers, or knowing where you could get something",
+      "Pain spiking after work, exercise, or a long day on your feet",
+    ],
     steps: [
       'Contact your doctor about non-addictive pain management options.',
       'Try ice/heat, stretching, or over-the-counter pain relief.',
@@ -109,6 +165,13 @@ const CRAVING_TOOLS = {
   },
   insomnia: {
     title: 'Sleep Without Substances',
+    definition: "Insomnia cravings hit when you're exhausted but wired, and using feels like the only off-switch for your brain. Sleep trouble is very common in early recovery and usually improves; if it drags on, a doctor can help with safe options.",
+    examples: [
+      "Lying awake replaying the day, or dreading tomorrow",
+      "Watching the clock: 1 a.m., 2 a.m., 3 a.m.",
+      "Thoughts like 'if I just had something, I'd finally sleep'",
+      "Being tired all day, then wide awake the second your head hits the pillow",
+    ],
     steps: [
       'Put your phone away 30 minutes before bed.',
       'Do the 4-7-8 breathing: inhale 4s, hold 7s, exhale 8s.',
@@ -120,6 +183,13 @@ const CRAVING_TOOLS = {
   },
   habit: {
     title: 'Breaking the Habit Loop',
+    definition: "Habit cravings aren't about feelings — they're about cues. A time, place, person, or routine your brain wired to using, firing automatically before you've even decided anything.",
+    examples: [
+      "Driving past an old spot and your hands almost turn the wheel themselves",
+      "Finishing work, eating a meal, or getting in the car — the old 'now' moment",
+      "Thoughts that feel automatic, like 'this is just what I do at this time'",
+      "Payday, Friday night, or the same chair, porch, or parking lot as before",
+    ],
     steps: [
       'You\'ve identified a trigger. That\'s already a huge step.',
       'Change your environment — move to a different room or location.',
@@ -166,8 +236,11 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
             className="w-full flex items-center gap-3 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-700/50 transition-all text-left"
           >
             <span className="text-2xl">{t.emoji}</span>
-            <span className="text-white text-sm font-medium">{t.label}</span>
-            <ChevronRight className="w-4 h-4 text-gray-500 ml-auto" />
+            <span className="min-w-0">
+              <span className="block text-white text-sm font-medium">{t.label}</span>
+              <span className="block text-gray-500 text-xs mt-0.5">{t.feelsLike}</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-gray-500 ml-auto flex-shrink-0" />
           </button>
         ))}
       </div>
@@ -184,6 +257,21 @@ function CravingManager({ onBack, userData, onUpdateUser }) {
           <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity" className="flex-1 accent-red-500" />
         </label>
       </div>
+
+      {step === 0 && (
+      <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
+        <p className="text-gray-400 text-xs font-medium uppercase tracking-wide mb-2">What this can feel like</p>
+        <p className="text-gray-300 text-sm leading-relaxed">{tool.definition}</p>
+        <ul className="mt-3 space-y-1.5">
+          {tool.examples.map((ex, i) => (
+            <li key={i} className="flex gap-2 text-sm text-gray-400 leading-relaxed">
+              <span className="text-red-400 flex-shrink-0">•</span>
+              <span>{ex}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      )}
 
       <div className="bg-gray-900 rounded-xl border border-gray-700 p-5">
         <div className="flex items-center gap-2 mb-3">
