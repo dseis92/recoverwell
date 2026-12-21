@@ -26,7 +26,11 @@ export default function PhotoDiary({userData, onUpdateUser, onBack}) {
       setFileError('');
 
       const reader = new FileReader();
+      reader.onerror = () => {
+        setFileError('Could not read that image. Please try another photo');
+      };
       reader.onloadend = () => {
+        if (reader.error || !reader.result) return;
         setNewPhoto(prev => ({ ...prev, image: reader.result }));
       };
       reader.readAsDataURL(file);
