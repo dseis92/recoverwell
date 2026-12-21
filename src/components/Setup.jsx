@@ -129,6 +129,7 @@ export default function Setup({ onComplete }) {
                   return (
                     <button
                       key={s}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         if (isSelected) {
                           const updated = substances.filter(sub => sub !== s).join(', ');
@@ -140,7 +141,7 @@ export default function Setup({ onComplete }) {
                       }}
                       className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${
                         isSelected
-                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
+                          ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
                           : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
                       }`}
                     >
@@ -214,7 +215,7 @@ export default function Setup({ onComplete }) {
                   onClick={() => toggleGoal(g.id)}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${
                     form.goals.includes(g.id)
-                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
+                      ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
                       : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
                   }`}
                 >

@@ -151,6 +151,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   return (
                     <button
                       key={s}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         if (isSelected) {
                           const updated = substances.filter(sub => sub !== s).join(', ');
@@ -162,7 +163,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       }}
                       className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm transition-all ${
                         isSelected
-                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
+                          ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
                           : 'border-gray-700 bg-gray-800 text-gray-300'
                       }`}
                     >
