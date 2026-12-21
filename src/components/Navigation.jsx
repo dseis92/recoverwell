@@ -6,6 +6,7 @@ const tabs = [
   { id: 'tracker', label: 'Tracker', Icon: BarChart2 },
   { id: 'analytics', label: 'Analytics', Icon: Activity },
   { id: 'tools', label: 'Tools', Icon: Wrench },
+  { id: 'community', label: 'Community', Icon: Users },
   { id: 'resources', label: 'Resources', Icon: BookOpen },
 ];
 
