@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { MapPin, ExternalLink, Clock, Users, Video, Phone, Search, Info } from 'lucide-react';
+import { MapPin, ExternalLink, Video, Phone, Search, ChevronDown } from 'lucide-react';
+import { Planet, StarMascot } from './zeno/Art';
 
 const MEETING_TYPES = [
   {
@@ -8,7 +9,7 @@ const MEETING_TYPES = [
     website: 'https://www.aa.org/find-aa',
     phone: '1-212-870-3400',
     types: ['Open', 'Closed', 'Speaker', 'Big Book Study'],
-    color: '#3b82f6'
+    color: '#67D7E8'
   },
   {
     name: 'Narcotics Anonymous (NA)',
@@ -16,7 +17,7 @@ const MEETING_TYPES = [
     website: 'https://www.na.org/meetingsearch/',
     phone: '1-818-773-9999',
     types: ['Open', 'Closed', 'Literature', 'Step Study'],
-    color: '#8b5cf6'
+    color: '#B8A9E8'
   },
   {
     name: 'SMART Recovery',
@@ -24,7 +25,7 @@ const MEETING_TYPES = [
     website: 'https://www.smartrecovery.org/community/',
     phone: '1-866-951-5357',
     types: ['In-person', 'Online', 'Phone', 'Teen/Youth'],
-    color: '#10b981'
+    color: '#8FE3B0'
   },
   {
     name: 'Cocaine Anonymous (CA)',
@@ -32,7 +33,7 @@ const MEETING_TYPES = [
     website: 'https://ca.org/meetings/',
     phone: '1-310-559-5833',
     types: ['Open', 'Closed', 'Step Study', 'Speaker'],
-    color: '#f59e0b'
+    color: '#F6C453'
   },
   {
     name: 'Al-Anon / Nar-Anon',
@@ -40,7 +41,7 @@ const MEETING_TYPES = [
     website: 'https://al-anon.org/al-anon-meetings/',
     phone: 'Al-Anon: 1-888-425-2666',
     types: ['Family Support', 'Spouse/Partner', 'Adult Children'],
-    color: '#ec4899'
+    color: '#F2A9B8'
   },
   {
     name: 'Celebrate Recovery',
@@ -48,7 +49,7 @@ const MEETING_TYPES = [
     website: 'https://www.celebraterecovery.com/crgroups',
     phone: '1-949-581-7138',
     types: ['Open', 'Gender-specific', 'Youth', 'Step Study'],
-    color: '#06b6d4'
+    color: '#F5B26B'
   },
 ];
 
@@ -72,29 +73,39 @@ export default function MeetingFinder() {
   };
 
   return (
-    <div className="p-6 pb-24">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white mb-1">Find Meetings</h1>
-        <p className="text-gray-400 text-sm">Connect with support groups near you or online</p>
+    <div className="px-4 pt-6 pb-24 fade-in">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-white mb-1">Support stations</h1>
+          <p className="text-[#A79BCB] text-sm font-semibold">Meetings near you, or beamed in online</p>
+        </div>
+        <Planet size={74} color="#67D7E8" className="zeno-float shrink-0" />
       </div>
 
       {/* Quick Search */}
-      <div className="bg-gradient-to-br from-blue-900/40 to-purple-900/40 border border-blue-700/30 rounded-2xl p-4 mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <MapPin className="w-4 h-4 text-blue-400" />
-          <h3 className="text-white font-semibold text-sm">Quick Search</h3>
+      <div className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 mb-5">
+        <div className="flex items-center gap-2 mb-1">
+          <MapPin className="w-4 h-4 text-[#67D7E8]" />
+          <h3 className="text-white font-extrabold text-sm">Chart a course</h3>
         </div>
+        <p className="text-[#A79BCB] text-xs font-semibold mb-3">Add a ZIP to search the map near you, or open a program's official finder below.</p>
         <div className="flex gap-2">
           <input
             type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
             value={searchZip}
             onChange={e => setSearchZip(e.target.value)}
-            placeholder="Enter ZIP code (optional)"
-            className="flex-1 bg-gray-900/50 border border-gray-700 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            placeholder="ZIP code (optional)"
+            aria-label="ZIP code for meeting search"
+            className="min-h-[52px] min-w-0 flex-1 bg-white/[0.06] border border-white/15 rounded-[24px] px-4 py-2.5 text-white font-semibold placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8]"
           />
           <button
-            onClick={() => handleSearch(MEETING_TYPES[0].website)}
-            className="px-5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-medium flex items-center gap-2"
+            onClick={() => searchZip.trim()
+              ? window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`recovery meeting near ${searchZip.trim()}`)}`, '_blank', 'noopener')
+              : handleSearch(MEETING_TYPES[0].website)}
+            className="flex min-h-[52px] items-center gap-2 rounded-[24px] px-5 font-extrabold transition-all hover:brightness-110 active:scale-95"
+            style={{ background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)', color: '#12303A' }}
           >
             <Search className="w-4 h-4" />
             Find
@@ -104,36 +115,33 @@ export default function MeetingFinder() {
 
       {/* Meeting Types */}
       <div className="mb-6">
-        <h3 className="text-white font-semibold text-sm mb-3">Recovery Programs</h3>
+        <h3 className="text-white font-extrabold text-sm mb-3">Crews & programs</h3>
         <div className="space-y-3">
           {MEETING_TYPES.map((type, i) => (
             <div
               key={i}
-              className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden"
+              className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] overflow-hidden" style={{ animationDelay: `${i * 60}ms` }}
             >
               <button
                 onClick={() => setExpandedType(expandedType === i ? null : i)}
-                className="w-full p-4 flex items-start gap-3 text-left"
+                aria-expanded={expandedType === i}
+                className="flex min-h-[72px] w-full items-center gap-3 p-4 text-left"
               >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: type.color + '22' }}
-                >
-                  <Users className="w-5 h-5" style={{ color: type.color }} />
-                </div>
+                <Planet size={48} color={type.color} className="shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-white font-semibold text-sm">{type.name}</p>
-                  <p className="text-gray-400 text-xs mt-0.5">{type.description}</p>
+                  <p className="text-white font-extrabold text-sm">{type.name}</p>
+                  <p className="text-[#A79BCB] text-xs font-semibold mt-0.5">{type.description}</p>
                 </div>
+                <ChevronDown className={`h-5 w-5 shrink-0 text-[#A79BCB] transition-transform ${expandedType === i ? 'rotate-180' : ''}`} />
               </button>
 
               {expandedType === i && (
-                <div className="px-4 pb-4 space-y-3 border-t border-gray-800 pt-3">
+                <div className="px-4 pb-4 space-y-3 border-t border-white/10 pt-3">
                   <div className="flex flex-wrap gap-1.5">
                     {type.types.map((t, j) => (
                       <span
                         key={j}
-                        className="text-xs px-2 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-700"
+                        className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-[#E3DEF5] border border-white/15"
                       >
                         {t}
                       </span>
@@ -142,16 +150,19 @@ export default function MeetingFinder() {
 
                   <button
                     onClick={() => handleSearch(type.website)}
-                    className="w-full bg-gray-800 hover:bg-gray-700 text-white py-2.5 rounded-xl font-medium flex items-center justify-center gap-2"
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-2.5 font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+                    style={{ background: type.color + '2e', color: '#fff', border: `1px solid ${type.color}66` }}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Find {type.name.split(' ')[0]} Meetings
+                    Find {type.name.split(' ')[0]} meetings
                   </button>
 
-                  <div className="flex items-center gap-2 text-gray-400 text-xs">
-                    <Phone className="w-3.5 h-3.5" />
+                  <a href={`tel:${type.phone.replace(/[^\d]/g, '')}`}
+                    aria-label={`Call ${type.name}: ${type.phone}`}
+                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-[24px] bg-white/[0.06] border border-white/15 text-sm font-extrabold text-white transition-all hover:bg-white/10 active:scale-[0.98]">
+                    <Phone className="w-4 h-4 text-[#F6C453]" />
                     {type.phone}
-                  </div>
+                  </a>
                 </div>
               )}
             </div>
@@ -161,74 +172,72 @@ export default function MeetingFinder() {
 
       {/* Online Meetings */}
       <div className="mb-6">
-        <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
-          <Video className="w-4 h-4 text-emerald-400" />
-          24/7 Online Meetings
+        <h3 className="text-white font-extrabold text-sm mb-3 flex items-center gap-2">
+          <Video className="w-4 h-4 text-[#67D7E8]" />
+          Online stations · open around the clock
         </h3>
         <div className="space-y-2">
           {ONLINE_PLATFORMS.map((platform, i) => (
             <button
               key={i}
               onClick={() => window.open(platform.url, '_blank')}
-              className="w-full bg-gray-900 border border-gray-800 hover:border-emerald-500/50 rounded-xl p-3 flex items-center justify-between gap-3 transition-all text-left"
+              className="zeno-card-in flex min-h-[64px] w-full items-center justify-between gap-3 rounded-[24px] border border-white/15 bg-white/[0.08] backdrop-blur p-4 text-left transition-all hover:bg-white/[0.12] hover:border-[#67D7E8]/60 active:scale-[0.99]"
             >
               <div className="flex-1">
-                <p className="text-white font-medium text-sm">{platform.name}</p>
-                <p className="text-gray-400 text-xs mt-0.5">{platform.desc}</p>
+                <p className="text-white font-extrabold text-sm">{platform.name}</p>
+                <p className="text-[#C9C2E0] text-xs mt-0.5">{platform.desc}</p>
               </div>
-              <ExternalLink className="w-4 h-4 text-gray-500 flex-shrink-0" />
+              <ExternalLink className="w-4 h-4 text-[#A79BCB] flex-shrink-0" />
             </button>
           ))}
         </div>
       </div>
 
       {/* What to Expect */}
-      <div className="bg-blue-900/20 border border-blue-700/30 rounded-2xl p-4 mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Info className="w-4 h-4 text-blue-400" />
-          <h3 className="text-blue-300 font-semibold text-sm">First Time at a Meeting?</h3>
+      <div className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[28px] p-4 mb-4">
+        <div className="flex items-center gap-3 mb-3">
+          <StarMascot size={52} className="zeno-bob shrink-0" />
+          <h3 className="text-white font-extrabold text-sm">First time docking at a meeting?</h3>
         </div>
-        <ul className="space-y-2 text-gray-300 text-sm">
+        <ul className="space-y-2 text-[#E3DEF5] text-sm font-semibold leading-relaxed">
           <li className="flex gap-2">
-            <span className="text-blue-400">•</span>
+            <span className="text-[#F6C453]" aria-hidden="true">✦</span>
             <span><strong>Open meetings</strong> welcome anyone, including supporters</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-blue-400">•</span>
+            <span className="text-[#F6C453]" aria-hidden="true">✦</span>
             <span><strong>Closed meetings</strong> are for people in recovery only</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-blue-400">•</span>
+            <span className="text-[#F6C453]" aria-hidden="true">✦</span>
             <span>You don't have to speak if you don't want to</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-blue-400">•</span>
+            <span className="text-[#F6C453]" aria-hidden="true">✦</span>
             <span>Everything shared in meetings is confidential</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-blue-400">•</span>
+            <span className="text-[#F6C453]" aria-hidden="true">✦</span>
             <span>Try different meetings to find what works for you</span>
           </li>
         </ul>
       </div>
 
       {/* Emergency */}
-      <div className="bg-red-900/20 border border-red-700/30 rounded-2xl p-4">
-        <h3 className="text-red-300 font-semibold text-sm mb-2">In Crisis?</h3>
-        <div className="space-y-2 text-sm">
-          <a
-            href="tel:988"
-            className="flex items-center gap-2 text-white hover:text-red-300 transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            <span><strong>988</strong> - Suicide & Crisis Lifeline</span>
+      <div className="rounded-[28px] border border-[#F6C453]/50 bg-[#F6C453]/10 p-4">
+        <h3 className="text-[#F6C453] font-extrabold text-sm mb-1">Need a lifeline right now?</h3>
+        <p className="text-[#E3DEF5] text-xs font-semibold mb-3">Free, confidential, 24/7. Signaling for help is steering.</p>
+        <div className="space-y-2">
+          <a href="tel:988" className="flex min-h-[52px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+            <Phone className="w-4 h-4 text-[#F6C453]" />
+            <span>Call <strong>988</strong> · Suicide & Crisis Lifeline</span>
           </a>
-          <a
-            href="tel:1-800-662-4357"
-            className="flex items-center gap-2 text-white hover:text-red-300 transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            <span><strong>1-800-662-HELP</strong> - SAMHSA National Helpline</span>
+          <a href="tel:18006624357" className="flex min-h-[52px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+            <Phone className="w-4 h-4 text-[#67D7E8]" />
+            <span>Call <strong>1-800-662-4357</strong> · SAMHSA Helpline</span>
+          </a>
+          <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center rounded-[24px] bg-white/10 border border-white/15 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/15 active:scale-[0.98]">
+            Text HOME to 741741
           </a>
         </div>
       </div>

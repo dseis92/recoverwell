@@ -208,7 +208,7 @@ export function RobotCompanion({ size = 140, className, style }) {
 const STAR_PATH =
   'M100 18 Q108 62 138 70 Q172 78 182 82 Q158 104 152 132 Q148 164 154 182 Q126 162 100 162 Q74 162 46 182 Q52 164 48 132 Q42 104 18 82 Q28 78 62 70 Q92 62 100 18Z';
 
-export function StarMascot({ size = 140, className, style }) {
+export function StarMascot({ size = 140, className, style, pose = 'wave' }) {
   const id = uid();
   return (
     <Svg size={size} className={className} style={style}>
@@ -221,12 +221,64 @@ export function StarMascot({ size = 140, className, style }) {
       </defs>
       <ellipse cx="100" cy="190" rx="40" ry="7" fill="#000" opacity="0.2" />
       <Sparkles points={[[22, 36, 6], [180, 30, 7], [172, 158, 5]]} />
-      <path d="M52 118 Q30 124 28 142" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
-      <path d="M148 112 Q170 100 168 82" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+      {pose === 'cheer' ? (
+        <>
+          <path d="M52 112 Q28 96 26 72" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 112 Q172 96 174 72" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+        </>
+      ) : pose === 'point' ? (
+        <>
+          <path d="M52 118 Q30 124 28 142" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 112 Q178 108 186 96" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+        </>
+      ) : pose === 'sleep' ? (
+        <>
+          <path d="M52 122 Q36 136 44 152" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 122 Q164 136 156 152" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <path d="M52 118 Q30 124 28 142" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+          <path d="M148 112 Q170 100 168 82" fill="none" stroke="#EFA93C" strokeWidth="15" strokeLinecap="round" />
+        </>
+      )}
       <path d={STAR_PATH} fill={`url(#${id}-star)`} stroke="#EFA93C" strokeWidth="4" strokeLinejoin="round" />
       <ellipse cx="76" cy="66" rx="15" ry="9" fill="#fff" opacity="0.45" transform="rotate(-24 76 66)" />
-      <Face cx={100} cy={104} gap={16} cheek="#F08A4B" />
+      {pose === 'sleep' ? (
+        <g>
+          <path d="M74 102 Q82 95 90 102" fill="none" stroke="#3B1530" strokeWidth="4" strokeLinecap="round" />
+          <path d="M110 102 Q118 95 126 102" fill="none" stroke="#3B1530" strokeWidth="4" strokeLinecap="round" />
+          <ellipse cx="100" cy="118" rx="6" ry="7.5" fill="#3B1530" opacity="0.75" />
+          <ellipse cx="66" cy="113" rx="9" ry="6" fill="#F08A4B" opacity="0.75" />
+          <ellipse cx="134" cy="113" rx="9" ry="6" fill="#F08A4B" opacity="0.75" />
+          <path d="M58 46 Q92 14 140 30 Q104 36 92 58 Q72 62 58 46Z" fill="#7A6BD8" />
+          <circle cx="144" cy="30" r="10" fill="#F7C8C8" />
+        </g>
+      ) : (
+        <Face cx={100} cy={104} gap={16} cheek="#F08A4B" />
+      )}
+      {pose === 'cheer' && <Sparkles points={[[20, 96, 6], [182, 104, 6], [100, 6, 6]]} />}
     </Svg>
+  );
+}
+
+/* Guide mascot with poses: 'wave' | 'cheer' | 'point' | 'sleep' | 'think'.
+   'think' reuses the wave body with a thought bubble. */
+export function GuideMascot({ size = 140, className, style, pose = 'wave' }) {
+  if (pose !== 'think') return <StarMascot size={size} className={className} style={style} pose={pose} />;
+  return (
+    <span className={className} style={{ position: 'relative', display: 'inline-block', width: size, height: size, ...style }}>
+      <StarMascot size={size} pose="wave" />
+      <svg
+        width={size * 0.42} height={size * 0.42} viewBox="0 0 100 100" aria-hidden="true" focusable="false"
+        style={{ position: 'absolute', right: -size * 0.08, top: -size * 0.1 }}
+      >
+        <circle cx="34" cy="76" r="8" fill="#fff" opacity="0.9" />
+        <circle cx="50" cy="58" r="12" fill="#fff" opacity="0.95" />
+        <ellipse cx="58" cy="34" rx="34" ry="27" fill="#fff" />
+        <path d="M58 20l3.4 7 7.6 1-5.5 5.3 1.3 7.5-6.8-3.6-6.8 3.6 1.3-7.5-5.5-5.3 7.6-1z" fill="#F6C453" />
+      </svg>
+    </span>
   );
 }
 
@@ -399,6 +451,10 @@ export const AVATARS = [
   { id: 'cat', label: 'Space cat' },
   { id: 'fox', label: 'Fox' },
   { id: 'moon', label: 'Moon' },
+  { id: 'comet', label: 'Comet' },
+  { id: 'jelly', label: 'Jelly' },
+  { id: 'owl', label: 'Owl' },
+  { id: 'bunny', label: 'Bunny' },
 ];
 
 const AVATAR_BG = {
@@ -410,6 +466,10 @@ const AVATAR_BG = {
   cat: ['#7A3E6B', '#472040'],
   fox: ['#9A4A2E', '#5E2B1C'],
   moon: ['#4A4A8E', '#2A2A5C'],
+  comet: ['#2E5A7A', '#17344A'],
+  jelly: ['#6B3E8E', '#3E2357'],
+  owl: ['#5A4A2E', '#33291A'],
+  bunny: ['#8E4A6B', '#572B40'],
 };
 
 function AvatarFace({ id }) {
@@ -542,6 +602,90 @@ function AvatarFace({ id }) {
           {/* nightcap */}
           <path d="M40 44 Q78 6 128 22 Q96 30 84 52 Q60 58 40 44Z" fill="#7A6BD8" />
           <circle cx="132" cy="22" r="11" fill="#F7C8C8" />
+        </g>
+      );
+
+    case 'comet':
+      return (
+        <g>
+          {/* tail */}
+          <path d="M84 74 Q34 44 12 58 Q40 78 76 92Z" fill="#67D7E8" opacity="0.75" />
+          <path d="M88 92 Q36 84 14 104 Q48 112 84 108Z" fill="#F2A9B8" opacity="0.7" />
+          <path d="M92 58 Q56 26 34 30 Q58 54 84 72Z" fill="#F6C453" opacity="0.65" />
+          <circle cx="118" cy="104" r="56" fill="#A8E6F0" />
+          <circle cx="98" cy="82" r="12" fill="#7CC9DB" opacity="0.8" />
+          <circle cx="140" cy="128" r="9" fill="#7CC9DB" opacity="0.8" />
+          <ellipse cx="94" cy="70" rx="17" ry="10" fill="#fff" opacity="0.55" transform="rotate(-22 94 70)" />
+          <Face cx={118} cy={106} gap={16} cheek="#EE93A8" />
+          <Sparkles points={[[168, 48, 7], [176, 140, 5]]} />
+        </g>
+      );
+    case 'jelly':
+      return (
+        <g>
+          {/* tentacles */}
+          <path d="M58 128 Q48 156 60 182 M84 136 Q76 164 88 188 M112 136 Q120 164 108 188 M138 128 Q148 156 136 182"
+            fill="none" stroke="#C99BF2" strokeWidth="11" strokeLinecap="round" opacity="0.85" />
+          {/* dome */}
+          <path d="M40 126 Q40 44 100 44 Q160 44 160 126 Q146 112 132 126 Q118 112 104 126 Q90 112 76 126 Q60 112 40 126Z" fill="#D9B8F7" />
+          <path d="M40 126 Q40 44 100 44 Q160 44 160 126 Q146 112 132 126 Q118 112 104 126 Q90 112 76 126 Q60 112 40 126Z" fill="#B07CC6" opacity="0.35" />
+          <ellipse cx="72" cy="72" rx="17" ry="10" fill="#fff" opacity="0.5" transform="rotate(-22 72 72)" />
+          <circle cx="128" cy="70" r="6" fill="#fff" opacity="0.5" />
+          <circle cx="144" cy="96" r="4.5" fill="#fff" opacity="0.45" />
+          <Face cx={100} cy={102} gap={17} cheek="#EE93A8" />
+          {/* tiny star hair-clip */}
+          <path d="M132 52l3 6.2 6.8.9-5 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-5-4.7 6.8-.9z" fill="#F6C453" />
+        </g>
+      );
+    case 'owl':
+      return (
+        <g>
+          {/* ear tufts */}
+          <path d="M52 66 L40 26 Q70 36 80 54Z" fill="#8A6B45" />
+          <path d="M148 66 L160 26 Q130 36 120 54Z" fill="#8A6B45" />
+          <ellipse cx="100" cy="112" rx="62" ry="66" fill="#A8825C" />
+          <ellipse cx="100" cy="138" rx="38" ry="36" fill="#E8D5B5" />
+          <path d="M78 128 Q88 136 98 128 M102 128 Q112 136 122 128 M82 146 Q92 154 102 146 M104 146 Q112 152 120 146"
+            fill="none" stroke="#C9A877" strokeWidth="4" strokeLinecap="round" />
+          {/* big eyes */}
+          <circle cx="76" cy="94" r="21" fill="#FFF6E3" />
+          <circle cx="124" cy="94" r="21" fill="#FFF6E3" />
+          <circle cx="76" cy="96" r="10" fill="#3B2A15" />
+          <circle cx="124" cy="96" r="10" fill="#3B2A15" />
+          <circle cx="79.5" cy="92" r="3.4" fill="#fff" />
+          <circle cx="127.5" cy="92" r="3.4" fill="#fff" />
+          {/* beak */}
+          <path d="M90 112 Q100 106 110 112 Q104 124 100 126 Q96 124 90 112Z" fill="#F2A65A" />
+          <ellipse cx="56" cy="116" rx="10" ry="6.5" fill="#F2A9B8" opacity="0.8" />
+          <ellipse cx="144" cy="116" rx="10" ry="6.5" fill="#F2A9B8" opacity="0.8" />
+          {/* scarf */}
+          <path d="M58 158 Q100 176 142 158 L142 172 Q100 190 58 172Z" fill="#67D7E8" />
+          <rect x="122" y="166" width="16" height="26" rx="7" fill="#4FB6CC" />
+        </g>
+      );
+    case 'bunny':
+      return (
+        <g>
+          {/* ears */}
+          <ellipse cx="70" cy="44" rx="17" ry="42" fill="#EDE9FB" transform="rotate(-12 70 44)" />
+          <ellipse cx="130" cy="44" rx="17" ry="42" fill="#EDE9FB" transform="rotate(14 130 44)" />
+          <ellipse cx="70" cy="48" rx="8.5" ry="30" fill="#F2A9B8" transform="rotate(-12 70 48)" />
+          <ellipse cx="130" cy="48" rx="8.5" ry="30" fill="#F2A9B8" transform="rotate(14 130 48)" />
+          <circle cx="100" cy="122" r="58" fill="#F7F3FF" />
+          <ellipse cx="72" cy="88" rx="16" ry="9" fill="#fff" opacity="0.7" transform="rotate(-22 72 88)" />
+          <circle cx="80" cy="116" r="6" fill="#3B1530" />
+          <circle cx="120" cy="116" r="6" fill="#3B1530" />
+          <circle cx="82" cy="113.5" r="2" fill="#fff" />
+          <circle cx="122" cy="113.5" r="2" fill="#fff" />
+          <path d="M93 130 Q100 125 107 130 Q105 138 100 138 Q95 138 93 130Z" fill="#EE93A8" />
+          <path d="M100 138 Q100 145 92 145 M100 138 Q100 145 108 145" fill="none" stroke="#3B1530" strokeWidth="3.4" strokeLinecap="round" />
+          {/* buck teeth */}
+          <rect x="93" y="146" width="14" height="13" rx="4" fill="#fff" stroke="#D9D2F2" strokeWidth="2" />
+          <path d="M100 147 L100 158" stroke="#D9D2F2" strokeWidth="2" />
+          <ellipse cx="62" cy="134" rx="11" ry="7" fill="#F2A9B8" opacity="0.85" />
+          <ellipse cx="138" cy="134" rx="11" ry="7" fill="#F2A9B8" opacity="0.85" />
+          {/* star clip on ear */}
+          <path d="M146 66l3 6.2 6.8.9-5 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-5-4.7 6.8-.9z" fill="#F6C453" />
         </g>
       );
     case 'astronaut':

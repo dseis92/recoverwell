@@ -99,7 +99,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
           boxShadow: '0 4px 20px rgba(37,99,235,0.5)',
           animation: 'quickdial-pulse 2s ease-in-out infinite',
         }}
-        aria-label="Quick dial contacts"
+        aria-label="Ground control — quick dial your support contacts"
       >
         <Users style={{ width: '22px', height: '22px', color: 'white' }} />
       </button>
@@ -108,7 +108,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 50,
-            backgroundColor: 'rgba(0,0,0,0.85)',
+            backgroundColor: 'rgba(18,11,38,0.85)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'flex-end',
           }}
           onClick={e => e.target === e.currentTarget && closeSheet()}
@@ -120,20 +120,21 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
               maxHeight: '85vh',
               overflowY: 'auto',
               margin: '0 auto',
-              backgroundColor: '#111827',
-              borderRadius: '20px 20px 0 0',
+              backgroundColor: 'rgba(36,20,71,0.96)',
+              border: '1px solid rgba(255,255,255,0.14)', borderBottom: 'none',
+              borderRadius: '32px 32px 0 0',
               padding: '24px',
               animation: 'slide-up 0.25s ease-out',
             }}
           >
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-white text-lg font-bold">Quick Dial</h3>
-              <button onClick={closeSheet} aria-label="Close quick dial" className="p-1 text-gray-400 hover:text-gray-200">
+              <h3 className="text-white text-lg font-extrabold">📡 Ground Control</h3>
+              <button onClick={closeSheet} aria-label="Close ground control" className="w-11 h-11 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/60 transition-all active:scale-95">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-gray-400 text-sm mb-5">
-              Your people, one tap away. Call or text anytime you need support.
+              Your people, one tap away — sponsor, emergency contact, and your crew. Call or text anytime the pull gets loud.
             </p>
 
             <div className="space-y-3">
@@ -141,7 +142,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                 const saved = slot.name.trim() && slot.phone.trim();
                 const editing = editingKey === slot.key;
                 return (
-                  <div key={slot.key} className="bg-gray-800 border border-gray-700 rounded-xl p-3.5">
+                  <div key={slot.key} className="bg-gray-800/70 border border-gray-700 rounded-[24px] p-4 zeno-card-in">
                     {editing ? (
                       <div className="space-y-2.5">
                         <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">
@@ -152,7 +153,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                           onChange={e => { setFormName(e.target.value); setFormError(''); }}
                           placeholder="Name"
                           aria-label={`${slot.role} name`}
-                          className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-blue-500"
+                          className="w-full bg-gray-900 border border-gray-700 rounded-full px-5 py-3 min-h-[48px] text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400"
                         />
                         <input
                           value={formPhone}
@@ -160,19 +161,19 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                           placeholder="Phone number"
                           type="tel"
                           aria-label={`${slot.role} phone number`}
-                          className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-blue-500"
+                          className="w-full bg-gray-900 border border-gray-700 rounded-full px-5 py-3 min-h-[48px] text-white placeholder-gray-400 text-sm focus:outline-none focus:border-cyan-400"
                         />
                         {formError && <p className="text-red-400 text-xs" role="alert">{formError}</p>}
                         <div className="flex gap-2">
                           <button
                             onClick={() => saveEdit(slot)}
-                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-semibold text-sm transition-all"
+                            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 min-h-[48px] rounded-full font-extrabold text-sm transition-all"
                           >
                             Save
                           </button>
                           <button
                             onClick={cancelEdit}
-                            className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 py-2.5 rounded-xl font-semibold text-sm transition-all"
+                            className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 min-h-[48px] rounded-full font-extrabold text-sm transition-all"
                           >
                             Cancel
                           </button>
@@ -180,7 +181,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                             <button
                               onClick={() => removeExtra(slot)}
                               aria-label={`Remove ${slot.name}`}
-                              className="px-3 bg-gray-900 hover:bg-gray-700 border border-red-700/50 text-red-400 rounded-xl transition-all"
+                              className="px-3 bg-gray-900 hover:bg-gray-700 border border-red-700/50 text-red-400 rounded-3xl transition-all"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -190,17 +191,17 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                     ) : saved ? (
                       <div>
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-lg flex-shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-cyan-400/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 font-bold text-lg flex-shrink-0">
                             {slot.name.trim()[0].toUpperCase()}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-white font-semibold text-sm truncate">{slot.name}</p>
-                            <p className="text-gray-500 text-xs truncate">{slot.role} • {slot.phone}</p>
+                            <p className="text-gray-400 text-xs truncate">{slot.role} • {slot.phone}</p>
                           </div>
                           <button
                             onClick={() => startEdit(slot)}
                             aria-label={`Edit ${slot.name}`}
-                            className="p-2 text-gray-500 hover:text-gray-300 transition-all"
+                            className="w-11 h-11 rounded-full flex items-center justify-center text-gray-400 hover:text-cyan-400 transition-all active:scale-95"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -208,13 +209,13 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                         <div className="flex gap-2">
                           <a
                             href={`tel:${dialNumber(slot.phone)}`}
-                            className="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                            className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-3 py-3 min-h-[48px] rounded-full text-sm font-extrabold transition-all"
                           >
                             <Phone className="w-4 h-4" /> Call
                           </a>
                           <a
                             href={`sms:${dialNumber(slot.phone)}`}
-                            className="flex-1 flex items-center justify-center gap-1.5 bg-gray-700 hover:bg-gray-600 text-white px-3 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                            className="flex-1 flex items-center justify-center gap-1.5 bg-gray-700 hover:bg-gray-600 text-white px-3 py-3 min-h-[48px] rounded-full text-sm font-extrabold transition-all"
                           >
                             <MessageSquare className="w-4 h-4" /> Text
                           </a>
@@ -223,7 +224,7 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
                     ) : (
                       <button
                         onClick={() => startEdit(slot)}
-                        className="w-full flex items-center gap-2 text-gray-400 hover:text-blue-400 text-sm font-medium transition-all py-1"
+                        className="w-full flex items-center gap-2 min-h-[48px] text-gray-300 hover:text-cyan-400 text-sm font-bold transition-all py-2"
                       >
                         <Plus className="w-4 h-4" /> Add {slot.role === 'Contact' ? 'a contact' : slot.role.toLowerCase()}
                       </button>
@@ -233,8 +234,8 @@ export default function QuickDialButton({ userData, onUpdateUser }) {
               })}
             </div>
 
-            <p className="text-gray-500 text-xs text-center mt-5">
-              In immediate danger, call 911. Crisis lines are on the red button.
+            <p className="text-gray-400 text-xs text-center mt-5">
+              In immediate danger, call 911. Crisis lines are on the red SOS button beside this one.
             </p>
           </div>
         </div>

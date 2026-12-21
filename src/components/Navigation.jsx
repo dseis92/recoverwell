@@ -23,10 +23,11 @@ export default function Navigation({ activeTab, onTabChange, onOpenSettings }) {
             <button key={id}
               onClick={() => id === 'hq' ? onOpenSettings() : onTabChange(id)}
               aria-label={label} aria-current={active ? 'page' : undefined}
-              className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-2xl transition-all min-w-[60px] min-h-[52px] justify-center active:scale-95"
-              style={active ? { background: 'rgba(103,215,232,.16)', boxShadow: '0 0 18px rgba(103,215,232,.35)' } : {}}>
-              <Icon className={`w-6 h-6 transition-colors ${active ? 'text-cyan-400' : 'text-gray-500'}`} strokeWidth={active ? 2.4 : 1.7} />
-              <span className={`text-[10px] font-bold transition-colors ${active ? 'text-cyan-400' : 'text-gray-500'}`}>{label}</span>
+              className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-[28px] transition-all min-w-[60px] min-h-[52px] justify-center active:scale-95"
+              style={active ? { background: 'rgba(103,215,232,.18)', boxShadow: '0 0 20px rgba(103,215,232,.45), inset 0 0 0 1px rgba(103,215,232,.45)' } : {}}>
+              <Icon className={`w-6 h-6 transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`} strokeWidth={active ? 2.4 : 1.7} />
+              <span className={`text-[10px] font-extrabold transition-colors ${active ? 'text-cyan-400' : 'text-gray-400'}`}>{label}</span>
+              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full transition-all ${active ? 'bg-yellow-300 shadow-[0_0_8px_rgba(246,196,83,.9)]' : 'bg-transparent'}`} />
             </button>
           );
         })}

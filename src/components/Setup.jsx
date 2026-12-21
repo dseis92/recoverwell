@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Heart, ChevronRight, ChevronLeft, Check } from 'lucide-react';
+import { Rocket, ChevronRight, ChevronLeft, Check } from 'lucide-react';
+import { Astronaut, Planet } from './zeno/Art';
 
 const SUBSTANCES = [
   'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
@@ -41,11 +42,11 @@ export default function Setup({ onComplete }) {
   });
 
   const steps = [
-    { title: 'Welcome', subtitle: "Let's personalize your recovery journey" },
-    { title: 'What are you recovering from?', subtitle: 'This helps us tailor your support' },
-    { title: 'Your sobriety date', subtitle: 'When did your recovery begin?' },
-    { title: 'Daily spending', subtitle: 'See how much you\'re saving' },
-    { title: 'Your goals', subtitle: 'What matters most to you?' },
+    { title: 'Welcome aboard', subtitle: "Let's chart your recovery journey — a few coordinates, zero judgment" },
+    { title: 'What are you recovering from?', subtitle: 'Name the force you are steering away from — this tailors your support' },
+    { title: 'Your launch date', subtitle: 'When did your recovery begin? Every orbit counts from here.' },
+    { title: 'Daily spending', subtitle: 'See the fuel money you are keeping aboard' },
+    { title: 'Your mission goals', subtitle: 'What destinations matter most to you?' },
   ];
 
   const toggleGoal = (id) => {
@@ -80,8 +81,9 @@ export default function Setup({ onComplete }) {
       <div className="w-full max-w-md fade-in">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center mb-3 glow-green">
-            <Heart className="w-8 h-8 text-white" fill="white" />
+          <div className="flex items-end gap-1 mb-1" aria-hidden="true">
+            <span className="zeno-bob inline-block"><Astronaut size={96} /></span>
+            <span className="zeno-float inline-block"><Planet size={52} color="#67D7E8" /></span>
           </div>
           <h1 className="text-3xl font-black text-white">Chart your launch</h1>
           <p className="text-gray-400 text-sm mt-1">A few coordinates, then we travel together.</p>
@@ -92,30 +94,30 @@ export default function Setup({ onComplete }) {
           {steps.map((_, i) => (
             <div
               key={i}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === step ? 'w-8 bg-emerald-500' : i < step ? 'w-4 bg-emerald-700' : 'w-4 bg-gray-700'
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                i === step ? 'w-9 bg-cyan-400 shadow-[0_0_12px_rgba(103,215,232,.7)]' : i < step ? 'w-4 bg-pink-300' : 'w-4 bg-gray-700'
               }`}
             />
           ))}
         </div>
 
         {/* Step content */}
-        <div className="bg-gray-900 rounded-2xl p-6 mb-6 border border-gray-800">
+        <div className="bg-gray-900 rounded-[32px] p-6 mb-6 border border-gray-800 zeno-card-in">
           <h2 className="text-xl font-bold text-white mb-1">{steps[step].title}</h2>
           <p className="text-gray-400 text-sm mb-6">{steps[step].subtitle}</p>
 
           {step === 0 && (
             <div>
-              <label className="text-gray-300 text-sm font-medium mb-2 block">Your first name</label>
+              <label className="text-gray-300 text-sm font-bold mb-2 block">Your call sign (first name)</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="e.g. Alex"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-lg"
+                className="w-full bg-gray-800 border border-gray-700 rounded-full px-5 py-3.5 min-h-[56px] text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-lg font-bold"
                 autoFocus
               />
-              <p className="text-gray-500 text-xs mt-3">Your information stays private on this device.</p>
+              <p className="text-gray-400 text-xs mt-3">Your information stays private — synced only to your own account.</p>
             </div>
           )}
 
@@ -139,9 +141,9 @@ export default function Setup({ onComplete }) {
                           setForm(f => ({ ...f, substance: updated }));
                         }
                       }}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${
+                      className={`flex items-center justify-between min-h-[52px] px-5 py-3 rounded-full border transition-all active:scale-[0.98] ${
                         isSelected
-                          ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
+                          ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold shadow-[0_0_16px_rgba(103,215,232,.4)]'
                           : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
                       }`}
                     >
@@ -163,7 +165,7 @@ export default function Setup({ onComplete }) {
                   value={form.sobrietyDate}
                   max={new Date().toISOString().split('T')[0]}
                   onChange={e => setForm(f => ({ ...f, sobrietyDate: e.target.value }))}
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-full px-5 py-3.5 min-h-[52px] text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <div>
@@ -172,10 +174,10 @@ export default function Setup({ onComplete }) {
                   type="time"
                   value={form.sobrietyTime}
                   onChange={e => setForm(f => ({ ...f, sobrietyTime: e.target.value }))}
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-full px-5 py-3.5 min-h-[52px] text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
-              <p className="text-gray-500 text-xs">If you're not sure of the exact time, leave it at midnight.</p>
+              <p className="text-gray-400 text-xs">If you're not sure of the exact time, leave it at midnight.</p>
             </div>
           )}
 
@@ -183,7 +185,7 @@ export default function Setup({ onComplete }) {
             <div className="space-y-4">
               <div>
                 <label className="text-gray-300 text-sm font-medium mb-2 block">
-                  Estimated daily spending on your substance ($)
+                  Estimated daily spending on your substance ($) — a rough guess is fine
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg">$</span>
@@ -191,18 +193,18 @@ export default function Setup({ onComplete }) {
                     type="number"
                     value={form.dailyCost}
                     onChange={e => setForm(f => ({ ...f, dailyCost: e.target.value }))}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-8 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500 text-lg"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-full pl-9 pr-5 py-3.5 min-h-[56px] text-white focus:outline-none focus:border-cyan-400 text-lg"
                     min="0"
                     step="1"
                   />
                 </div>
               </div>
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
-                <p className="text-emerald-400 text-sm font-medium">Your savings potential</p>
-                <p className="text-emerald-300 text-2xl font-bold mt-1">
+              <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-[24px] p-4">
+                <p className="text-yellow-400 text-sm font-extrabold">Fuel kept aboard</p>
+                <p className="text-yellow-400 text-2xl font-black mt-1">
                   ${(parseFloat(form.dailyCost || 0) * 365).toLocaleString()}/year
                 </p>
-                <p className="text-gray-400 text-xs mt-1">estimated annual savings</p>
+                <p className="text-gray-400 text-xs mt-1">estimated savings per year in orbit</p>
               </div>
             </div>
           )}
@@ -213,9 +215,9 @@ export default function Setup({ onComplete }) {
                 <button
                   key={g.id}
                   onClick={() => toggleGoal(g.id)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${
+                  className={`flex items-center justify-between min-h-[52px] px-5 py-3 rounded-full border transition-all active:scale-[0.98] ${
                     form.goals.includes(g.id)
-                      ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
+                      ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold shadow-[0_0_16px_rgba(103,215,232,.4)]'
                       : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-600'
                   }`}
                 >
@@ -232,7 +234,7 @@ export default function Setup({ onComplete }) {
           {step > 0 && (
             <button
               onClick={() => setStep(s => s - 1)}
-              className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all"
+              className="flex items-center gap-2 min-h-[52px] px-5 py-3 rounded-full bg-gray-800 border border-gray-700 text-gray-200 font-bold hover:border-cyan-400/60 transition-all active:scale-95"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
@@ -241,14 +243,14 @@ export default function Setup({ onComplete }) {
           <button
             onClick={step === steps.length - 1 ? handleFinish : () => setStep(s => s + 1)}
             disabled={!canProceed()}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 min-h-[52px] py-3 rounded-full font-extrabold transition-all active:scale-[0.98] ${
               canProceed()
                 ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
                 : 'bg-gray-800 text-gray-400 cursor-not-allowed'
             }`}
           >
             {step === steps.length - 1 ? (
-              <>Start My Recovery <Heart className="w-4 h-4" fill="white" /></>
+              <>Launch my journey <Rocket className="w-4 h-4" /></>
             ) : (
               <>Continue <ChevronRight className="w-4 h-4" /></>
             )}

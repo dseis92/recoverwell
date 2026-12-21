@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2, Shield, Lock } from 'lucide-react';
 import { subscribeToPush, unsubscribeFromPush, getPushSubscription, deleteAccount } from '../lib/supabase';
-import { AvatarArt } from './zeno/Art';
-import { levelForXP } from '../lib/zeno';
+import { AvatarArt, AVATARS } from './zeno/Art';
+import { levelForXP, STRUGGLES } from '../lib/zeno';
 
 const SUBSTANCES = [
   'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
@@ -38,6 +38,10 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     timezone: userData.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
     lightMode: userData.lightMode || false,
     customMilestones: userData.customMilestones || [],
+    zenoAvatar: AVATARS.some(a => a.id === userData.zenoAvatar) ? userData.zenoAvatar : 'astronaut',
+    zenoStruggles: Array.isArray(userData.zenoStruggles)
+      ? userData.zenoStruggles.filter(id => STRUGGLES.some(x => x.id === id)).slice(0, 6)
+      : [],
   });
   const [newMilestone, setNewMilestone] = useState({ name: '', date: '' });
   const [saved, setSaved] = useState(false);
@@ -82,6 +86,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       timezone: merged.timezone,
       lightMode: merged.lightMode,
       customMilestones: merged.customMilestones,
+      zenoAvatar: merged.zenoAvatar,
+      zenoStruggles: merged.zenoStruggles,
     });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -141,14 +147,14 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
   };
 
   const SECTIONS = [
-    { id: 'profile', label: 'Profile & Sobriety', icon: User, color: '#10b981' },
-    { id: 'sponsor', label: 'Sponsor & Emergency Contact', icon: Phone, color: '#3b82f6' },
-    { id: 'notifications', label: 'Daily Reminder', icon: Bell, color: '#f59e0b' },
-    { id: 'milestones', label: 'Custom Milestones', icon: Calendar, color: '#ec4899' },
-    { id: 'appearance', label: 'Appearance', icon: Sun, color: '#8b5cf6' },
-    { id: 'export', label: 'Export Your Data', icon: Download, color: '#06b6d4' },
-    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#10b981' },
-    { id: 'danger', label: 'Reset Data', icon: AlertTriangle, color: '#ef4444' },
+    { id: 'profile', label: 'Traveler Profile & Sobriety', icon: User, color: '#F2A9B8' },
+    { id: 'sponsor', label: 'Ground Control Contacts', icon: Phone, color: '#67D7E8' },
+    { id: 'notifications', label: 'Mission Reminders', icon: Bell, color: '#F6C453' },
+    { id: 'milestones', label: 'Custom Orbit Markers', icon: Calendar, color: '#F7A9E2' },
+    { id: 'appearance', label: 'Appearance — Dawn / Deep Space', icon: Sun, color: '#C993F5' },
+    { id: 'export', label: 'Export Mission Log', icon: Download, color: '#67D7E8' },
+    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#F2A9B8' },
+    { id: 'danger', label: 'Reset Data (Danger Zone)', icon: AlertTriangle, color: '#ef4444' },
   ];
 
   const [signOutConfirm, setSignOutConfirm] = useState(false);
@@ -168,12 +174,58 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
         return (
           <div className="space-y-4">
             <div>
-              <label className="text-gray-400 text-xs font-medium mb-1.5 block">Your Name</label>
+              <label className="text-gray-400 text-xs font-medium mb-1.5 block">Call sign (your name)</label>
               <input
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
               />
+            </div>
+            <div>
+              <p className="text-gray-400 text-xs font-medium mb-2">Your traveler avatar</p>
+              <div className="grid grid-cols-4 gap-2" role="group" aria-label="Choose your avatar">
+                {AVATARS.map(a => {
+                  const active = form.zenoAvatar === a.id;
+                  return (
+                    <button
+                      key={a.id}
+                      onClick={() => setForm(f => ({ ...f, zenoAvatar: a.id }))}
+                      aria-pressed={active}
+                      aria-label={`Avatar: ${a.label}`}
+                      className={`flex flex-col items-center gap-1 min-h-[76px] p-2 rounded-3xl border transition-all active:scale-95 ${active ? 'border-cyan-300 bg-cyan-400/15 shadow-[0_0_16px_rgba(103,215,232,.45)]' : 'border-gray-700 bg-gray-800 hover:border-cyan-400/50'}`}
+                    >
+                      <AvatarArt id={a.id} size={44} />
+                      <span className={`text-[10px] font-extrabold leading-tight ${active ? 'text-cyan-400' : 'text-gray-400'}`}>{a.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="text-gray-400 text-xs font-medium mb-1">Forces you're steering through <span className="text-gray-400">(pick up to 6)</span></p>
+              <p className="text-gray-400 text-[11px] mb-2">These tune your check-ins and support. Change them anytime — no shame, just steering.</p>
+              <div className="flex flex-wrap gap-2">
+                {STRUGGLES.map(x => {
+                  const active = form.zenoStruggles.includes(x.id);
+                  const full = !active && form.zenoStruggles.length >= 6;
+                  return (
+                    <button
+                      key={x.id}
+                      disabled={full}
+                      aria-pressed={active}
+                      onClick={() => setForm(f => ({
+                        ...f,
+                        zenoStruggles: active
+                          ? f.zenoStruggles.filter(id => id !== x.id)
+                          : [...f.zenoStruggles, x.id].slice(0, 6),
+                      }))}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-full border text-xs font-extrabold transition-all active:scale-95 disabled:opacity-40 ${active ? 'bg-cyan-400 border-cyan-300 text-[#102A43]' : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-cyan-400/50'}`}
+                    >
+                      {x.icon} {x.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="text-gray-400 text-xs font-medium mb-1.5 block">Substances (select all that apply)</label>
@@ -194,9 +246,9 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                           setForm(f => ({ ...f, substance: updated }));
                         }
                       }}
-                      className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm transition-all ${
+                      className={`w-full flex items-center justify-between px-4 py-2.5 rounded-3xl border text-sm transition-all ${
                         isSelected
-                          ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
+                          ? 'border-cyan-300 bg-cyan-400 text-[#102A43] font-extrabold'
                           : 'border-gray-700 bg-gray-800 text-gray-300'
                       }`}
                     >
@@ -214,7 +266,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 value={form.sobrietyDate}
                 max={new Date().toISOString().split('T')[0]}
                 onChange={e => setForm(f => ({ ...f, sobrietyDate: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
             <div>
@@ -223,7 +275,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 type="time"
                 value={form.sobrietyTime}
                 onChange={e => setForm(f => ({ ...f, sobrietyTime: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
             <div>
@@ -235,12 +287,12 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   value={form.dailyCost}
                   min="0"
                   onChange={e => setForm(f => ({ ...f, dailyCost: e.target.value }))}
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-8 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-3xl pl-8 pr-4 py-3 text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
             </div>
-            <button onClick={() => save({})} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold">
-              {saved ? '✓ Saved' : 'Save Changes'}
+            <button onClick={() => save({})} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold min-h-[48px]">
+              {saved ? '✓ Profile saved' : 'Save Profile'}
             </button>
           </div>
         );
@@ -248,7 +300,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'sponsor':
         return (
           <div className="space-y-4">
-            <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
+            <div className="bg-blue-900/20 border border-blue-700/30 rounded-3xl p-3">
               <p className="text-blue-300 text-xs">Your sponsor and emergency contact sync to your private cloud account (with a local copy on this device), like the rest of your profile. Only you can access them.</p>
             </div>
             <p className="text-white font-semibold text-sm">Sponsor</p>
@@ -257,8 +309,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
               <input
                 value={form.sponsorName}
                 onChange={e => setForm(f => ({ ...f, sponsorName: e.target.value }))}
-                placeholder="e.g. John"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                placeholder="Their name"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
               />
             </div>
             <div>
@@ -267,8 +319,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 type="tel"
                 value={form.sponsorPhone}
                 onChange={e => setForm(f => ({ ...f, sponsorPhone: e.target.value }))}
-                placeholder="e.g. 555-0123"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                placeholder="Their phone number"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
               />
             </div>
             <div className="border-t border-gray-800 pt-4">
@@ -279,8 +331,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   <input
                     value={form.emergencyName}
                     onChange={e => setForm(f => ({ ...f, emergencyName: e.target.value }))}
-                    placeholder="e.g. Mom"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                    placeholder="Their name"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
                 <div>
@@ -289,14 +341,14 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     type="tel"
                     value={form.emergencyPhone}
                     onChange={e => setForm(f => ({ ...f, emergencyPhone: e.target.value }))}
-                    placeholder="e.g. 555-4567"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                    placeholder="Their phone number"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
               </div>
             </div>
-            <button onClick={() => save({})} className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
-              {saved ? '✓ Saved' : 'Save Contacts'}
+            <button onClick={() => save({})} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold min-h-[48px]">
+              {saved ? '✓ Ground control updated' : 'Save Ground Control'}
             </button>
           </div>
         );
@@ -332,33 +384,33 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
         return (
           <div className="space-y-4">
             {/* Status card */}
-            <div className={`rounded-xl border p-4 flex items-center gap-3 ${
+            <div className={`rounded-3xl border p-4 flex items-center gap-3 ${
               pushSubscribed ? 'bg-emerald-900/20 border-emerald-700/40' : 'bg-gray-900 border-gray-800'
             }`}>
               <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${pushSubscribed ? 'bg-emerald-500/20' : 'bg-gray-800'}`}>
-                <Bell className={`w-5 h-5 ${pushSubscribed ? 'text-emerald-400' : 'text-gray-500'}`} />
+                <Bell className={`w-5 h-5 ${pushSubscribed ? 'text-emerald-400' : 'text-gray-400'}`} />
               </div>
               <div>
                 <p className="text-white text-sm font-semibold">
-                  {pushSubscribed ? 'Push Notifications Active' : 'Push Notifications Off'}
+                  {pushSubscribed ? 'Mission pings active' : 'Mission pings off'}
                 </p>
                 <p className="text-gray-400 text-xs mt-0.5">
-                  {pushSubscribed ? 'You\'ll get reminders even when the app is closed' : 'Enable to get daily reminders in the background'}
+                  {pushSubscribed ? 'You\'ll get reminders even when the app is closed' : 'Enable push for daily reminders, or rely on in-app prompts'}
                 </p>
               </div>
             </div>
 
             {!pushSupported && (
-              <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-xl p-3">
-                <p className="text-yellow-300 text-xs">Push notifications are not supported in this browser. Try Chrome, Edge, or Firefox.</p>
+              <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-3xl p-3">
+                <p className="text-yellow-400 text-xs">Push notifications are not supported in this browser. Try Chrome, Edge, or Firefox.</p>
               </div>
             )}
 
             {pushError && (
-              <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-3">
+              <div className="bg-red-900/20 border border-red-700/30 rounded-3xl p-3">
                 <p className="text-red-300 text-xs">{pushError}</p>
                 {notifStatus === 'denied' && (
-                  <p className="text-gray-500 text-xs mt-1">Go to browser settings → Site permissions → Notifications → Allow for this site.</p>
+                  <p className="text-gray-400 text-xs mt-1">Go to browser settings → Site permissions → Notifications → Allow for this site.</p>
                 )}
               </div>
             )}
@@ -368,7 +420,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 <button
                   onClick={handleUnsubscribe}
                   disabled={pushLoading}
-                  className="w-full border border-gray-700 text-gray-300 hover:bg-gray-800 py-3 rounded-xl font-semibold text-sm transition-all disabled:opacity-50"
+                  className="w-full border border-gray-700 text-gray-300 hover:bg-gray-800 py-3 rounded-full font-extrabold min-h-[48px] text-sm transition-all disabled:opacity-50"
                 >
                   {pushLoading ? 'Disabling…' : 'Disable Push Notifications'}
                 </button>
@@ -376,7 +428,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 <button
                   onClick={handleSubscribe}
                   disabled={pushLoading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold text-sm transition-all disabled:opacity-50"
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-full font-extrabold min-h-[48px] text-sm transition-all disabled:opacity-50"
                 >
                   {pushLoading ? 'Enabling…' : 'Enable Push Notifications'}
                 </button>
@@ -385,7 +437,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
 
             {/* Reminder time (when push is active) */}
             {pushSubscribed && (
-              <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+              <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-white text-sm font-medium">Daily Reminder</p>
@@ -407,7 +459,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                         type="time"
                         value={form.reminderTime}
                         onChange={e => save({ reminderTime: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
                       />
                     </div>
                     <div>
@@ -415,7 +467,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       <select
                         value={form.timezone}
                         onChange={e => save({ timezone: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
                       >
                         <option value="America/New_York">Eastern Time (ET)</option>
                         <option value="America/Chicago">Central Time (CT)</option>
@@ -432,7 +484,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                         <option value="Australia/Sydney">Sydney (AEDT/AEST)</option>
                         <option value="Pacific/Auckland">Auckland (NZDT/NZST)</option>
                       </select>
-                      <p className="text-gray-500 text-xs mt-1">Detected: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+                      <p className="text-gray-400 text-xs mt-1">Detected: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
                     </div>
                     <div className="space-y-2">
                       <p className="text-gray-400 text-xs font-medium">Remind me about</p>
@@ -455,7 +507,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                             type="time"
                             value={form.meetingReminderTime}
                             onChange={e => save({ meetingReminderTime: e.target.value })}
-                            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
                           />
                         </div>
                       )}
@@ -465,8 +517,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
               </div>
             )}
 
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-3">
-              <p className="text-gray-500 text-xs">Reminders are sent by our server — they arrive even when RecoverWell is closed. Your reminder time is in your local timezone above — the server converts it for you.</p>
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-3">
+              <p className="text-gray-400 text-xs">Honest limits: push reminders are sent by our server and can arrive when RecoverWell is closed — but only if push is enabled above and your browser keeps the subscription. Without push, reminders and check-ins appear in-app when you open RecoverWell. Your reminder time uses the timezone above; the server converts it for you.</p>
             </div>
           </div>
         );
@@ -475,20 +527,20 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'milestones':
         return (
           <div className="space-y-4">
-            <div className="bg-pink-900/20 border border-pink-700/30 rounded-xl p-3">
-              <p className="text-pink-300 text-xs">Add personal milestones to celebrate beyond the standard recovery dates.</p>
+            <div className="bg-pink-900/20 border border-pink-700/30 rounded-3xl p-3">
+              <p className="text-pink-300 text-xs">Plant your own orbit markers — personal milestones to celebrate beyond the standard recovery dates.</p>
             </div>
 
             {/* Add new milestone */}
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
-              <p className="text-white font-medium text-sm">Add Milestone</p>
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-3">
+              <p className="text-white font-medium text-sm">Add an orbit marker</p>
               <div>
                 <label className="text-gray-400 text-xs font-medium mb-1.5 block">Milestone Name</label>
                 <input
                   value={newMilestone.name}
                   onChange={e => setNewMilestone(m => ({ ...m, name: e.target.value }))}
                   placeholder="e.g. Son's birthday sober, 100 days"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-pink-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <div>
@@ -497,7 +549,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   type="date"
                   value={newMilestone.date}
                   onChange={e => setNewMilestone(m => ({ ...m, date: e.target.value }))}
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <button
@@ -513,7 +565,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   }
                 }}
                 disabled={!newMilestone.name || !newMilestone.date}
-                className="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-pink-300 hover:bg-pink-200 text-[#3B1530] font-extrabold py-3 rounded-full font-extrabold min-h-[48px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 Add Milestone
@@ -532,7 +584,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     return (
                       <div
                         key={milestone.id}
-                        className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center justify-between"
+                        className="bg-gray-900 border border-gray-800 rounded-3xl p-3 flex items-center justify-between"
                       >
                         <div className="flex-1">
                           <p className="text-white text-sm font-medium">{milestone.name}</p>
@@ -543,7 +595,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                               year: 'numeric'
                             })}
                             {isPast ? (
-                              <span className="text-gray-500 ml-2">• Passed</span>
+                              <span className="text-gray-400 ml-2">• Passed</span>
                             ) : daysUntil === 0 ? (
                               <span className="text-pink-400 ml-2">• Today!</span>
                             ) : (
@@ -572,17 +624,17 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'appearance':
         return (
           <div className="space-y-4">
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {form.lightMode ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-blue-400" />}
                   <div>
-                    <p className="text-white font-medium text-sm">{form.lightMode ? 'Light Mode' : 'Dark Mode'}</p>
-                    <p className="text-gray-400 text-xs mt-0.5">Toggle app theme</p>
+                    <p className="text-white font-medium text-sm">{form.lightMode ? 'Dawn (light)' : 'Deep Space (dark)'}</p>
+                    <p className="text-gray-400 text-xs mt-0.5">Pale-lavender dawn, or the deep-violet starfield. Applies across the whole ship.</p>
                   </div>
                 </div>
                 <button
-                  role="switch" aria-checked={!!form.lightMode} aria-label="Light mode"
+                  role="switch" aria-checked={!!form.lightMode} aria-label="Dawn light mode"
                   onClick={() => save({ lightMode: !form.lightMode })}
                   className={`w-12 h-6 rounded-full relative transition-all ${form.lightMode ? 'bg-yellow-400' : 'bg-blue-600'}`}
                 >
@@ -596,31 +648,31 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'export':
         return (
           <div className="space-y-4">
-            <div className="bg-cyan-900/20 border border-cyan-700/30 rounded-xl p-3">
-              <p className="text-cyan-300 text-xs">Export your recovery data to keep a personal backup or for analysis.</p>
+            <div className="bg-cyan-900/20 border border-cyan-700/30 rounded-3xl p-3">
+              <p className="text-cyan-400 text-xs">Export your recovery data to keep a personal backup or for analysis.</p>
             </div>
 
             <div className="space-y-3">
               <button
                 onClick={exportAsJSON}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left"
+                className="w-full flex items-center gap-4 p-4 rounded-3xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left"
               >
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-3xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
                   <FileJson className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-white font-medium text-sm">Export as JSON</p>
                   <p className="text-gray-400 text-xs mt-0.5">Complete data including all fields</p>
                 </div>
-                <Download className="w-4 h-4 text-gray-500" />
+                <Download className="w-4 h-4 text-gray-400" />
               </button>
 
               <button
                 onClick={exportAsCSV}
                 disabled={!userData.moodLog || userData.moodLog.length === 0}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center gap-4 p-4 rounded-3xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-3xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
                   <FileText className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div className="flex-1">
@@ -631,11 +683,11 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       : 'No mood log entries yet'}
                   </p>
                 </div>
-                <Download className="w-4 h-4 text-gray-500" />
+                <Download className="w-4 h-4 text-gray-400" />
               </button>
             </div>
 
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-3">
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-3">
               <p className="text-gray-400 text-xs">
                 <span className="font-medium text-gray-300">Data Privacy:</span> Exports are generated locally on your device. Your data is never sent to any third party during export.
               </p>
@@ -646,19 +698,19 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'privacy':
         return (
           <div className="space-y-4">
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-2">
               <p className="text-white font-semibold text-sm">Privacy Policy</p>
               <p className="text-gray-400 text-xs leading-relaxed">RecoverWell stores your profile — sobriety date, substances, check-ins, journal, habits, photos, sponsor and emergency contacts, and settings — in your private cloud account (Supabase) with a local copy on this device, so it syncs across devices. Row-level security means only your signed-in account can read it. We do not sell your data or share it with third parties. Push subscriptions are stored only to send reminders you enable. Exports are generated on your device. You can reset your data or delete your account entirely in the Danger Zone below.</p>
               <p className="text-gray-400 text-xs leading-relaxed">RecoverWell is a self-help companion, not a substitute for professional treatment. In crisis, call 988 or SAMHSA 1-800-662-4357.</p>
             </div>
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+            <div className="bg-gray-900 rounded-3xl border border-gray-800 p-4 space-y-3">
               <p className="text-white font-semibold text-sm flex items-center gap-2"><Lock className="w-4 h-4 text-emerald-400" /> App Lock (PIN)</p>
               <p className="text-gray-400 text-xs">{pinEnabled ? 'A PIN is set on this device. You will be asked for it when the app opens.' : 'Set a 4-digit PIN asked for when the app opens on this device.'}</p>
               <input
                 type="password" inputMode="numeric" maxLength={4} value={pin}
                 onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                 placeholder="4-digit PIN" aria-label="App lock PIN"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-3xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400"
               />
               {pinMsg && <p className="text-emerald-400 text-xs">{pinMsg}</p>}
               <div className="flex gap-2">
@@ -669,12 +721,12 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     sessionStorage.setItem('recoverwell_unlocked', '1');
                     setPin(''); setPinMsg('PIN set on this device.');
                   }}
-                  className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold"
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-full text-sm font-extrabold min-h-[44px]"
                 >Set PIN</button>
                 {pinEnabled && (
                   <button
                     onClick={() => { localStorage.removeItem('recoverwell_pin_hash'); setPinMsg('PIN removed.'); }}
-                    className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                    className="px-4 bg-gray-800 text-gray-300 rounded-3xl text-sm"
                   >Remove</button>
                 )}
               </div>
@@ -685,14 +737,14 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       case 'danger':
         return (
           <div className="space-y-4">
-            <div className="bg-red-900/20 border border-red-700/40 rounded-xl p-4">
+            <div className="bg-red-900/20 border border-red-700/40 rounded-3xl p-4">
               <p className="text-red-400 font-semibold text-sm mb-1">Danger Zone</p>
               <p className="text-gray-400 text-sm">Resetting will permanently delete all your sobriety data, mood logs, journal entries, and progress. This cannot be undone.</p>
             </div>
             {!resetConfirm ? (
               <button
                 onClick={() => setResetConfirm(true)}
-                className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all"
+                className="w-full border border-red-700/60 text-red-400 py-3 rounded-full font-extrabold min-h-[48px] hover:bg-red-900/30 transition-all"
               >
                 Reset All Data
               </button>
@@ -701,13 +753,13 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 <p className="text-white text-sm text-center font-semibold">Are you absolutely sure?</p>
                 <button
                   onClick={onReset}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold"
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold min-h-[48px]"
                 >
                   Yes, Delete Everything
                 </button>
                 <button
                   onClick={() => setResetConfirm(false)}
-                  className="w-full bg-gray-800 text-gray-300 py-3 rounded-xl font-semibold"
+                  className="w-full bg-gray-800 text-gray-300 py-3 rounded-full font-extrabold min-h-[48px]"
                 >
                   Cancel
                 </button>
@@ -718,7 +770,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
               <p className="text-gray-400 text-sm">Permanently deletes your account and all cloud data. This cannot be undone.</p>
               {deleteError && <p className="text-red-400 text-xs" role="alert">{deleteError}</p>}
               {!deleteConfirm ? (
-                <button onClick={() => setDeleteConfirm(true)} className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all">
+                <button onClick={() => setDeleteConfirm(true)} className="w-full border border-red-700/60 text-red-400 py-3 rounded-full font-extrabold min-h-[48px] hover:bg-red-900/30 transition-all">
                   Delete My Account
                 </button>
               ) : (
@@ -730,9 +782,9 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       if (result.ok) { onClose(); if (onSignOut) onSignOut(); }
                       else setDeleteError('Account deletion is not enabled on the server yet. Your data was not deleted. (' + result.error + ')');
                     }}
-                    className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold"
+                    className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-full font-extrabold min-h-[48px]"
                   >Yes, Delete My Account</button>
-                  <button onClick={() => setDeleteConfirm(false)} className="w-full bg-gray-800 text-gray-300 py-3 rounded-xl font-semibold">Cancel</button>
+                  <button onClick={() => setDeleteConfirm(false)} className="w-full bg-gray-800 text-gray-300 py-3 rounded-full font-extrabold min-h-[48px]">Cancel</button>
                 </div>
               )}
             </div>
@@ -748,26 +800,26 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     <div
       style={{
         position: 'fixed', inset: 0, zIndex: 100,
-        backgroundColor: 'rgba(0,0,0,0.85)',
+        backgroundColor: 'rgba(18,11,38,0.82)', backdropFilter: 'blur(6px)',
         display: 'flex', alignItems: 'flex-end',
       }}
       onClick={e => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-md mx-auto bg-gray-950 rounded-t-2xl"
+        className="w-full max-w-md mx-auto bg-gray-950 rounded-t-[32px] border-t border-gray-800"
         style={{ maxHeight: '90vh', overflowY: 'auto', animation: 'slide-up 0.25s ease-out' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-800">
           {section ? (
-            <button onClick={() => setSection(null)} className="text-gray-400 hover:text-white text-sm flex items-center gap-1">
+            <button onClick={() => setSection(null)} className="min-h-[44px] px-4 py-2 rounded-full bg-gray-900 border border-gray-800 text-gray-300 hover:text-white hover:border-cyan-400/60 text-sm font-bold flex items-center gap-1 transition-all active:scale-95">
               ← Back
             </button>
           ) : (
-            <h2 className="text-white font-black text-xl">Headquarters</h2>
+            <div><p className="text-cyan-400 text-[11px] font-extrabold uppercase tracking-wider">Mission Control</p><h2 className="text-white font-black text-2xl leading-tight">Headquarters</h2></div>
           )}
-          <button onClick={onClose} aria-label="Close settings">
-            <X className="w-5 h-5 text-gray-400 hover:text-white" />
+          <button onClick={onClose} aria-label="Close Headquarters" className="w-11 h-11 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/60 transition-all active:scale-95">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -788,17 +840,28 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   </div>
                   <div className="grid grid-cols-3 gap-2 mt-3 text-center">
                     <div><p className="text-white font-black text-xl">{days}</p><p className="text-gray-400 text-[11px] font-bold">Orbit days</p></div>
-                    <div><p className="text-white font-black text-xl">{days}</p><p className="text-gray-400 text-[11px] font-bold">Clean days</p></div>
+                    <div><p className="text-white font-black text-xl">{userData.zenoXP || 0}</p><p className="text-gray-400 text-[11px] font-bold">Total XP</p></div>
                     <div><p className="text-white font-black text-xl">{lvl.level}</p><p className="text-gray-400 text-[11px] font-bold">Level</p></div>
                   </div>
                   <div className="h-2.5 rounded-full mt-3 overflow-hidden" style={{ background: 'rgba(255,255,255,.14)' }} role="progressbar" aria-valuenow={lvl.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to next level">
                     <div className="h-full rounded-full transition-all" style={{ width: lvl.pct + '%', background: 'linear-gradient(90deg,#67D7E8,#F6C453)' }} />
                   </div>
                   <p className="text-gray-400 text-[11px] font-bold mt-1">{lvl.into} / {lvl.span} XP to level {lvl.level + 1}</p>
+                  {Array.isArray(userData.zenoStruggles) && userData.zenoStruggles.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {userData.zenoStruggles.map(id => {
+                        const x = STRUGGLES.find(v => v.id === id);
+                        return x ? <span key={id} className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-900/60 border border-gray-700 text-cyan-100">{x.icon} {x.label}</span> : null;
+                      })}
+                    </div>
+                  )}
+                  <button onClick={() => setSection('profile')} className="mt-3 min-h-[40px] px-4 py-2 rounded-full bg-gray-900/70 border border-cyan-400/40 text-cyan-400 text-xs font-extrabold transition-all active:scale-95">
+                    Edit avatar &amp; forces
+                  </button>
                 </div>); })()}
               {/* Account info */}
               {userEmail && (
-                <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 flex items-center gap-3 mb-2">
+                <div className="bg-gray-900 border border-gray-800 rounded-3xl px-4 py-3 flex items-center gap-3 mb-2">
                   <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
                     <Mail className="w-4 h-4 text-emerald-400" />
                   </div>
@@ -813,14 +876,14 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 <button
                   key={s.id}
                   onClick={() => setSection(s.id)}
-                  className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${
+                  className={`w-full flex items-center gap-4 p-4 min-h-[64px] rounded-[24px] border transition-all text-left active:scale-[0.98] zeno-card-in ${
                     s.id === 'danger'
                       ? 'border-red-900/40 bg-red-900/10 hover:bg-red-900/20'
                       : 'border-gray-800 bg-gray-900 hover:bg-gray-800'
                   }`}
                 >
                   <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                    className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
                     style={{ backgroundColor: s.color + '22' }}
                   >
                     <s.icon style={{ width: '18px', height: '18px', color: s.color }} />
@@ -828,7 +891,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   <span className={`flex-1 font-medium text-sm ${s.id === 'danger' ? 'text-red-400' : 'text-white'}`}>
                     {s.label}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-cyan-400 flex-shrink-0" aria-hidden="true" />
                 </button>
               ))}
               {/* Sign out */}
@@ -837,22 +900,22 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   {!signOutConfirm ? (
                     <button
                       onClick={() => setSignOutConfirm(true)}
-                      className="w-full flex items-center gap-4 p-4 rounded-xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left"
+                      className="w-full flex items-center gap-4 p-4 rounded-3xl border border-gray-800 bg-gray-900 hover:bg-gray-800 transition-all text-left"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-gray-700/50 flex items-center justify-center flex-shrink-0">
+                      <div className="w-9 h-9 rounded-3xl bg-gray-700/50 flex items-center justify-center flex-shrink-0">
                         <LogOut className="w-4 h-4 text-gray-400" />
                       </div>
                       <span className="text-gray-300 font-medium text-sm">Sign Out</span>
                     </button>
                   ) : (
-                    <div className="bg-gray-900 border border-gray-700 rounded-xl p-4 space-y-3">
+                    <div className="bg-gray-900 border border-gray-700 rounded-3xl p-4 space-y-3">
                       <p className="text-white text-sm font-semibold">Sign out of RecoverWell?</p>
                       <p className="text-gray-400 text-xs">Your data is safely stored in the cloud.</p>
                       <div className="flex gap-2">
-                        <button onClick={onSignOut} className="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-2.5 rounded-xl text-sm font-semibold">
+                        <button onClick={onSignOut} className="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-2.5 rounded-full text-sm font-extrabold min-h-[44px]">
                           Sign Out
                         </button>
-                        <button onClick={() => setSignOutConfirm(false)} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold">
+                        <button onClick={() => setSignOutConfirm(false)} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-full text-sm font-extrabold min-h-[44px]">
                           Stay
                         </button>
                       </div>

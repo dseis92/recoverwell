@@ -4,6 +4,7 @@ import {
   MapPin, Shield, Radar, ChevronRight, Check, Sparkles,
 } from 'lucide-react';
 import { Astronaut, Planet } from './Art';
+import { ZenoSkeleton, ZenoError, ZenoEmpty } from './Extras';
 import { awardXP } from '../../lib/zeno';
 
 // Support station: one calm sheet for hard moments. Every row is a door,
@@ -49,10 +50,11 @@ function Row({ icon: Icon, iconColor, title, sub, onClick, expanded, children })
   );
 }
 
-export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigate, onOpenCheckIn }) {
+export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigate, onOpenCheckIn, loading = false, error = null, onRetry }) {
   const [open, setOpen] = useState(null); // 'crisis' | 'log' | 'contacts' | null
   const [note, setNote] = useState('');
   const [logged, setLogged] = useState(false);
+  const [logError, setLogError] = useState(null);
 
   const toggle = (key) => setOpen((cur) => (cur === key ? null : key));
 
@@ -64,10 +66,15 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
   const saveLog = () => {
     const text = note.trim();
     if (!text || logged) return;
-    const prev = Array.isArray(userData?.zenoTurbulence) ? userData.zenoTurbulence : [];
-    onUpdateUser?.({ zenoTurbulence: [...prev, { date: new Date().toISOString(), note: text }] });
-    awardXP(10, 'Logged honestly');
-    setLogged(true);
+    try {
+      const prev = Array.isArray(userData?.zenoTurbulence) ? userData.zenoTurbulence : [];
+      onUpdateUser?.({ zenoTurbulence: [...prev, { date: new Date().toISOString(), note: text }] });
+      awardXP(10, 'Logged honestly');
+      setLogError(null);
+      setLogged(true);
+    } catch {
+      setLogError('That log entry could not be saved. Your words are still in the box — try once more.');
+    }
   };
 
   // Defensive contact reads — real fields are sponsorName/sponsorPhone,
@@ -123,6 +130,26 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
           </button>
         </div>
 
+        {loading ? (
+          <div className="mt-6">
+            <ZenoSkeleton rows={4} label="Docking at the support station…" />
+          </div>
+        ) : error ? (
+          <div className="mt-6">
+            <ZenoError
+              title="The support station hit static"
+              body={typeof error === 'string' ? error : 'Support options could not load. Crisis help is still one call away: 988, any time.'}
+              onRetry={onRetry}
+            />
+            <a
+              href="tel:988"
+              className="flex h-14 items-center justify-center gap-2 text-base font-extrabold"
+              style={{ background: '#F5C542', color: '#3B2A05', borderRadius: 24 }}
+            >
+              <Phone className="h-5 w-5" /> Call or text 988
+            </a>
+          </div>
+        ) : (
         <div className="mt-5 flex flex-col gap-3">
           {/* Crisis help now */}
           <Row
@@ -211,6 +238,12 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                   className="mt-2 w-full resize-none p-4 text-base text-white outline-none placeholder:text-[#9A92B8]"
                   style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 20 }}
                 />
+                {logError && (
+                  <p className="mt-3 rounded-2xl p-3 text-sm font-semibold leading-relaxed" role="alert"
+                    style={{ background: 'rgba(242,112,89,0.14)', border: '1px solid rgba(242,112,89,0.5)', color: '#F7C8C8' }}>
+                    {logError}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={saveLog}
@@ -267,6 +300,12 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
                 })}
               </div>
             )}
+            {contacts.length === 0 && (
+              <ZenoEmpty
+                title="No crew saved yet"
+                body="Add a sponsor or trusted person and they will be one tap away from here — especially on the loud days."
+              />
+            )}
             <p className="text-sm leading-relaxed" style={{ color: '#C9C2E0' }}>
               Tip: the <span className="font-extrabold" style={{ color: '#67D7E8' }}>blue phone button at the bottom-right</span> of
               the screen opens your quick-dial crew from anywhere in the app
@@ -310,6 +349,7 @@ export default function SupportMenu({ userData, onUpdateUser, onClose, onNavigat
             onClick={() => go('tools', 'relapse')}
           />
         </div>
+        )}
 
         <div className="mt-6 flex items-center justify-center gap-3 text-center">
           <Planet size={30} />

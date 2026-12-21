@@ -4,11 +4,16 @@ const COLORS = ['#F2A9B8', '#67D7E8', '#F6C453', '#F27059', '#C993F5', '#F7A9E2'
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 
+const STAR = 'polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%)';
+
 export default function Confetti({ show }) {
   const [particles, setParticles] = useState([]);
 
   useEffect(() => {
     if (!show) { setParticles([]); return; }
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setParticles([]); return;
+    }
     setParticles(
       Array.from({ length: 70 }, (_, i) => ({
         id: i,
@@ -17,7 +22,7 @@ export default function Confetti({ show }) {
         duration: rand(2.5, 4.5),
         size: rand(7, 15),
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        isCircle: Math.random() > 0.5,
+        shape: ['star', 'circle', 'rect'][Math.floor(Math.random() * 3)],
         wobble: rand(-30, 30),
       }))
     );
@@ -33,6 +38,7 @@ export default function Confetti({ show }) {
         zIndex: 9999,
         overflow: 'hidden',
       }}
+      aria-hidden="true"
     >
       {particles.map(p => (
         <div
@@ -44,7 +50,9 @@ export default function Confetti({ show }) {
             width: `${p.size}px`,
             height: `${p.size}px`,
             backgroundColor: p.color,
-            borderRadius: p.isCircle ? '50%' : '2px',
+            borderRadius: p.shape === 'circle' ? '50%' : '2px',
+            clipPath: p.shape === 'star' ? STAR : undefined,
+            boxShadow: `0 0 8px ${p.color}`,
             animation: `confetti-fall ${p.duration}s ${p.delay}s ease-in forwards`,
           }}
         />

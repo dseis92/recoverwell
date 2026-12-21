@@ -84,47 +84,47 @@ export default function Auth({ onAuth }) {
           <div className="mt-4 rounded-3xl px-4 py-3 text-left" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)' }}>
             <p className="text-gray-200 text-sm leading-relaxed">Welcome aboard, traveler. We will chart your days, quiet the pull when it gets loud, and celebrate every orbit you complete — no shame, just steering.</p>
           </div>
-          <p className="text-gray-500 text-xs mt-2 text-center">A recovery companion: sobriety counter, daily check-ins, craving tools, and support resources.</p>
+          <p className="text-gray-400 text-xs mt-2 text-center">A recovery companion: sobriety counter, daily check-ins, craving tools, and support resources.</p>
         </div>
 
         {mode === 'reset' ? (
           /* ── Forgot Password ──────────────────────── */
-          <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-            <button onClick={() => reset('signin')} className="flex items-center gap-1.5 text-gray-400 hover:text-white text-sm mb-5 transition-colors">
+          <div className="bg-gray-900 rounded-[32px] p-6 border border-gray-800 zeno-card-in">
+            <button onClick={() => reset('signin')} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-gray-800 border border-gray-700 text-gray-300 hover:text-white hover:border-cyan-400/60 text-sm font-bold mb-5 transition-all active:scale-95">
               <ArrowLeft className="w-4 h-4" /> Back to sign in
             </button>
-            <h2 className="text-white font-bold text-lg mb-1">Reset your password</h2>
-            <p className="text-gray-400 text-sm mb-5">Enter your email and we'll send a reset link.</p>
+            <h2 className="text-white font-extrabold text-lg mb-1">🛰️ Lost your access code?</h2>
+            <p className="text-gray-400 text-sm mb-5">Enter your email and we'll transmit a reset link — no judgment, it happens to every traveler.</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="Email address" required autoComplete="email"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-full pl-11 pr-5 py-3.5 min-h-[52px] text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-sm"
                 />
               </div>
               {error && <p className="text-red-400 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 flex-shrink-0" />{error}</p>}
               {message && <p className="text-emerald-400 text-sm flex items-center gap-2"><CheckCircle className="w-4 h-4 flex-shrink-0" />{message}</p>}
               <button type="submit" disabled={loading}
-                className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-700 disabled:text-gray-500 text-white font-semibold py-3 rounded-xl transition-all">
-                {loading ? 'Sending…' : 'Send Reset Email'}
+                className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-700 disabled:text-gray-400 text-white font-extrabold py-3.5 min-h-[52px] rounded-full transition-all active:scale-[0.98]">
+                {loading ? 'Transmitting…' : 'Send reset link'}
               </button>
             </form>
           </div>
 
         ) : (
           /* ── Sign In / Sign Up ────────────────────── */
-          <div className="bg-gray-900 rounded-2xl border border-gray-800 overflow-hidden">
+          <div className="bg-gray-900 rounded-[32px] border border-gray-800 overflow-hidden zeno-card-in">
             {/* Mode toggle */}
             <div className="flex border-b border-gray-800">
               {[['signin', 'Sign In'], ['signup', 'Sign Up']].map(([m, label]) => (
                 <button key={m} onClick={() => reset(m)}
-                  className={`flex-1 py-4 text-sm font-semibold transition-all ${
+                  className={`flex-1 min-h-[52px] py-4 text-sm font-extrabold transition-all ${
                     mode === m
-                      ? 'text-emerald-400 border-b-2 border-emerald-500 bg-emerald-500/5'
-                      : 'text-gray-500 hover:text-gray-300'
+                      ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-400/10'
+                      : 'text-gray-400 hover:text-gray-300'
                   }`}>
                   {label}
                 </button>
@@ -136,11 +136,11 @@ export default function Auth({ onAuth }) {
               <div>
                 <label className="text-gray-400 text-xs font-medium mb-1.5 block">Email address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="email" value={email} onChange={e => setEmail(e.target.value)}
                     placeholder="you@example.com" required autoComplete="email"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-full pl-11 pr-5 py-3.5 min-h-[52px] text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-sm"
                   />
                 </div>
               </div>
@@ -149,21 +149,21 @@ export default function Auth({ onAuth }) {
               <div>
                 <label className="text-gray-400 text-xs font-medium mb-1.5 block">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type={showPw ? 'text' : 'password'} value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder={mode === 'signup' ? 'Uppercase, lowercase, and a number' : 'Your password'}
                     required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-11 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-full pl-11 pr-12 py-3.5 min-h-[52px] text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-sm"
                   />
                   <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-gray-400 hover:text-cyan-400">
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {mode === 'signup' && (
-                  <p className="text-gray-500 text-xs mt-1.5">At least 6 characters, with an uppercase letter, a lowercase letter, and a number.</p>
+                  <p className="text-gray-400 text-xs mt-1.5">At least 6 characters, with an uppercase letter, a lowercase letter, and a number.</p>
                 )}
               </div>
 
@@ -172,12 +172,12 @@ export default function Auth({ onAuth }) {
                 <div>
                   <label className="text-gray-400 text-xs font-medium mb-1.5 block">Confirm password</label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type={showPw ? 'text' : 'password'} value={confirm}
                       onChange={e => setConfirm(e.target.value)}
                       placeholder="Repeat your password" required autoComplete="new-password"
-                      className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
+                      className="w-full bg-gray-800 border border-gray-700 rounded-full pl-11 pr-5 py-3.5 min-h-[52px] text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 text-sm"
                     />
                   </div>
                 </div>
@@ -185,13 +185,13 @@ export default function Auth({ onAuth }) {
 
               {/* Errors / Messages */}
               {error && (
-                <div className="flex items-start gap-2 bg-red-900/30 border border-red-700/40 rounded-xl px-3 py-2.5">
+                <div className="flex items-start gap-2 bg-red-900/30 border border-red-700/40 rounded-[24px] px-4 py-3">
                   <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
                   <p className="text-red-300 text-sm">{error}</p>
                 </div>
               )}
               {message && (
-                <div className="flex items-start gap-2 bg-emerald-900/30 border border-emerald-700/40 rounded-xl px-3 py-2.5">
+                <div className="flex items-start gap-2 bg-emerald-900/30 border border-emerald-700/40 rounded-[24px] px-4 py-3">
                   <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                   <p className="text-emerald-300 text-sm">{message}</p>
                 </div>
@@ -199,17 +199,17 @@ export default function Auth({ onAuth }) {
 
               {/* Submit */}
               <button type="submit" disabled={loading || !email || !password}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all">
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-extrabold py-3.5 min-h-[52px] rounded-full transition-all active:scale-[0.98]">
                 {loading
                   ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {mode === 'signup' ? 'Creating account…' : 'Signing in…'}</span>
-                  : mode === 'signup' ? 'Create Account' : 'Sign In'
+                  : mode === 'signup' ? '🚀 Create account & launch' : 'Sign in & continue the journey'
                 }
               </button>
 
               {/* Forgot password */}
               {mode === 'signin' && (
                 <button type="button" onClick={() => reset('reset')}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm transition-colors">
+                  className="w-full min-h-[44px] text-center text-gray-400 hover:text-cyan-400 text-sm font-bold transition-colors">
                   Forgot your password?
                 </button>
               )}
@@ -218,15 +218,15 @@ export default function Auth({ onAuth }) {
         )}
 
         {/* Crisis help — reachable without an account */}
-        <div className="bg-red-900/30 border border-red-700/50 rounded-2xl p-4 mt-6 space-y-2">
-          <p className="text-red-300 text-sm font-semibold text-center">Need help right now? You don't need an account.</p>
-          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+        <div className="bg-red-900/30 border border-red-700/50 rounded-[32px] p-4 mt-6 zeno-card-in space-y-2">
+          <p className="text-red-300 text-sm font-semibold text-center">🆘 Need help right now? You don't need an account — ground control is free, 24/7.</p>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-full px-4 py-3 min-h-[48px] font-extrabold text-sm transition-all w-full">
             Call or text 988 — Suicide &amp; Crisis Lifeline
           </a>
-          <a href="tel:18006624357" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+          <a href="tel:18006624357" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-full px-4 py-3 min-h-[48px] font-extrabold text-sm transition-all w-full">
             SAMHSA Helpline: 1-800-662-4357
           </a>
-          <a href="sms:741741?&body=HOME" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+          <a href="sms:741741?&body=HOME" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-full px-4 py-3 min-h-[48px] font-extrabold text-sm transition-all w-full">
             Crisis Text Line: text HOME to 741741
           </a>
           <p className="text-red-300 text-xs text-center">In immediate danger, call 911.</p>

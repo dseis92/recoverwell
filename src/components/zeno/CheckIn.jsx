@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Phone, MessageSquare, Wind, Waves, Sparkles, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { RobotCompanion, StarMascot, Planet } from './Art';
+import { ZenoSkeleton, ZenoError } from './Extras';
 import { awardXP, TRIGGERS, dailyAction } from '../../lib/zeno';
 
 // 15-second cosmic check-in: gravitational pull -> sector scan -> note -> routed support.
@@ -29,12 +30,14 @@ const ctaStyle = {
 };
 const yellowStyle = { background: '#F5C542', color: '#3B2A05', borderRadius: 24 };
 
-export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, onOpenGame }) {
+export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, onOpenGame, loading = false, error = null, onRetry }) {
   const [step, setStep] = useState(1); // 1 pull, 2 triggers, 3 note, 4 result
   const [intensity, setIntensity] = useState(3);
   const [triggers, setTriggers] = useState([]);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(90);
   const barRef = useRef(null);
   const draggingRef = useRef(false);
@@ -61,19 +64,30 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
     setTriggers((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
 
   const save = () => {
-    if (saved) return;
-    const entry = {
-      date: new Date().toISOString(),
-      intensity,
-      triggers,
-      note: note.trim(),
-    };
-    const prev = Array.isArray(userData?.zenoCheckIns) ? userData.zenoCheckIns : [];
-    onUpdateUser?.({ zenoCheckIns: [...prev, entry] });
-    awardXP(15, 'Check-in complete');
-    setSaved(true);
-    setSecondsLeft(90);
-    setStep(4);
+    if (saved || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    // Brief in-concept saving beat; the write itself is synchronous.
+    setTimeout(() => {
+      try {
+        const entry = {
+          date: new Date().toISOString(),
+          intensity,
+          triggers,
+          note: note.trim(),
+        };
+        const prev = Array.isArray(userData?.zenoCheckIns) ? userData.zenoCheckIns : [];
+        onUpdateUser?.({ zenoCheckIns: [...prev, entry] });
+        awardXP(15, 'Check-in complete');
+        setSaved(true);
+        setSecondsLeft(90);
+        setStep(4);
+      } catch {
+        setSaveError('Your check-in could not be saved to the ship log. Nothing was lost — your answers are still here.');
+      } finally {
+        setSaving(false);
+      }
+    }, 550);
   };
 
   const goTools = (tool) => {
@@ -119,7 +133,22 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </button>
         </div>
 
-        {step === 1 && (
+        {loading && (
+          <div className="mt-8 flex-1">
+            <ZenoSkeleton rows={4} label="Warming up the pull scanner…" />
+          </div>
+        )}
+        {!loading && error && (
+          <div className="mt-8 flex-1">
+            <ZenoError
+              title="The scanner hit space static"
+              body={typeof error === 'string' ? error : 'Your check-in could not load. Your progress is safe — try again in a moment.'}
+              onRetry={onRetry}
+            />
+          </div>
+        )}
+
+        {!loading && !error && step === 1 && (
           <div className="zeno-card-in mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
               <div className="zeno-bob"><RobotCompanion size={104} /></div>
@@ -217,7 +246,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </div>
         )}
 
-        {step === 2 && (
+        {!loading && !error && step === 2 && (
           <div className="zeno-card-in mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
               <div className="zeno-float"><StarMascot size={88} /></div>
@@ -272,7 +301,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </div>
         )}
 
-        {step === 3 && (
+        {!loading && !error && step === 3 && (
           <div className="zeno-card-in mt-4 flex flex-1 flex-col">
             <div className="flex justify-center">
               <div className="zeno-bob"><RobotCompanion size={88} /></div>
@@ -309,13 +338,22 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
             </div>
 
             <div className="mt-auto pt-8">
+              {saveError && (
+                <div className="mb-4" role="alert">
+                  <ZenoError title="Save hit a snag" body={saveError} onRetry={save} />
+                </div>
+              )}
               <button
                 type="button"
                 onClick={save}
-                className="flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold"
+                disabled={saving}
+                aria-busy={saving}
+                className="flex h-14 w-full items-center justify-center gap-2 text-base font-extrabold disabled:opacity-60"
                 style={ctaStyle}
               >
-                Save check-in · +15 XP <Sparkles className="h-5 w-5" />
+                {saving
+                  ? <><span className="zeno-skeleton-star" aria-hidden="true" /> Saving to the ship log…</>
+                  : <>Save check-in · +15 XP <Sparkles className="h-5 w-5" /></>}
               </button>
               <button
                 type="button"
@@ -329,7 +367,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </div>
         )}
 
-        {step === 4 && intensity >= 8 && (
+        {!loading && !error && step === 4 && intensity >= 8 && (
           <div className="zeno-card-in mt-2 flex flex-1 flex-col items-center text-center">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em]" style={{ color: '#F5C542' }}>
               90-second survival mode
@@ -392,7 +430,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </div>
         )}
 
-        {step === 4 && intensity >= 5 && intensity < 8 && (
+        {!loading && !error && step === 4 && intensity >= 5 && intensity < 8 && (
           <div className="zeno-card-in mt-4 flex flex-1 flex-col items-center text-center">
             <div className="zeno-float"><StarMascot size={104} /></div>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight">Logged. That took honesty.</h2>
@@ -431,7 +469,7 @@ export default function CheckIn({ userData, onUpdateUser, onClose, onNavigate, o
           </div>
         )}
 
-        {step === 4 && intensity < 5 && (
+        {!loading && !error && step === 4 && intensity < 5 && (
           <div className="zeno-card-in mt-4 flex flex-1 flex-col items-center text-center">
             <div className="zeno-bob"><RobotCompanion size={104} /></div>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight">Steady orbit, traveler.</h2>

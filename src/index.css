@@ -120,3 +120,94 @@ input[type='checkbox'], input[type='radio'] { accent-color: #67D7E8; }
 .light .text-blue-400, .light .text-cyan-400 { color: #177E94 !important; }
 .light .text-purple-300, .light .text-purple-400 { color: #7A3FD1 !important; }
 .light .text-yellow-400 { color: #9A6B0F !important; }
+
+/* ── Zeno case-study additions ──────────────────────────────── */
+/* Falling stars (Star Catch) */
+@keyframes zeno-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(460px) rotate(160deg); opacity: 0; }
+}
+.zeno-fall { animation: zeno-fall 4s linear forwards; will-change: transform, opacity; }
+
+/* Voice-note / guided-audio waveform */
+@keyframes zeno-wave {
+  0%, 100% { transform: scaleY(.45); }
+  50% { transform: scaleY(1.15); }
+}
+.zeno-wave-bar { animation: zeno-wave .9s ease-in-out infinite; }
+
+/* Confetti coins/stars bursting from chests + mission complete */
+@keyframes zeno-confetti {
+  0% { transform: translateY(6px) scale(.4) rotate(0deg); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-52px) scale(1.15) rotate(240deg); opacity: 0; }
+}
+.zeno-confetti { animation: zeno-confetti 1.5s cubic-bezier(.22,1,.36,1) both; }
+
+/* Gentle wrong-bay shake (Sort the Cargo) */
+@keyframes zeno-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  55% { transform: translateX(6px); }
+  80% { transform: translateX(-3px); }
+}
+.zeno-shake { animation: zeno-shake .4s ease-in-out; }
+
+/* Twinkling share-card stars + focus-dot glow */
+@keyframes zeno-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+.zeno-twinkle { animation: zeno-twinkle 2.6s ease-in-out infinite; }
+@keyframes zeno-focus-glow { 0%, 100% { box-shadow: 0 0 22px rgba(246,196,83,.55); } 50% { box-shadow: 0 0 44px rgba(246,196,83,.9); } }
+.zeno-focus-dot { animation: zeno-focus-glow 2.4s ease-in-out infinite; }
+
+/* Skeleton loading: glass blocks + a pulsing star */
+@keyframes zeno-skeleton-shimmer {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+.zeno-skeleton {
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(100deg, rgba(255,255,255,.06) 40%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.06) 60%);
+  background-size: 200% 100%;
+  animation: zeno-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes zeno-skeleton-star {
+  0%, 100% { transform: scale(.75) rotate(0deg); opacity: .55; }
+  50% { transform: scale(1.15) rotate(40deg); opacity: 1; }
+}
+.zeno-skeleton-star {
+  display: inline-block;
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+  background: #F6C453;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: zeno-skeleton-star 1.4s ease-in-out infinite;
+}
+.light .zeno-skeleton {
+  border-color: #DDD3F2;
+  background: linear-gradient(100deg, rgba(122,63,209,.07) 40%, rgba(122,63,209,.16) 50%, rgba(122,63,209,.07) 60%);
+  background-size: 200% 100%;
+}
+
+/* Visible keyboard focus on zeno surfaces */
+.zeno-card-in button:focus-visible, .zeno-card-in a:focus-visible {
+  outline: 3px solid rgba(103,215,232,.85);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zeno-fall { animation-duration: 9s; }
+  .zeno-wave-bar, .zeno-twinkle, .zeno-focus-dot, .zeno-skeleton,
+  .zeno-skeleton-star, .zeno-typing-dot { animation: none !important; }
+  .zeno-confetti, .zeno-shake { animation-duration: .01ms !important; }
+}
+
+/* Dawn-mode contrast for arbitrary lavender/pink text tokens */
+.light [class*='text-[#C9C2E0]'], .light [class*='text-[#E3DEF5]'] { color: #453273 !important; }
+.light [class*='text-[#A79BCB]'], .light [class*='text-[#9A92B8]'] { color: #5E4E8C !important; }
+.light [class*='text-[#F2A9B8]'], .light [class*='text-[#F7C8C8]'] { color: #B03060 !important; }
+.light [class*='text-[#F6C453]'] { color: #8A5E08 !important; }
+.light [class*='text-[#67D7E8]'] { color: #177E94 !important; }
+.light .text-pink-200, .light .text-pink-300 { color: #B03060 !important; }

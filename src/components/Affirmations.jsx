@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Heart, RefreshCw, Plus, Star, X, Copy, Check, ArrowLeft } from 'lucide-react';
+import { StarMascot, Planet } from './zeno/Art';
 
 const DEFAULT_AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -115,30 +116,38 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
   const isFavorite = favoriteAffirmations.includes(current);
 
   return (
-    <div className="p-6 pb-24">
+    <div className="px-4 pt-6 pb-24 fade-in">
       {onBack && (
-        <button onClick={onBack} className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors">
+        <button onClick={onBack} className="flex min-h-[44px] items-center gap-2 text-[#C9C2E0] hover:text-white mb-2 transition-colors font-bold text-sm">
           <ArrowLeft className="w-4 h-4" /> Back to Tools
         </button>
       )}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white mb-1">Daily Affirmations</h1>
-        <p className="text-gray-400 text-sm">Words of strength for your journey</p>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-white mb-1">Daily signals</h1>
+          <p className="text-[#A79BCB] text-sm font-semibold">Affirmations beamed to your ship</p>
+        </div>
+        <StarMascot size={76} className="zeno-bob shrink-0" />
       </div>
 
       {/* Main Affirmation Card */}
-      <div className="bg-gradient-to-br from-emerald-900/40 to-blue-900/40 border border-emerald-700/30 rounded-2xl p-6 mb-6">
+      <div className="zeno-card-in relative overflow-hidden border border-white/15 rounded-[32px] p-6 mb-5"
+        style={{ background: 'linear-gradient(140deg, rgba(242,169,184,0.24), rgba(103,215,232,0.14) 60%, rgba(246,196,83,0.14))' }}>
+        <div className="pointer-events-none absolute -right-4 -bottom-5 opacity-70" aria-hidden="true"><Planet size={92} color="#B8A9E8" className="zeno-float" /></div>
         <div className="flex items-start justify-between mb-4">
-          <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
-            <Heart className="w-5 h-5 text-emerald-400" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2A9B8]/20 border border-[#F2A9B8]/40">
+              <Heart className="w-5 h-5 text-[#F2A9B8]" />
+            </span>
+            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-[#F7C8C8]">Today's signal</span>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => toggleFavorite(current)}
               aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
               aria-pressed={isFavorite}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-                isFavorite ? 'bg-yellow-500/20 text-yellow-400' : 'bg-gray-800 text-gray-400 hover:text-yellow-400'
+              className={`flex h-11 w-11 rounded-full items-center justify-center transition-all active:scale-95 ${
+                isFavorite ? 'bg-[#F6C453]/20 border border-[#F6C453]/50 text-[#F6C453]' : 'bg-white/10 border border-white/15 text-[#C9C2E0] hover:text-[#F6C453]'
               }`}
             >
               <Star className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} />
@@ -146,46 +155,48 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
             <button
               onClick={copyToClipboard}
               aria-label="Copy affirmation"
-              className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:text-white transition-colors"
+              className="flex h-11 w-11 rounded-full bg-white/10 border border-white/15 items-center justify-center text-[#C9C2E0] hover:text-white transition-all active:scale-95"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        <p className="text-white text-lg leading-relaxed mb-6">{current}</p>
+        <p key={current} className="zeno-pop relative text-white text-xl font-extrabold leading-relaxed mb-6" aria-live="polite">{current}</p>
 
         <button
           onClick={getNewAffirmation}
-          className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2"
+          className="relative flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] py-3 font-extrabold transition-all hover:brightness-110 active:scale-[0.98]"
+          style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
         >
           <RefreshCw className="w-4 h-4" />
-          Get Another Affirmation
+          Beam me another signal
         </button>
+        {copied && <p className="relative mt-2 text-center text-xs font-bold text-[#8FE3B0]" role="status">Copied — carry it with you today.</p>}
       </div>
 
       {/* Add Custom */}
       <button
         onClick={() => setShowAdd(!showAdd)}
-        className="w-full bg-gray-900 border border-gray-800 hover:bg-gray-800 text-white py-3 rounded-xl font-medium flex items-center justify-center gap-2 mb-4"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[24px] border border-dashed border-white/25 bg-white/[0.06] py-3 font-extrabold text-white transition-all hover:border-[#F2A9B8] hover:text-[#F7C8C8] active:scale-[0.98] mb-4"
       >
         <Plus className="w-4 h-4" />
-        Add Your Own Affirmation
+        Write your own signal
       </button>
 
       {showAdd && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4">
+        <div className="bg-white/[0.08] backdrop-blur border border-white/10 rounded-[28px] p-4 mb-4">
           <textarea
             value={newAffirmation}
             onChange={e => setNewAffirmation(e.target.value)}
-            placeholder="Write your personal affirmation..."
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
+            placeholder="Write a signal in your own words…" aria-label="Your personal affirmation"
+            className="w-full bg-white/10 border border-white/15 rounded-[24px] px-4 py-3 text-white placeholder-[#9A92B8] focus:outline-none focus:border-[#67D7E8] min-h-[100px] resize-none"
           />
           <div className="flex gap-2 mt-3">
             <button
               onClick={addCustom}
               disabled={!newAffirmation.trim()}
-              className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-semibold disabled:opacity-50"
+              className="min-h-[48px] flex-1 py-2.5 rounded-[24px] font-extrabold transition-all hover:brightness-110 disabled:opacity-50" style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
             >
               Add
             </button>
@@ -194,7 +205,7 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
                 setShowAdd(false);
                 setNewAffirmation('');
               }}
-              className="px-6 bg-gray-800 hover:bg-gray-700 text-white py-2.5 rounded-xl font-semibold"
+              className="min-h-[48px] px-6 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-[24px] font-extrabold"
             >
               Cancel
             </button>
@@ -205,20 +216,20 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
       {/* Favorites */}
       {favoriteAffirmations.length > 0 && (
         <div className="mb-4">
-          <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
-            <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
-            Your Favorites
+          <h3 className="text-white font-extrabold text-sm mb-3 flex items-center gap-2">
+            <Star className="w-4 h-4 text-[#F6C453]" fill="currentColor" />
+            Starred signals
           </h3>
           <div className="space-y-2">
             {favoriteAffirmations.map((aff, i) => (
               <div
                 key={i}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-start justify-between gap-3 group"
+                className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-start justify-between gap-3"
               >
-                <p className="text-gray-300 text-sm flex-1">{aff}</p>
+                <p className="text-[#E3DEF5] text-sm flex-1">{aff}</p>
                 <button
                   onClick={() => setCurrent(aff)}
-                  className="text-emerald-400 hover:text-emerald-300 text-xs font-medium whitespace-nowrap"
+                  className="min-h-[44px] shrink-0 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-3.5 text-[#67D7E8] hover:brightness-125 text-xs font-extrabold whitespace-nowrap"
                 >
                   Show
                 </button>
@@ -231,24 +242,24 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
       {/* Custom Affirmations */}
       {customAffirmations.length > 0 && (
         <div>
-          <h3 className="text-white font-semibold text-sm mb-3">Your Custom Affirmations</h3>
+          <h3 className="text-white font-extrabold text-sm mb-3">Signals you wrote</h3>
           <div className="space-y-2">
             {customAffirmations.map((aff, i) => (
               <div
                 key={i}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-start justify-between gap-3"
+                className="zeno-card-in bg-white/[0.08] backdrop-blur border border-white/15 rounded-[24px] p-4 flex items-start justify-between gap-3"
               >
-                <p className="text-gray-300 text-sm flex-1">{aff}</p>
+                <p className="text-[#E3DEF5] text-sm flex-1">{aff}</p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setCurrent(aff)}
-                    className="text-emerald-400 hover:text-emerald-300 text-xs font-medium"
+                    className="min-h-[44px] shrink-0 rounded-full bg-[#67D7E8]/15 border border-[#67D7E8]/40 px-3.5 text-[#67D7E8] hover:brightness-125 text-xs font-extrabold"
                   >
                     Show
                   </button>
                   <button
                     onClick={() => deleteCustom(aff)}
-                    className="text-red-400 hover:text-red-300"
+                    className="text-[#FF9E9E] hover:text-[#FFC4C4]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -259,9 +270,9 @@ export default function Affirmations({userData, onUpdateUser, onBack}) {
         </div>
       )}
 
-      <div className="mt-6 bg-gray-900 border border-gray-800 rounded-xl p-4">
-        <p className="text-gray-400 text-xs text-center">
-          Affirmations can rewire your brain and strengthen your recovery. Read them daily, say them out loud, and believe in them.
+      <div className="mt-6 rounded-[24px] border border-white/15 bg-white/[0.06] p-4">
+        <p className="text-[#C9C2E0] text-xs font-semibold text-center leading-relaxed">
+          A kind signal a day is a small steering correction. Read it, say it out loud if you like, and let it ride along — no belief required to begin.
         </p>
       </div>
     </div>

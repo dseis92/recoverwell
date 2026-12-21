@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { STRUGGLES } from '../../lib/zeno';
-import { Astronaut, Rocket, Planet, StarMascot, AvatarArt, AVATARS } from './Art';
+import { STRUGGLES, TRIGGERS, WORLDS } from '../../lib/zeno';
+import { Astronaut, Rocket, Planet, StarMascot, GuideMascot, AvatarArt, AVATARS } from './Art';
 
 /* Cosmic-journey onboarding: welcome → nickname/avatar → Struggle Bingo → confirm.
    Original copy. Colours are inline so the app's light-mode overrides
    (which repaint .text-white etc.) can never wash this overlay out. */
 
 const MAX_STRUGGLES = 6;
-const STEPS = ['Welcome', 'Your traveller', 'Struggle Bingo', 'Confirm'];
+const STEPS = ['Welcome', 'Your traveller', 'Struggle Bingo', 'Planet map', 'First check-in', 'Confirm'];
 
 const INK = '#FFFFFF';
 const BODY = '#C9C2E0';
@@ -82,7 +82,7 @@ function OrbitProgress({ step }) {
   );
 }
 
-export default function Onboarding({ userData = {}, onComplete, onSkip }) {
+export default function Onboarding({ userData = {}, onComplete, onSkip, onOpenCheckIn }) {
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState(userData.name || '');
   const [avatar, setAvatar] = useState(
@@ -106,6 +106,13 @@ export default function Onboarding({ userData = {}, onComplete, onSkip }) {
     []
   );
 
+  // First check-in (optional): null = not logged during onboarding.
+  const [firstPull, setFirstPull] = useState(3);
+  const [firstTriggers, setFirstTriggers] = useState([]);
+  const [firstCheckIn, setFirstCheckIn] = useState(null); // {intensity, triggers} | 'skipped' | null
+  const toggleFirstTrigger = (t) =>
+    setFirstTriggers((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
+
   const toggleStruggle = (id) =>
     setPicked((prev) => {
       if (prev.includes(id)) return prev.filter((p) => p !== id);
@@ -113,13 +120,22 @@ export default function Onboarding({ userData = {}, onComplete, onSkip }) {
       return [...prev, id];
     });
 
-  const finish = () =>
-    onComplete?.({
+  const finish = () => {
+    const updates = {
       name: nickname.trim() || userData.name || '',
       zenoAvatar: avatar,
       zenoStruggles: picked,
       zenoOnboarded: true,
-    });
+    };
+    if (firstCheckIn && firstCheckIn !== 'skipped') {
+      const prev = Array.isArray(userData.zenoCheckIns) ? userData.zenoCheckIns : [];
+      updates.zenoCheckIns = [
+        ...prev,
+        { date: new Date().toISOString(), intensity: firstCheckIn.intensity, triggers: firstCheckIn.triggers, note: 'First check-in (onboarding)' },
+      ];
+    }
+    onComplete?.(updates);
+  };
 
   const avatarLabel = AVATARS.find((a) => a.id === avatar)?.label || 'Astronaut';
   const displayName = nickname.trim() || userData.name || 'traveller';
@@ -231,7 +247,7 @@ export default function Onboarding({ userData = {}, onComplete, onSkip }) {
                 <Planet size={84} color="#B07CC6" />
               </div>
               <div className="zeno-bob absolute -right-1 top-0" style={{ animationDelay: '0.6s' }}>
-                <StarMascot size={72} />
+                <GuideMascot size={72} pose="cheer" />
               </div>
               <div className="flex items-end justify-center">
                 <div className="zeno-bob z-10 -mr-6">
@@ -415,15 +431,206 @@ export default function Onboarding({ userData = {}, onComplete, onSkip }) {
             </p>
 
             <div className="mt-auto pt-6">
-              <PrimaryButton onClick={() => setStep(3)} ariaLabel="Continue to confirm your choices">
+              <PrimaryButton onClick={() => setStep(3)} ariaLabel="Continue to see your planet map">
                 Continue
               </PrimaryButton>
             </div>
           </div>
         )}
 
-        {/* ── (d) Confirm ─────────────────────────────── */}
+        {/* ── (d) Planet-map reveal + how it works ────── */}
         {step === 3 && (
+          <div key="planetmap" className="zeno-card-in flex flex-1 flex-col">
+            <h2 className="mt-7 text-3xl font-extrabold leading-tight" style={{ color: INK }}>
+              Your planet map, {displayName}
+            </h2>
+            <p className="mt-2 text-[15px] font-semibold leading-relaxed" style={{ color: BODY }}>
+              This is home base. Lessons and games orbit in worlds — finish one
+              world to unlock the next, and your support tools are always open.
+            </p>
+
+            {/* mini orbit reveal */}
+            <div className="relative mx-auto mt-5" style={{ width: 300, height: 300, maxWidth: '86vw' }} aria-hidden="true">
+              {[86, 60].map((size) => (
+                <span
+                  key={size}
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{ width: `${size}%`, height: `${size}%`, border: '2px dashed rgba(255,255,255,0.25)' }}
+                />
+              ))}
+              <span className="zeno-float absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <Planet size={104} />
+              </span>
+              {WORLDS.flatMap((w) => w.lessons.slice(0, 3).map((l) => ({ ...l, color: w.color }))).map((node, i, all) => {
+                const ring = i % 2 === 0 ? 43 : 30;
+                const angle = (Math.floor(i / 2) / Math.ceil(all.length / 2)) * Math.PI * 2 - Math.PI / 2 + (i % 2) * 0.2;
+                return (
+                  <span
+                    key={node.id}
+                    className={i === 0 ? 'zeno-node-pulse absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-black' : 'absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-black'}
+                    style={{
+                      left: `${50 + Math.cos(angle) * ring}%`,
+                      top: `${50 + Math.sin(angle) * ring}%`,
+                      width: 36, height: 36,
+                      background: `${node.color}33`,
+                      border: `2px solid ${node.color}`,
+                      color: INK,
+                      animationDelay: `${i * 0.12}s`,
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                );
+              })}
+              <span className="zeno-bob absolute -right-1 bottom-0">
+                <GuideMascot size={64} pose="point" />
+              </span>
+            </div>
+
+            <ul className="mt-2 flex flex-wrap justify-center gap-2" aria-label="Worlds on your planet map">
+              {WORLDS.map((w) => (
+                <li
+                  key={w.id}
+                  className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold"
+                  style={{ ...GLASS, color: INK }}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ background: w.color }} aria-hidden="true" />
+                  {w.name} · {w.lessons.length} stops
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 space-y-3">
+              {[
+                ['1 · Check in (15 seconds)', 'Rate the pull, tap what is nearby, get pointed at the right tool for that altitude.'],
+                ['2 · Fly missions, earn XP', 'Short games and lessons — distraction, mindful, tactile. None of them can be failed.'],
+                ['3 · Dock for support', 'Nova, your people, meetings, and crisis lines are always one tap away.'],
+              ].map(([title, body]) => (
+                <div key={title} className="p-4" style={{ ...GLASS, borderRadius: 24 }}>
+                  <p className="font-extrabold" style={{ color: INK }}>{title}</p>
+                  <p className="mt-0.5 text-sm font-semibold leading-relaxed" style={{ color: BODY }}>{body}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-auto pt-8">
+              <PrimaryButton onClick={() => setStep(4)} ariaLabel="Continue to your first check-in">
+                Got it — first check-in
+              </PrimaryButton>
+            </div>
+          </div>
+        )}
+
+        {/* ── (e) First check-in ──────────────────────── */}
+        {step === 4 && (
+          <div key="firstcheckin" className="zeno-card-in flex flex-1 flex-col">
+            <div className="mt-6 flex items-end gap-3">
+              <div className="zeno-bob shrink-0">
+                <GuideMascot size={72} pose="think" />
+              </div>
+              <div className="flex-1 p-4" style={{ ...GLASS, borderRadius: 24, borderBottomLeftRadius: 8 }}>
+                <p className="text-[15px] font-semibold leading-relaxed" style={{ color: INK }}>
+                  One honest reading before lift-off: how strong is the pull
+                  right now? There is no wrong number on this scanner.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 p-5" style={{ ...GLASS, borderRadius: 28 }}>
+              <div className="flex items-end justify-between">
+                <p className="text-5xl font-extrabold leading-none" style={{ color: INK }} aria-live="polite">
+                  {firstPull}<span className="text-xl" style={{ color: MUTED }}>/10</span>
+                </p>
+                <p className="text-sm font-extrabold" style={{ color: firstPull >= 8 ? '#F27059' : firstPull >= 4 ? '#F2C94C' : CYAN }}>
+                  {firstPull >= 8 ? 'Critical pull' : firstPull >= 4 ? 'Tension' : 'Calm'}
+                </p>
+              </div>
+              <label className="mt-4 block text-xs font-extrabold uppercase tracking-wide" style={{ color: MUTED }} htmlFor="zeno-first-pull">
+                Craving intensity
+              </label>
+              <input
+                id="zeno-first-pull"
+                type="range"
+                min="0"
+                max="10"
+                step="1"
+                value={firstPull}
+                onChange={(e) => setFirstPull(Number(e.target.value))}
+                className="mt-2 w-full"
+                style={{ accentColor: CYAN, minHeight: 44 }}
+                aria-valuetext={`${firstPull} of 10`}
+              />
+              <div className="flex justify-between text-[11px] font-bold" style={{ color: MUTED }}>
+                <span>0 · barely a whisper</span>
+                <span>10 · full gravity</span>
+              </div>
+
+              <p className="mt-5 text-xs font-extrabold uppercase tracking-wide" style={{ color: MUTED }}>
+                Anything drifting nearby? (optional)
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Triggers nearby">
+                {TRIGGERS.slice(0, 8).map((t) => {
+                  const selected = firstTriggers.includes(t);
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleFirstTrigger(t)}
+                      className="rounded-full px-3.5 text-sm font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                      style={{
+                        minHeight: 44,
+                        background: selected ? CYAN : 'rgba(255,255,255,0.08)',
+                        border: `1px solid ${selected ? CYAN : 'rgba(255,255,255,0.16)'}`,
+                        color: selected ? PLUM : INK,
+                        '--tw-ring-color': 'rgba(103,215,232,0.7)',
+                      }}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+              {firstPull >= 8 && (
+                <p className="mt-4 text-sm font-semibold leading-relaxed" style={{ color: '#F7C8C8' }} role="status">
+                  That is a strong pull, and saying so is a brave first log. After
+                  lift-off, the support station and craving tools will be right
+                  there — and 988 is always one call away.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-auto space-y-3 pt-8">
+              <PrimaryButton
+                onClick={() => { setFirstCheckIn({ intensity: firstPull, triggers: firstTriggers }); setStep(5); }}
+                ariaLabel="Log this first check-in and continue"
+              >
+                Log it — that is check-in one ✓
+              </PrimaryButton>
+              {onOpenCheckIn && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCheckIn()}
+                  className="w-full rounded-full font-extrabold transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                  style={{ ...GLASS, minHeight: 52, color: BODY, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
+                >
+                  Open the full check-in instead
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => { setFirstCheckIn('skipped'); setStep(5); }}
+                className="w-full font-bold underline-offset-4 transition-transform active:scale-95 focus:outline-none focus-visible:ring-4"
+                style={{ minHeight: 44, color: MUTED, '--tw-ring-color': 'rgba(103,215,232,0.7)' }}
+              >
+                Not right now — I will check in later
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── (d) Confirm ─────────────────────────────── */}
+        {step === 5 && (
           <div key="confirm" className="zeno-card-in flex flex-1 flex-col">
             <h2 className="mt-7 text-3xl font-extrabold leading-tight" style={{ color: INK }}>
               Ready for lift-off, {displayName}?
@@ -512,12 +719,18 @@ export default function Onboarding({ userData = {}, onComplete, onSkip }) {
               )}
             </div>
 
+            {firstCheckIn && firstCheckIn !== 'skipped' && (
+              <p className="mt-4 text-center text-sm font-bold" style={{ color: CYAN }} role="status">
+                First check-in ready to log: pull {firstCheckIn.intensity}/10
+                {firstCheckIn.triggers.length ? ` · ${firstCheckIn.triggers.join(', ')}` : ''}
+              </p>
+            )}
             <div className="relative mx-auto mt-6" aria-hidden="true">
               <div className="zeno-float">
                 <Rocket size={104} />
               </div>
               <div className="zeno-bob absolute -right-16 top-2" style={{ animationDelay: '0.5s' }}>
-                <StarMascot size={56} />
+                <GuideMascot size={56} pose="wave" />
               </div>
             </div>
 

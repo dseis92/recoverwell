@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { X, Lock, Star, Check, Clock, Play, Map as MapIcon, CalendarCheck } from 'lucide-react';
 import { Astronaut, Rocket, Planet, Chest, StarMascot } from './Art';
-import { awardXP, WORLDS, dailyAction, levelForXP } from '../../lib/zeno';
+import { awardXP, WORLDS, MILESTONE_CHESTS, chestXP, dailyAction, levelForXP } from '../../lib/zeno';
 
 // Home scene: a dotted cosmic path with the milestone chest, planet map,
 // check-in rocket, and today's lesson — plus the daily action card.
@@ -17,7 +17,7 @@ const CTA = {
   color: '#3B1530',
   borderRadius: 24,
 };
-const MILESTONES = [1, 3, 7, 14, 30, 60, 90, 180, 365];
+const MILESTONES = MILESTONE_CHESTS;
 
 function todayString() {
   const d = new Date();
@@ -27,27 +27,57 @@ function todayString() {
 
 /* ── Planet map modal ─────────────────────────────────────────────── */
 
-function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) {
-  const completed = useMemo(
-    () => new Set(Array.isArray(userData?.zenoLessons) ? userData.zenoLessons : []),
-    [userData]
-  );
-
-  // A world unlocks once every lesson in the world before it is complete.
-  const worlds = useMemo(() => {
-    let unlocked = true;
-    return WORLDS.map((world) => {
-      const state = { ...world, unlocked };
+/**
+ * Merge WORLDS with optional coordinator-supplied extra nodes.
+ * extraNodes: Array<{ id, title, desc?, mins?, xp?,
+ *                     game? (game id) | tab? + target? (app route),
+ *                     worldId? (attach to that world; default: bonus world),
+ *                     color?, locked? (explicit lock overrides world lock) }>
+ */
+export function buildWorlds(userData, extraNodes = []) {
+  const completed = new Set(Array.isArray(userData?.zenoLessons) ? userData.zenoLessons : []);
+  const extras = (Array.isArray(extraNodes) ? extraNodes : []).filter((n) => n && n.id && n.title);
+  const byWorld = new Map();
+  const bonus = [];
+  extras.forEach((node) => {
+    const lesson = { mins: 2, xp: 20, desc: '', ...node };
+    if (node.worldId && WORLDS.some((w) => w.id === node.worldId)) {
+      byWorld.set(node.worldId, [...(byWorld.get(node.worldId) || []), lesson]);
+    } else {
+      bonus.push(lesson);
+    }
+  });
+  const merged = WORLDS.map((world) => ({
+    ...world,
+    lessons: [...world.lessons, ...(byWorld.get(world.id) || [])],
+  }));
+  if (bonus.length) {
+    merged.push({ id: 'bonus', name: 'Bonus Orbit', color: '#5ED6A5', alwaysUnlocked: true, lessons: bonus });
+  }
+  let unlocked = true;
+  const worlds = merged.map((world) => {
+    const isUnlocked = Boolean(world.alwaysUnlocked) || unlocked;
+    const state = { ...world, unlocked: isUnlocked };
+    // Only sequential (non-always-unlocked) worlds gate the next world.
+    if (!world.alwaysUnlocked) {
       unlocked = unlocked && world.lessons.every((l) => completed.has(l.id));
-      return state;
-    });
-  }, [completed]);
+    }
+    return state;
+  });
+  const flat = worlds.flatMap((world) =>
+    world.lessons.map((lesson) => ({
+      ...lesson,
+      world,
+      locked: typeof lesson.locked === 'boolean' ? lesson.locked : !world.unlocked,
+    }))
+  );
+  return { worlds, flat, completed };
+}
 
-  const flat = useMemo(
-    () => worlds.flatMap((world) =>
-      world.lessons.map((lesson) => ({ ...lesson, world, locked: !world.unlocked }))
-    ),
-    [worlds]
+export function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser, extraNodes = [] }) {
+  const { worlds, flat, completed } = useMemo(
+    () => buildWorlds(userData, extraNodes),
+    [userData, extraNodes]
   );
   const current = flat.find((l) => !l.locked && !completed.has(l.id)) || flat[flat.length - 1];
   const [selectedId, setSelectedId] = useState(current?.id);
@@ -104,21 +134,22 @@ function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) 
 
         {/* Orbit */}
         <div className="relative mx-auto my-2" style={{ width: 320, height: 320, maxWidth: '88vw' }}>
-          <div
-            aria-hidden
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              width: '82%', height: '82%',
-              border: '2px dashed rgba(255,255,255,0.25)',
-            }}
-          />
+          {[82, 58].map((size) => (
+            <div
+              key={size}
+              aria-hidden
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{ width: `${size}%`, height: `${size}%`, border: '2px dashed rgba(255,255,255,0.22)' }}
+            />
+          ))}
           <div className="zeno-float absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <Planet size={128} />
+            <Planet size={92} />
           </div>
           {flat.map((lesson, i) => {
-            const angle = (i / flat.length) * Math.PI * 2 - Math.PI / 2;
-            const x = 50 + Math.cos(angle) * 41;
-            const y = 50 + Math.sin(angle) * 41;
+            const ring = i % 2 === 0 ? 41 : 29;
+            const angle = (Math.floor(i / 2) / Math.ceil(flat.length / 2)) * Math.PI * 2 - Math.PI / 2 + (i % 2) * 0.18;
+            const x = 50 + Math.cos(angle) * ring;
+            const y = 50 + Math.sin(angle) * ring;
             const done = completed.has(lesson.id);
             const isCurrent = current && lesson.id === current.id && !done;
             const isSelected = selected && lesson.id === selected.id;
@@ -130,7 +161,7 @@ function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) 
                 aria-label={`${lesson.title}${done ? ' (complete)' : lesson.locked ? ' (locked)' : ''}`}
                 className={`${isCurrent ? 'zeno-node-pulse ' : ''}absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition active:scale-95`}
                 style={{
-                  left: `${x}%`, top: `${y}%`, width: 52, height: 52,
+                  left: `${x}%`, top: `${y}%`, width: 46, height: 46, minWidth: 44, minHeight: 44,
                   background: done
                     ? 'radial-gradient(circle at 35% 30%, #FFE9A8, #F6C453)'
                     : lesson.locked
@@ -142,9 +173,9 @@ function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) 
                 }}
               >
                 {done ? (
-                  <Star size={22} fill="#3B1530" />
+                  <Star size={19} fill="#3B1530" />
                 ) : lesson.locked ? (
-                  <Lock size={19} style={{ color: '#9A92B8' }} />
+                  <Lock size={16} style={{ color: '#9A92B8' }} />
                 ) : (
                   <span className="text-sm font-black">{i + 1}</span>
                 )}
@@ -208,6 +239,44 @@ function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) 
             </button>
           </div>
         )}
+
+        {/* Every node, grouped by world — the orbit is the picture, this is the index */}
+        <div className="mt-5 space-y-4">
+          {worlds.map((world) => (
+            <section key={world.id} aria-label={world.name}>
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: world.color }}>
+                <span className="h-2 w-2 rounded-full" style={{ background: world.color }} />
+                {world.name}
+                {!world.unlocked && <Lock size={11} />}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {flat.filter((l) => l.world.id === world.id).map((lesson) => {
+                  const done = completed.has(lesson.id);
+                  const isSel = selected && lesson.id === selected.id;
+                  return (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      onClick={() => setSelectedId(lesson.id)}
+                      aria-pressed={isSel}
+                      aria-label={`${lesson.title}${done ? ' (complete)' : lesson.locked ? ' (locked)' : ''}, ${lesson.mins} minutes, ${lesson.xp} XP`}
+                      className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-extrabold transition active:scale-95"
+                      style={{
+                        background: isSel ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)',
+                        border: `1px solid ${isSel ? '#FFFFFF' : done ? 'rgba(94,214,165,0.55)' : 'rgba(255,255,255,0.16)'}`,
+                        color: lesson.locked ? '#9A92B8' : '#FFFFFF',
+                      }}
+                    >
+                      {done ? <Check size={13} style={{ color: '#5ED6A5' }} /> : lesson.locked ? <Lock size={12} /> : null}
+                      {lesson.title}
+                      <span style={{ color: '#F6C453' }}>+{lesson.xp}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -215,9 +284,11 @@ function PlanetMap({ userData, onClose, onOpenGame, onNavigate, onUpdateUser }) 
 
 /* ── Journey path ─────────────────────────────────────────────────── */
 
-export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenGame, onNavigate, onUpdateUser }) {
+export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenGame, onNavigate, onUpdateUser, extraNodes = [], onClaimChest }) {
   const [mapOpen, setMapOpen] = useState(false);
   const [dailyDoneLocal, setDailyDoneLocal] = useState(false);
+  const [claimedLocal, setClaimedLocal] = useState(() => new Set());
+  const [justClaimed, setJustClaimed] = useState(null);
 
   const safeDays = Math.max(0, Math.floor(days) || 0);
   const nextMilestone = MILESTONES.find((m) => m > safeDays);
@@ -234,6 +305,36 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
 
   const xp = userData?.zenoXP ?? userData?.xp;
   const level = typeof xp === 'number' ? levelForXP(xp) : null;
+
+  // Milestone chests: claim XP once per milestone, persisted in
+  // userData.zenoChests (number[]) via onUpdateUser when available.
+  const claimedChests = new Set([
+    ...(Array.isArray(userData?.zenoChests) ? userData.zenoChests : []),
+    ...claimedLocal,
+  ]);
+  const claimableChest = MILESTONES.find((m) => safeDays >= m && !claimedChests.has(m));
+  const claimChest = () => {
+    if (!claimableChest) return;
+    const xpAward = chestXP(claimableChest);
+    setClaimedLocal((prev) => new Set(prev).add(claimableChest));
+    setJustClaimed({ milestone: claimableChest, xp: xpAward });
+    awardXP(xpAward, `${claimableChest}-day chest`);
+    onUpdateUser?.({ zenoChests: [...claimedChests, claimableChest] });
+    onClaimChest?.(claimableChest, xpAward);
+  };
+
+  const { flat: lessonFlat, completed: lessonsDone } = buildWorlds(userData, extraNodes);
+  const todaysLesson =
+    lessonFlat.find((l) => !l.locked && !lessonsDone.has(l.id)) || lessonFlat[0];
+  const startTodaysLesson = () => {
+    if (!todaysLesson) return;
+    if (!lessonsDone.has(todaysLesson.id)) {
+      onUpdateUser?.({ zenoLessons: [...lessonsDone, todaysLesson.id] });
+      awardXP(todaysLesson.xp, todaysLesson.title);
+    }
+    if (todaysLesson.game) onOpenGame?.(todaysLesson.game);
+    else if (todaysLesson.tab) onNavigate?.(todaysLesson.tab, todaysLesson.target);
+  };
 
   const completeDaily = () => {
     if (dailyDone) return;
@@ -293,14 +394,45 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
 
           {/* Treasure chest — next milestone */}
           <div className="absolute flex flex-col items-center" style={{ right: '4%', top: 6, width: 132 }}>
-            <div className={chestOpen ? 'zeno-coin' : 'zeno-float'}>
-              <Chest size={76} locked={!chestOpen} />
+            <div className={claimableChest || justClaimed ? 'zeno-coin' : 'zeno-float'} style={{ position: 'relative' }}>
+              <Chest size={76} locked={!claimableChest && !justClaimed && !chestOpen} />
+              {justClaimed && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-2 flex justify-center gap-3">
+                  {['#F6C453', '#EE93A8', '#67D7E8', '#5ED6A5'].map((c, i) => (
+                    <span key={c} className="zeno-confetti inline-block h-2 w-2 rounded-full" style={{ background: c, animationDelay: `${i * 0.12}s` }} />
+                  ))}
+                </span>
+              )}
             </div>
             <div
               className="mt-1 w-full rounded-3xl px-3 py-2 text-center"
               style={{ background: 'rgba(23,16,46,0.72)', border: '1px solid rgba(246,196,83,0.4)' }}
             >
-              {chestOpen ? (
+              {justClaimed ? (
+                <div role="status">
+                  <p className="zeno-pop text-xs font-black" style={{ color: '#F6C453' }}>
+                    {justClaimed.milestone}-day chest opened!
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-bold" style={{ color: '#C9C2E0' }}>
+                    +{justClaimed.xp} XP banked. Legend behaviour.
+                  </p>
+                </div>
+              ) : claimableChest ? (
+                <div>
+                  <p className="text-xs font-black" style={{ color: '#F6C453' }}>
+                    {claimableChest}-day chest unlocked!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={claimChest}
+                    aria-label={`Open your ${claimableChest} day milestone chest and claim ${chestXP(claimableChest)} XP`}
+                    className="zeno-node-pulse mt-1.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-3 text-xs font-black transition active:scale-95"
+                    style={{ background: 'linear-gradient(135deg,#FFE9A8,#F6C453)', color: '#3B2A05' }}
+                  >
+                    Open chest · +{chestXP(claimableChest)} XP
+                  </button>
+                </div>
+              ) : chestOpen ? (
                 <p className="text-xs font-black" style={{ color: '#F6C453' }}>
                   Every chest opened — legend status
                 </p>
@@ -382,14 +514,15 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
                 <Planet size={42} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-black leading-tight">Breath of Space</p>
+                <p className="text-base font-black leading-tight">{todaysLesson?.title || 'Breath of Space'}</p>
                 <p className="mt-0.5 text-xs font-bold" style={{ color: '#C9C2E0' }}>
-                  World 1 · Lesson 1 of 3 · 3 min · <span style={{ color: '#F6C453' }}>+20 XP</span>
+                  {todaysLesson?.world?.name || 'World 1'} · {todaysLesson?.mins ?? 3} min ·{' '}
+                  <span style={{ color: '#F6C453' }}>+{todaysLesson?.xp ?? 20} XP</span>
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => onOpenGame?.('breathing')}
+                onClick={startTodaysLesson}
                 className="flex h-12 shrink-0 items-center gap-1.5 px-5 text-sm font-extrabold transition active:scale-95"
                 style={CTA}
               >
@@ -448,6 +581,7 @@ export default function JourneyPath({ userData, days = 0, onOpenCheckIn, onOpenG
           onOpenGame={onOpenGame}
           onNavigate={onNavigate}
           onUpdateUser={onUpdateUser}
+          extraNodes={extraNodes}
         />
       )}
     </section>

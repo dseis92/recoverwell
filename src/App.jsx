@@ -23,7 +23,7 @@ const Resources = lazy(() => import('./tabs/Resources'));
 function TabLoader() {
   return (
     <div className="flex items-center justify-center min-h-screen">
-      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
     </div>
   );
 }
@@ -37,12 +37,12 @@ function getDays(sobrietyDate) {
 
 // Sync status dot shown in header area
 function SyncDot({ status }) {
-  const colors = { synced: 'bg-emerald-500', syncing: 'bg-yellow-400 animate-pulse', error: 'bg-red-500', offline: 'bg-gray-500' };
+  const colors = { synced: 'bg-cyan-300', syncing: 'bg-yellow-400 animate-pulse', error: 'bg-red-500', offline: 'bg-gray-500' };
   const labels = { synced: 'Synced', syncing: 'Saving…', error: 'Sync error', offline: 'Offline' };
   return (
-    <div className="fixed top-3 right-3 z-50 flex items-center gap-1.5 bg-gray-900/80 backdrop-blur rounded-full px-2.5 py-1 border border-gray-700/50">
+    <div className="fixed top-3 right-3 z-50 flex items-center gap-1.5 bg-[#2E1E52]/85 backdrop-blur rounded-full px-2.5 py-1 border border-white/15">
       <div className={`w-1.5 h-1.5 rounded-full ${colors[status]}`} />
-      <span className="text-gray-400 text-xs">{labels[status]}</span>
+      <span className="text-[#C9C2E0] text-xs">{labels[status]}</span>
     </div>
   );
 }
@@ -196,7 +196,7 @@ export default function App() {
         const today = now.toDateString();
         const hasLoggedToday = userData.moodLog?.some(e => new Date(e.date).toDateString() === today);
         if (!hasLoggedToday && Notification?.permission === 'granted') {
-          new Notification('RecoverWell', { body: 'Time for your daily check-in. How are you feeling today?', icon: '/icon.svg' });
+          new Notification('RecoverWell', { body: 'Mission check-in time. How is the pull feeling today?', icon: '/icon.svg' });
         }
         setTimeout(() => { notifChecked.current = false; }, 70000);
       }
@@ -318,10 +318,10 @@ export default function App() {
   // ── Loading state ──────────────────────────────────────
   if (session === undefined) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#17102E] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm">Loading RecoverWell…</p>
+          <div className="w-12 h-12 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
+          <p className="text-[#C9C2E0] text-sm">Charting your course……</p>
         </div>
       </div>
     );
@@ -335,10 +335,10 @@ export default function App() {
   // ── Authenticated but no profile → Setup ───────────────
   if (!userData) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#17102E] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm">Loading your profile…</p>
+          <div className="w-12 h-12 border-2 border-pink-300/30 border-t-pink-300 rounded-full animate-spin" />
+          <p className="text-[#C9C2E0] text-sm">Opening your mission log……</p>
         </div>
       </div>
     );
@@ -363,20 +363,20 @@ export default function App() {
       }
     };
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center px-6 py-10">
+      <div className="min-h-screen bg-[#17102E] flex flex-col items-center justify-center px-6 py-10">
         <div className="w-full max-w-md fade-in space-y-4">
-          <h1 className="text-2xl font-bold text-white text-center">RecoverWell is locked</h1>
-          <p className="text-gray-400 text-sm text-center">Enter your 4-digit PIN to continue.</p>
+          <h1 className="text-2xl font-bold text-white text-center">Your ship is docked</h1>
+          <p className="text-gray-400 text-sm text-center">Enter your 4-digit PIN to come back aboard.</p>
           <input
             type="password" inputMode="numeric" maxLength={4} value={pinInput} autoFocus
             onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setPinError(''); }}
             onKeyDown={e => e.key === 'Enter' && tryUnlock()}
             placeholder="PIN" aria-label="App lock PIN"
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-center text-lg tracking-widest"
+            className="w-full bg-white/10 border border-white/20 rounded-full backdrop-blur px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-300 text-center text-lg tracking-widest"
           />
           {pinError && <p className="text-red-400 text-sm text-center" role="alert">{pinError}</p>}
-          <button onClick={tryUnlock} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3.5 rounded-xl transition-all">Unlock</button>
-          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+          <button onClick={tryUnlock} className="w-full bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] font-extrabold py-3.5 rounded-full transition-all">Unlock</button>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-full px-4 py-2.5 font-bold text-sm transition-all w-full">
             Crisis? Call or text 988 — no PIN needed
           </a>
         </div>
@@ -396,14 +396,14 @@ export default function App() {
       case 'tracker':   return <Tracker userData={userData} onUpdateUser={saveUserData} />;
       case 'analytics': return <Analytics userData={userData} onNavigate={navigate} />;
       case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} initialTool={navTarget} onNavigate={navigate} />;
-      case 'community': return <Community userData={userData} onUpdateUser={saveUserData} />;
+      case 'community': return <Community userData={userData} onUpdateUser={saveUserData} onNavigate={navigate} />;
       case 'resources': return <Resources initialSection={navTarget} />;
       default:          return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
     }
   };
 
   return (
-    <div className={`min-h-screen bg-gray-950 text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
+    <div className={`min-h-screen bg-[#17102E] text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
       <div className="w-full max-w-md md:max-w-2xl min-h-screen relative flex flex-col">
         <div className="flex-1 pb-20 tab-content" key={activeTab}>
           <Suspense fallback={<TabLoader />}>
@@ -414,11 +414,11 @@ export default function App() {
       </div>
 
       {installPrompt && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center gap-3">
-          <p className="text-gray-300 text-xs flex-1">Install RecoverWell for offline access and reminders.</p>
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-[#2E1E52]/95 backdrop-blur border border-white/15 rounded-3xl shadow-2xl p-3 flex items-center gap-3">
+          <p className="text-gray-300 text-xs flex-1">Install RecoverWell to keep your mission deck one tap away, even offline.</p>
           <button
             onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0"
+            className="bg-gradient-to-r from-[#F7C8C8] to-[#EE93A8] text-[#3B1530] text-xs font-extrabold px-3 py-2 rounded-full flex-shrink-0"
           >Install</button>
           <button
             onClick={() => { localStorage.setItem('recoverwell_install_dismissed', '1'); setInstallPrompt(null); }}
@@ -445,10 +445,10 @@ export default function App() {
 
       {/* Offline Banner */}
       {!isOnline && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-40 bg-yellow-900/90 backdrop-blur border border-yellow-700/50 rounded-full px-4 py-2 flex items-center gap-2 animate-pulse">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-40 bg-[#3A2766]/95 backdrop-blur border border-[#F5C542]/50 rounded-full px-4 py-2 flex items-center gap-2 animate-pulse">
           <div className="w-2 h-2 rounded-full bg-yellow-400" />
-          <span className="text-yellow-200 text-xs font-medium">
-            {syncQueue.current.length > 0 ? 'Changes will sync when online' : 'You\'re offline'}
+          <span className="text-[#FFE1A8] text-xs font-medium">
+            {syncQueue.current.length > 0 ? 'Mission log will sync when you are back in range' : 'Off-grid mode'}
           </span>
         </div>
       )}

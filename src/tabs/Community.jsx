@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
-import { Heart, MessageCircle, Send, Flame, UserCircle, Clock, Plus, X } from 'lucide-react';
+import { Heart, MessageCircle, Send, LifeBuoy, Clock, Plus, X, Phone } from 'lucide-react';
 import Companion from '../components/zeno/Companion';
+import { AvatarArt, AVATARS, UFO } from '../components/zeno/Art';
+
+// Anonymous crew avatars: deterministic cosmic avatar per author name,
+// or the traveler's own chosen avatar for their posts.
+function avatarFor(post, userData) {
+  if (!post.isSeeded && userData?.zenoAvatar) return userData.zenoAvatar;
+  const seed = [...(post.author || 'traveler')].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return AVATARS[seed % AVATARS.length].id;
+}
 
 const SEED_POSTS = [
   {
@@ -66,16 +75,16 @@ const POST_TAGS = [
   { id: 'support', label: 'Support', color: 'purple' },
   { id: 'inspiration', label: 'Inspiration', color: 'yellow' },
   { id: 'gratitude', label: 'Gratitude', color: 'pink' },
-  { id: 'struggle', label: 'Struggling', color: 'red' },
+  { id: 'struggle', label: 'Need support', color: 'red' },
 ];
 
 const TAG_COLORS = {
-  emerald: 'bg-emerald-500/20 text-emerald-400',
-  blue: 'bg-blue-500/20 text-blue-400',
-  purple: 'bg-purple-500/20 text-purple-400',
-  yellow: 'bg-yellow-500/20 text-yellow-400',
-  pink: 'bg-pink-500/20 text-pink-400',
-  red: 'bg-red-500/20 text-red-400',
+  emerald: 'bg-[#67D7E8]/15 text-[#67D7E8] border border-[#67D7E8]/40',
+  blue: 'bg-[#8FE3B0]/15 text-[#8FE3B0] border border-[#8FE3B0]/40',
+  purple: 'bg-[#B8A9E8]/15 text-[#D6CBF7] border border-[#B8A9E8]/40',
+  yellow: 'bg-[#F6C453]/15 text-[#F6C453] border border-[#F6C453]/40',
+  pink: 'bg-[#F2A9B8]/15 text-[#F7C8C8] border border-[#F2A9B8]/40',
+  red: 'bg-[#F5B26B]/15 text-[#F5B26B] border border-[#F5B26B]/40',
 };
 
 function timeAgo(dateStr) {
@@ -89,7 +98,7 @@ function timeAgo(dateStr) {
   return `${d}d ago`;
 }
 
-export default function Community({ userData, onUpdateUser }) {
+export default function Community({ userData, onUpdateUser, onNavigate }) {
   const [composing, setComposing] = useState(false);
   const [postText, setPostText] = useState('');
   const [postTag, setPostTag] = useState('victory');
@@ -137,57 +146,70 @@ export default function Community({ userData, onUpdateUser }) {
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-black text-white">Companion & crew</h1>
-          <p className="text-gray-400 text-sm">You are not alone in this journey</p>
+        <div className="flex items-center gap-3">
+          <UFO size={72} className="zeno-bob shrink-0" />
+          <div>
+            <h1 className="text-3xl font-black text-white">Companion & crew</h1>
+            <p className="text-[#A79BCB] text-sm font-semibold">Anonymous travelers, same orbit. You are not alone.</p>
+          </div>
         </div>
         <button
           onClick={() => setComposing(true)}
-          className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center hover:bg-emerald-600 transition-all"
+          aria-label="Share a transmission with the crew"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all hover:brightness-110 active:scale-95"
+          style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530', boxShadow: '0 6px 20px rgba(238,147,168,0.4)' }}
         >
-          <Plus className="w-5 h-5 text-white" />
+          <Plus className="w-6 h-6" strokeWidth={3} />
         </button>
       </div>
 
-      <Companion userData={userData} />
+      <Companion userData={userData} onNavigate={onNavigate}
+        onOpenGame={(id) => onNavigate && onNavigate('tools', id || 'games')}
+        onOpenCheckIn={() => onNavigate && onNavigate('home')}
+        onOpenSupport={() => onNavigate && onNavigate('resources', 'crisis')} />
 
       {/* Burning desire button */}
       <button
         onClick={() => setBurningDesire(true)}
-        className="w-full flex items-center gap-3 bg-red-900/40 border border-red-700/50 rounded-xl px-4 py-3 hover:bg-red-900/60 transition-all"
+        aria-expanded={burningDesire}
+        className="w-full min-h-[64px] flex items-center gap-3 rounded-[24px] px-4 py-3 transition-all hover:brightness-110 active:scale-[0.98]"
+        style={{ background: 'linear-gradient(135deg,#F5C542,#F2B33D)', color: '#3A2A0E', boxShadow: '0 8px 26px rgba(245,197,66,0.35)' }}
       >
-        <Flame className="w-5 h-5 text-red-400" />
+        <LifeBuoy className="w-6 h-6 shrink-0" />
         <div className="text-left">
-          <p className="text-red-300 font-semibold text-sm">Burning Desire</p>
-          <p className="text-gray-400 text-xs">I need urgent support right now</p>
+          <p className="font-extrabold text-sm">Signal flare · burning desire</p>
+          <p className="text-xs font-bold opacity-80">I need urgent support right now — no shame, just signal</p>
         </div>
       </button>
 
       {burningDesire && (
-        <div className="bg-red-900/40 border border-red-600/50 rounded-xl p-4 space-y-3">
+        <div className="zeno-card-in bg-[#F6C453]/10 border border-[#F6C453]/40 rounded-[28px] p-4 space-y-3">
           <div className="flex items-start justify-between">
-            <p className="text-red-300 font-semibold">You are not alone.</p>
-            <button onClick={() => setBurningDesire(false)} className="text-gray-500 hover:text-gray-300">
+            <p className="text-[#F6C453] font-extrabold">Signal received. You are not alone.</p>
+            <button onClick={() => setBurningDesire(false)} aria-label="Close support options" className="flex h-11 w-11 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">
-            This community sees you. Take a breath. Here are immediate options:
+          <p className="text-[#E3DEF5] text-sm leading-relaxed">
+            This crew sees you. Take one slow breath — then pick a lifeline:
           </p>
           <div className="space-y-2">
-            <a href="tel:988" className="flex items-center gap-3 bg-red-800/50 rounded-xl p-3">
-              <span className="text-xl">📞</span>
+            <a href="tel:988" className="flex min-h-[60px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 p-3 transition-all hover:bg-white/15">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6C453]/20"><Phone className="w-5 h-5 text-[#F6C453]" /></span>
               <div>
-                <p className="text-white text-sm font-semibold">Call 988 Now</p>
-                <p className="text-gray-400 text-xs">Suicide & Crisis Lifeline — Free, 24/7</p>
+                <p className="text-white text-sm font-extrabold">Call 988 now</p>
+                <p className="text-[#C9C2E0] text-xs font-semibold">Suicide & Crisis Lifeline — free, 24/7</p>
               </div>
             </a>
-            <a href="tel:18004874889" className="flex items-center gap-3 bg-red-800/50 rounded-xl p-3">
-              <span className="text-xl">🆘</span>
+            <a href="tel:18006624357" className="flex min-h-[60px] items-center gap-3 rounded-[24px] bg-white/10 border border-white/15 p-3 transition-all hover:bg-white/15">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#67D7E8]/20"><LifeBuoy className="w-5 h-5 text-[#67D7E8]" /></span>
               <div>
-                <p className="text-white text-sm font-semibold">SAMHSA Helpline</p>
-                <p className="text-gray-400 text-xs">1-800-662-4357 — Free, 24/7</p>
+                <p className="text-white text-sm font-extrabold">SAMHSA Helpline</p>
+                <p className="text-[#C9C2E0] text-xs font-semibold">1-800-662-4357 — free, confidential, 24/7</p>
               </div>
+            </a>
+            <a href="sms:741741?&body=HOME" className="flex min-h-[52px] items-center justify-center rounded-[24px] bg-white/10 border border-white/15 p-3 text-sm font-extrabold text-white transition-all hover:bg-white/15">
+              Or text HOME to 741741
             </a>
           </div>
         </div>
@@ -195,30 +217,31 @@ export default function Community({ userData, onUpdateUser }) {
 
       {/* Compose post */}
       {composing && (
-        <div className="bg-gray-900 rounded-xl border border-gray-700 p-4 space-y-3">
+        <div className="bg-white/[0.08] backdrop-blur rounded-[24px] border border-white/15 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-white font-semibold text-sm">Share with the community</p>
-            <button onClick={() => setComposing(false)} className="text-gray-500 hover:text-gray-300">
+            <p className="text-white font-extrabold text-sm">Send a transmission to the crew</p>
+            <button onClick={() => setComposing(false)} aria-label="Close composer" className="flex h-11 w-11 items-center justify-center rounded-full text-[#C9C2E0] hover:bg-white/10 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
           <textarea
             value={postText}
             onChange={e => setPostText(e.target.value)}
-            placeholder="Share your story, a victory, or offer support..."
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+            placeholder="Share a win, a wobble, or some support for a fellow traveler…" aria-label="Your post"
+            className="w-full bg-white/10 border border-white/15 rounded-[24px] px-3 py-2.5 text-white placeholder-[#9A92B8] text-sm focus:outline-none focus:border-[#67D7E8] resize-none"
             rows={4}
             autoFocus
           />
           <div>
-            <p className="text-gray-400 text-xs mb-2">Tag your post:</p>
+            <p className="text-[#C9C2E0] text-xs font-bold mb-2">Tag your transmission:</p>
             <div className="flex flex-wrap gap-2">
               {POST_TAGS.map(t => (
                 <button
                   key={t.id}
                   onClick={() => setPostTag(t.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                    postTag === t.id ? TAG_COLORS[t.color] : 'bg-gray-800 text-gray-400'
+                  aria-pressed={postTag === t.id}
+                  className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                    postTag === t.id ? TAG_COLORS[t.color] : 'bg-white/10 text-[#C9C2E0]'
                   }`}
                 >
                   {t.label}
@@ -229,11 +252,12 @@ export default function Community({ userData, onUpdateUser }) {
           <button
             onClick={submitPost}
             disabled={!postText.trim()}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-              postText.trim() ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'
+            className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2.5 rounded-[24px] font-extrabold text-sm transition-all active:scale-[0.98] ${
+              postText.trim() ? 'hover:brightness-110' : 'bg-white/10 text-[#C9C2E0] cursor-not-allowed'
             }`}
+            style={postText.trim() ? { background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' } : undefined}
           >
-            <Send className="w-4 h-4" /> Share
+            <Send className="w-4 h-4" /> Send transmission
           </button>
         </div>
       )}
@@ -242,18 +266,21 @@ export default function Community({ userData, onUpdateUser }) {
       <div className="flex gap-2 overflow-x-auto pb-1">
         <button
           onClick={() => setFilterTag(null)}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0 transition-all ${
-            !filterTag ? 'bg-emerald-500 text-white' : 'bg-gray-800 text-gray-400'
+          aria-pressed={!filterTag}
+          className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
+            !filterTag ? 'text-[#12303A]' : 'bg-white/10 text-[#C9C2E0] border border-white/10'
           }`}
+          style={!filterTag ? { background: 'linear-gradient(135deg,#A8E6F2,#67D7E8)' } : undefined}
         >
-          All
+          All crew
         </button>
         {POST_TAGS.map(t => (
           <button
             key={t.id}
             onClick={() => setFilterTag(filterTag === t.id ? null : t.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0 transition-all ${
-              filterTag === t.id ? TAG_COLORS[t.color] : 'bg-gray-800 text-gray-400'
+            aria-pressed={filterTag === t.id}
+            className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold flex-shrink-0 transition-all ${
+              filterTag === t.id ? TAG_COLORS[t.color] : 'bg-white/10 text-[#C9C2E0] border border-white/10'
             }`}
           >
             {t.label}
@@ -262,55 +289,65 @@ export default function Community({ userData, onUpdateUser }) {
       </div>
 
       {/* Posts feed */}
+      <p className="text-[11px] font-bold text-[#A79BCB] px-1">Posts marked SAMPLE are example transmissions to show the crew feed — your own posts appear at the top.</p>
       <div className="space-y-3">
         {filteredPosts.map(post => {
           const tagInfo = POST_TAGS.find(t => t.id === post.tag);
           const liked = likedPosts.has(post.id);
           return (
-            <div key={post.id} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+            <article key={post.id} className="zeno-card-in bg-white/[0.08] backdrop-blur rounded-[28px] border border-white/15 p-4 space-y-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                    {post.avatar}
-                  </div>
+                  <AvatarArt id={avatarFor(post, userData)} size={44} className="shrink-0" />
                   <div>
-                    <p className="text-white text-sm font-semibold">{post.author}</p>
+                    <p className="flex items-center gap-2 text-white text-sm font-extrabold">{post.author}
+                      {post.isSeeded && <span className="rounded-full bg-[#F6C453]/15 border border-[#F6C453]/50 px-2 py-0.5 text-[10px] font-black tracking-wide text-[#F6C453]">SAMPLE</span>}
+                    </p>
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3 h-3 text-gray-500" />
-                      <p className="text-gray-500 text-xs">{post.isSeeded ? post.time : timeAgo(post.time)}</p>
+                      <Clock className="w-3 h-3 text-[#A79BCB]" />
+                      <p className="text-[#A79BCB] text-xs">{post.isSeeded ? post.time : timeAgo(post.time)}</p>
                     </div>
                   </div>
                 </div>
                 {tagInfo && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TAG_COLORS[tagInfo.color]}`}>
+                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${TAG_COLORS[tagInfo.color]}`}>
                     {tagInfo.label}
                   </span>
                 )}
               </div>
 
-              <p className="text-gray-200 text-sm leading-relaxed">{post.content}</p>
+              <p className="text-[#EDE9FB] text-sm font-semibold leading-relaxed">{post.content}</p>
 
               <div className="flex items-center gap-4 pt-1">
                 <button
                   onClick={() => toggleLike(post.id)}
-                  className={`flex items-center gap-1.5 text-sm transition-colors ${liked ? 'text-red-400' : 'text-gray-500 hover:text-red-400'}`}
+                  aria-pressed={liked}
+                  aria-label={`${liked ? 'Remove support from' : 'Send support to'} ${post.author}'s post`}
+                  className={`flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold transition-all active:scale-95 ${liked ? 'bg-[#F2A9B8]/15 text-[#F2A9B8]' : 'text-[#A79BCB] hover:bg-white/10 hover:text-[#F2A9B8]'}`}
                 >
                   <Heart className="w-4 h-4" fill={liked ? 'currentColor' : 'none'} />
                   <span>{post.likes + (liked ? 1 : 0)}</span>
                 </button>
-                <div className="flex items-center gap-1.5 text-sm text-gray-500">
+                <button
+                  onClick={() => { setPostTag('support'); setComposing(true); }}
+                  aria-label={`Reply with support to ${post.author}`}
+                  className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-extrabold text-[#A79BCB] transition-all hover:bg-white/10 hover:text-[#67D7E8] active:scale-95"
+                >
                   <MessageCircle className="w-4 h-4" />
-                  <span>{post.comments}</span>
-                </div>
+                  <span>{post.comments} · Reply</span>
+                </button>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
 
       {filteredPosts.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-sm">No posts yet. Be the first to share!</p>
+        <div className="flex flex-col items-center gap-2 py-10 text-center">
+          <UFO size={92} className="zeno-bob" />
+          <p className="text-[#C9C2E0] text-sm font-semibold">Quiet sector — no transmissions with this tag yet.</p>
+          <button onClick={() => setComposing(true)} className="min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold transition-all hover:brightness-110 active:scale-95"
+            style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}>Send the first one</button>
         </div>
       )}
     </div>

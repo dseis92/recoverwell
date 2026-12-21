@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Phone, MessageCircleHeart, ShieldAlert } from 'lucide-react';
+import { Send, Phone, MessageCircleHeart, ShieldAlert, Play, Pause, ArrowRight } from 'lucide-react';
+import { checkInStreak } from '../../lib/zeno';
 import { RobotCompanion } from './Art';
 
 // Nova — a rule-based ship companion. Warm, plain-spoken, never clinical,
@@ -17,7 +18,46 @@ const QUICK_REPLIES = [
   { id: 'talk', label: 'Talk it through' },
   { id: 'vent', label: 'Just vent' },
   { id: 'distract', label: 'I need a distraction' },
+  { id: 'checkin', label: 'Check in with me' },
+  { id: 'game', label: 'Play a quick game' },
 ];
+
+/* Route intents Nova can attach to a reply as a tappable next step.
+   kind: 'game' (game id) | 'tab' (tab + target) | 'checkin' | 'support' */
+const ROUTES = {
+  cravingTools: { label: 'Open craving tools', kind: 'tab', tab: 'tools', target: 'craving' },
+  bubbles: { label: 'Play Pop the Pull (1 min)', kind: 'game', game: 'bubbles' },
+  breathing: { label: 'Breathe with the planet', kind: 'game', game: 'breathing' },
+  grounding: { label: '5-4-3-2-1 landing', kind: 'game', game: 'grounding' },
+  starcatch: { label: 'Play Star Catch (1 min)', kind: 'game', game: 'starcatch' },
+  focusdot: { label: 'Focus Dot body scan', kind: 'game', game: 'focusdot' },
+  squish: { label: 'Squish the blob', kind: 'game', game: 'squish' },
+  checkin: { label: 'Do a 15-second check-in', kind: 'checkin' },
+  support: { label: 'Open the support station', kind: 'support' },
+  meetings: { label: 'Find a meeting', kind: 'tab', tab: 'resources', target: 'meetings' },
+  relapsePlan: { label: 'Open my relapse plan', kind: 'tab', tab: 'tools', target: 'relapse' },
+  journal: { label: 'Open the journal', kind: 'tab', tab: 'tools', target: 'journal' },
+  groundingTools: { label: 'Open grounding tools', kind: 'tab', tab: 'tools', target: 'grounding' },
+};
+
+function routeFor(text) {
+  if (/\b(check ?in|how am i doing|log (it|this)|track)\b/.test(text)) return ROUTES.checkin;
+  if (/\b(star catch|catch stars)\b/.test(text)) return ROUTES.starcatch;
+  if (/\b(squish|blob|fidget)\b/.test(text)) return ROUTES.squish;
+  if (/\b(memory match|constellation|sort the cargo)\b/.test(text)) return ROUTES.bubbles;
+  if (/\b(game|play|mission|bubbles?|pop)\b/.test(text)) return ROUTES.bubbles;
+  if (/\b(breath\w*|panic|anxious|anxiety|racing heart)\b/.test(text)) return ROUTES.breathing;
+  if (/\b(ground\w*|senses|5-4-3|present|dissociat\w*)\b/.test(text)) return ROUTES.grounding;
+  if (/\b(sleep|insomnia|awake|wind down|body scan)\b/.test(text)) return ROUTES.focusdot;
+  if (/\b(craving|crave|urge|want to use|tempted|jonesing)\b/.test(text)) return ROUTES.cravingTools;
+  if (/\b(meeting|aa|na|group)\b/.test(text)) return ROUTES.meetings;
+  if (/\b(plan|relapse plan|safety plan|warning signs)\b/.test(text)) return ROUTES.relapsePlan;
+  if (/\b(journal|write it down|diary)\b/.test(text)) return ROUTES.journal;
+  if (/\b(sponsor|support|call someone|help me|lonely|alone)\b/.test(text)) return ROUTES.support;
+  if (/\b(bored|boredom|nothing to do|distract\w*)\b/.test(text)) return ROUTES.starcatch;
+  if (/\b(angry|mad|frustrated|pissed|stressed|overwhelmed)\b/.test(text)) return ROUTES.squish;
+  return null;
+}
 
 const CRISIS = /\b(suicide|suicidal|kill myself|hurt myself|harm myself|end my life|want to die|better off dead)\b/i;
 
@@ -126,6 +166,7 @@ function novaReply(raw, mode, userData, counters) {
 const QUICK_OPENERS = {
   trigger: {
     user: 'Analyze a trigger',
+    action: ROUTES.checkin,
     nova: 'Let\'s chart it. What set it off — a person, a place, a feeling, or a time of day? And what did the pull feel like when it showed up?',
   },
   talk: {
@@ -139,8 +180,102 @@ const QUICK_OPENERS = {
   distract: {
     user: 'I need a distraction',
     nova: 'Distraction incoming. The mission deck has bubble-popping and a breathing planet, both good for loud moments. Or stay here: name five things you can see, then tell me the weirdest one.',
+    action: ROUTES.starcatch,
+  },
+  checkin: {
+    user: 'Check in with me',
+    nova: 'Love that. Fifteen seconds: how strong is the pull right now, honestly? The check-in scanner will log it and point you at the right tool for that altitude.',
+    action: ROUTES.checkin,
+  },
+  game: {
+    user: 'Play a quick game',
+    nova: 'Mission deck it is. Bubble-popping is my pick for loud moments — busy hands, quieter head, done in about a minute.',
+    action: ROUTES.bubbles,
   },
 };
+
+
+/* Simulated voice-note bubble: play/pause with animated waveform.
+   No audio is generated — it is a visual "listen along" affordance;
+   the message text stays fully readable beside it. */
+function VoiceBubble({ text }) {
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const duration = Math.max(4, Math.min(24, Math.round(text.length / 14)));
+  const bars = [0.45, 0.8, 0.55, 1, 0.65, 0.9, 0.5, 0.75, 1, 0.6, 0.85, 0.45, 0.7, 0.95, 0.55, 0.8, 0.5, 0.65];
+
+  useEffect(() => {
+    if (!playing) return undefined;
+    const t = setInterval(() => {
+      setProgress((p) => {
+        const next = p + 0.25;
+        if (next >= duration) { setPlaying(false); return duration; }
+        return next;
+      });
+    }, 250);
+    return () => clearInterval(t);
+  }, [playing, duration]);
+
+  const toggle = () => {
+    if (!playing && progress >= duration) setProgress(0);
+    setPlaying((p) => !p);
+  };
+  const pct = Math.min(100, (progress / duration) * 100);
+
+  return (
+    <span
+      className="mt-2 flex items-center gap-2.5 rounded-2xl px-3 py-2"
+      style={{ background: 'rgba(103,215,232,0.12)', border: '1px solid rgba(103,215,232,0.35)' }}
+    >
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? 'Pause Nova voice note (simulated)' : 'Play Nova voice note (simulated)'}
+        aria-pressed={playing}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-95"
+        style={{ background: '#67D7E8', color: '#12303A' }}
+      >
+        {playing ? <Pause size={18} /> : <Play size={18} />}
+      </button>
+      <span className="flex h-8 flex-1 items-center gap-[3px]" aria-hidden="true">
+        {bars.map((h, i) => (
+          <span
+            key={i}
+            className={playing ? 'zeno-wave-bar inline-block w-[3px] rounded-full' : 'inline-block w-[3px] rounded-full'}
+            style={{
+              height: `${Math.round(h * 26)}px`,
+              background: (i / bars.length) * 100 <= pct ? '#67D7E8' : 'rgba(255,255,255,0.35)',
+              animationDelay: `${i * 0.07}s`,
+              transformOrigin: 'center',
+            }}
+          />
+        ))}
+      </span>
+      <span className="shrink-0 text-[11px] font-extrabold tabular-nums" style={{ color: '#A8E9F2' }}>
+        {playing || progress > 0 ? `${Math.floor(progress)}s / ` : ''}{duration}s
+      </span>
+    </span>
+  );
+}
+
+function dailyGreeting(userData) {
+  const name = userData?.name?.trim();
+  const hour = new Date().getHours();
+  const hello = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const checkIns = Array.isArray(userData?.zenoCheckIns) ? userData.zenoCheckIns : [];
+  const streak = checkInStreak(checkIns);
+  const checkedToday = checkIns.some((c) => new Date(c?.date).toDateString() === new Date().toDateString());
+  const days = userData?.sobrietyDate
+    ? Math.floor(Math.max(0, Date.now() - new Date(userData.sobrietyDate).getTime()) / 86400000)
+    : null;
+  const bits = [`${hello}${name ? `, ${name}` : ''} — Nova here, your ship companion.`];
+  if (days !== null && days > 0) bits.push(`Day ${days} in orbit, and I am glad you are on this crew.`);
+  if (streak >= 2) bits.push(`That is a ${streak}-day check-in streak — steady flying.`);
+  else if (checkedToday) bits.push('You already checked in today — nice signal-keeping.');
+  else bits.push('No check-in logged yet today; fifteen seconds keeps the map honest.');
+  bits.push('Rough sky or calm one, talk to me — a craving, a trigger, a win, or nothing in particular. What is on your mind?');
+  return bits.join(' ');
+}
 
 function CrisisCard() {
   return (
@@ -184,12 +319,24 @@ function CrisisCard() {
   );
 }
 
-export default function Companion({ userData }) {
+export default function Companion({ userData, onNavigate, onOpenGame, onOpenCheckIn, onOpenSupport, onAction }) {
+  const runAction = (action) => {
+    if (!action) return;
+    if (onAction) { onAction(action); return; }
+    if (action.kind === 'game') onOpenGame?.(action.game);
+    else if (action.kind === 'checkin') onOpenCheckIn?.();
+    else if (action.kind === 'support') onOpenSupport?.();
+    else if (action.kind === 'tab') onNavigate?.(action.tab, action.target);
+  };
+  const canRun = (action) => Boolean(
+    action && (onAction
+      || (action.kind === 'game' && onOpenGame)
+      || (action.kind === 'checkin' && onOpenCheckIn)
+      || (action.kind === 'support' && onOpenSupport)
+      || (action.kind === 'tab' && onNavigate))
+  );
   const [messages, setMessages] = useState([
-    {
-      from: 'nova',
-      text: 'Hey, I am Nova, your ship companion. Rough sky or calm one, you can talk to me — about a craving, a trigger, a win, or nothing in particular. What is on your mind?',
-    },
+    { from: 'nova', text: dailyGreeting(userData) },
   ]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
@@ -208,7 +355,7 @@ export default function Companion({ userData }) {
     setTyping(true);
     const t = setTimeout(() => {
       setTyping(false);
-      setMessages((prev) => [...prev, reply.crisis ? { from: 'crisis' } : { from: 'nova', text: reply.text }]);
+      setMessages((prev) => [...prev, reply.crisis ? { from: 'crisis' } : { from: 'nova', text: reply.text, action: reply.action || null }]);
     }, delay);
     timers.current.push(t);
   };
@@ -219,6 +366,7 @@ export default function Companion({ userData }) {
     setMessages((prev) => [...prev, { from: 'user', text }]);
     setInput('');
     const reply = novaReply(text, nextMode, userData, counters);
+    if (!reply.crisis && !reply.action) reply.action = routeFor(text.toLowerCase());
     queueNova(reply, reply.crisis ? 250 : 950);
   };
 
@@ -226,7 +374,7 @@ export default function Companion({ userData }) {
     setMode(id);
     const opener = QUICK_OPENERS[id];
     setMessages((prev) => [...prev, { from: 'user', text: opener.user }]);
-    queueNova({ text: opener.nova });
+    queueNova({ text: opener.nova, action: opener.action || null });
   };
 
   return (
@@ -280,7 +428,18 @@ export default function Companion({ userData }) {
                       borderRadius: '22px 22px 22px 6px',
                     }}
               >
-                {m.text}
+                <span className="block">{m.text}</span>
+                {!mine && <VoiceBubble text={m.text} />}
+                {!mine && canRun(m.action) && (
+                  <button
+                    type="button"
+                    onClick={() => runAction(m.action)}
+                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-black transition active:scale-[0.98]"
+                    style={{ background: 'linear-gradient(135deg,#F7C8C8,#EE93A8)', color: '#3B1530' }}
+                  >
+                    {m.action.label} <ArrowRight size={16} />
+                  </button>
+                )}
               </p>
             </div>
           );
@@ -295,7 +454,7 @@ export default function Companion({ userData }) {
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className="zeno-breathe inline-block h-2 w-2 rounded-full"
+                  className="zeno-typing-dot inline-block h-2 w-2 rounded-full"
                   style={{ background: '#67D7E8', animationDelay: `${i * 0.18}s` }}
                 />
               ))}
@@ -310,7 +469,7 @@ export default function Companion({ userData }) {
             key={q.id}
             type="button"
             onClick={() => quickReply(q.id)}
-            className="rounded-full px-3.5 py-2 text-[13px] font-extrabold transition active:scale-95"
+            className="min-h-[44px] rounded-full px-3.5 py-2 text-[13px] font-extrabold transition active:scale-95"
             style={mode === q.id
               ? { background: 'rgba(103,215,232,0.22)', border: '1px solid #67D7E8', color: '#FFFFFF' }
               : { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.16)', color: '#C9C2E0' }}
