@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Phone, MapPin, Calendar, BookOpen, Search, ChevronRight, ArrowLeft, ExternalLink } from 'lucide-react';
 
 // ─── Crisis Hotlines (always visible) ──────────────────────────────────────────
@@ -10,91 +10,28 @@ const HOTLINES = [
   { name: 'NA Meeting Hotline', number: '1-818-773-9999', desc: 'Narcotics Anonymous helpline', emoji: '🌿' },
 ];
 
-// ─── Treatment Providers (mock directory, SoberWorx-inspired) ──────────────────
-const PROVIDERS = [
-  { id: 1, name: 'Sunrise Recovery Center', type: 'Rehab Facility', location: 'New York, NY', specialty: 'Opioids, Alcohol', rating: 4.8, phone: '555-0101', accepts: 'Most insurance' },
-  { id: 2, name: 'Dr. Lisa Chen, LCSW', type: 'Therapist', location: 'Los Angeles, CA', specialty: 'Dual diagnosis, CBT', rating: 4.9, phone: '555-0102', accepts: 'Sliding scale' },
-  { id: 3, name: 'Clean Slate Counseling', type: 'Substance Abuse Counselor', location: 'Chicago, IL', specialty: 'Stimulants, Cannabis', rating: 4.7, phone: '555-0103', accepts: 'Medicaid, Medicare' },
-  { id: 4, name: 'New Horizons Sober Living', type: 'Sober Living Home', location: 'Austin, TX', specialty: 'All substances', rating: 4.6, phone: '555-0104', accepts: 'Private pay' },
-  { id: 5, name: 'Harbor Light Treatment', type: 'Rehab Facility', location: 'Seattle, WA', specialty: 'Alcohol, Benzodiazepines', rating: 4.8, phone: '555-0105', accepts: 'Most insurance' },
-  { id: 6, name: 'Dr. Marcus Webb, MD', type: 'Addiction Psychiatrist', location: 'Boston, MA', specialty: 'MAT, Dual diagnosis', rating: 4.9, phone: '555-0106', accepts: 'Most insurance' },
-  { id: 7, name: 'Serenity Counseling Services', type: 'Substance Abuse Counselor', location: 'Phoenix, AZ', specialty: 'Opioids, Meth', rating: 4.5, phone: '555-0107', accepts: 'Sliding scale' },
-  { id: 8, name: 'The Recovery House', type: 'Sober Living Home', location: 'Denver, CO', specialty: 'All substances', rating: 4.7, phone: '555-0108', accepts: 'Private pay' },
-];
-
-const PROVIDER_TYPES = ['All', 'Rehab Facility', 'Therapist', 'Substance Abuse Counselor', 'Sober Living Home', 'Addiction Psychiatrist'];
-
+// ─── Treatment Finder (real SAMHSA locator, no sample directory) ──────────────
 function TreatmentFinder() {
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All');
-
-  const filtered = PROVIDERS.filter(p => {
-    const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.location.toLowerCase().includes(search.toLowerCase()) || p.specialty.toLowerCase().includes(search.toLowerCase());
-    const matchType = typeFilter === 'All' || p.type === typeFilter;
-    return matchSearch && matchType;
-  });
-
   return (
     <div className="space-y-4">
       <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
-        <p className="text-blue-300 text-xs">This is a sample directory. For your area, visit SAMHSA's treatment locator at findtreatment.gov or call 1-800-662-4357.</p>
+        <p className="text-blue-300 text-xs">Find real treatment near you through SAMHSA's official treatment locator, or call their free, confidential 24/7 helpline for referrals.</p>
       </div>
-
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-        <input
-          type="text"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search by name, location, or specialty..."
-          className="w-full bg-gray-900 border border-gray-700 rounded-xl pl-9 pr-4 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-blue-500"
-        />
-      </div>
-
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {PROVIDER_TYPES.map(t => (
-          <button
-            key={t}
-            onClick={() => setTypeFilter(t)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0 transition-all ${
-              typeFilter === t ? 'bg-blue-500 text-white' : 'bg-gray-800 text-gray-400'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-3">
-        {filtered.map(p => (
-          <div key={p.id} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-white font-semibold text-sm">{p.name}</p>
-              <span className="text-yellow-400 text-xs flex-shrink-0">★ {p.rating}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full text-xs">{p.type}</span>
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-gray-400 text-xs">
-                <MapPin className="w-3 h-3" />
-                {p.location}
-              </div>
-              <p className="text-gray-400 text-xs">Specialty: {p.specialty}</p>
-              <p className="text-gray-400 text-xs">Insurance: {p.accepts}</p>
-            </div>
-            <a
-              href={`tel:${p.phone}`}
-              className="flex items-center gap-2 mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold w-full justify-center transition-all"
-            >
-              <Phone className="w-3.5 h-3.5" /> Call {p.phone}
-            </a>
-          </div>
-        ))}
-        {filtered.length === 0 && (
-          <p className="text-gray-500 text-sm text-center py-8">No providers match your search.</p>
-        )}
-      </div>
+      <a
+        href="https://findtreatment.gov"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl text-sm font-semibold w-full justify-center transition-all"
+      >
+        <ExternalLink className="w-4 h-4" /> Search SAMHSA Treatment Locator
+      </a>
+      <a
+        href="tel:18006624357"
+        className="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white px-4 py-3 rounded-xl text-sm font-semibold w-full justify-center transition-all"
+      >
+        <Phone className="w-4 h-4" /> Call SAMHSA: 1-800-662-4357
+      </a>
+      <p className="text-gray-500 text-xs text-center">Free, confidential, 24/7 — in English and Spanish.</p>
     </div>
   );
 }
@@ -134,6 +71,14 @@ function MeetingFinder() {
             </div>
             <p className="text-gray-300 text-xs leading-relaxed">{m.desc}</p>
             <p className="text-gray-400 text-xs">📅 {m.schedule}</p>
+            <a
+              href={m.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-gray-900/60 hover:bg-gray-900 text-white rounded-lg px-4 py-2 text-xs font-semibold w-full transition-all"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> Find {m.type} meetings
+            </a>
           </div>
         );
       })}
@@ -203,7 +148,7 @@ function RecoveryArticles() {
           <div className="text-4xl">{selected.emoji}</div>
           <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs">{selected.category}</span>
           <h2 className="text-xl font-bold text-white">{selected.title}</h2>
-          <p className="text-gray-400 text-xs">{selected.readTime}</p>
+          <p className="text-gray-400 text-xs">{Math.max(1, Math.round(selected.content.split(/\s+/).length / 200))} min read · RecoverWell original summary — not medical advice. Sources: SAMHSA (samhsa.gov), NIDA (nida.nih.gov).</p>
           {selected.content.split('\n\n').map((para, i) => (
             <p key={i} className="text-gray-200 text-sm leading-relaxed">{para}</p>
           ))}
@@ -225,13 +170,13 @@ function RecoveryArticles() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs text-emerald-400 font-medium">{article.category}</span>
-                <span className="text-gray-600 text-xs">•</span>
-                <span className="text-gray-500 text-xs">{article.readTime}</span>
+                <span className="text-gray-400 text-xs">•</span>
+                <span className="text-gray-500 text-xs">{Math.max(1, Math.round(article.content.split(/\s+/).length / 200))} min read</span>
               </div>
               <p className="text-white font-semibold text-sm mb-1">{article.title}</p>
               <p className="text-gray-400 text-xs leading-snug line-clamp-2">{article.preview}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-600 flex-shrink-0 mt-1" />
+            <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0 mt-1" />
           </div>
         </button>
       ))}
@@ -306,7 +251,7 @@ function TwelveStepResources() {
 
       {view === 'bigbook' && (
         <div className="space-y-3">
-          <p className="text-gray-400 text-xs">Excerpts from Alcoholics Anonymous (The Big Book)</p>
+          <p className="text-gray-400 text-xs">Excerpts from <em>Alcoholics Anonymous</em> (The Big Book), © Alcoholics Anonymous World Services, Inc. Reproduced for personal recovery use; AA is not affiliated with RecoverWell.</p>
           {BIG_BOOK_EXCERPTS.map((e, i) => (
             <div key={i} className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
               <p className="text-emerald-400 text-xs font-semibold">{e.title}</p>
@@ -361,8 +306,9 @@ const SECTIONS = [
   { id: 'twelve', label: '12 Steps', emoji: '⭐', color: 'yellow' },
 ];
 
-export default function Resources() {
-  const [activeSection, setActiveSection] = useState('crisis');
+export default function Resources({ initialSection }) {
+  const [activeSection, setActiveSection] = useState(initialSection || 'crisis');
+  useEffect(() => { if (initialSection) setActiveSection(initialSection); }, [initialSection]);
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
@@ -402,9 +348,12 @@ export default function Resources() {
                 </div>
               </div>
               {h.isText ? (
-                <div className="bg-gray-800 rounded-xl px-4 py-2.5 text-center">
-                  <p className="text-white font-bold text-sm">{h.number}</p>
-                </div>
+                <a
+                  href="sms:741741?&body=HOME"
+                  className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full"
+                >
+                  {h.number}
+                </a>
               ) : (
                 <a
                   href={`tel:${h.number.replace(/\D/g, '')}`}

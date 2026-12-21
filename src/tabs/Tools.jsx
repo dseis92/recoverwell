@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Zap, Brain, BarChart2, Wind, Shield, ArrowLeft, ChevronRight, Check, RefreshCw, Heart } from 'lucide-react';
 import Affirmations from '../components/Affirmations';
 import PhotoDiary from '../components/PhotoDiary';
@@ -130,9 +130,24 @@ const CRAVING_TOOLS = {
   },
 };
 
-function CravingManager({ onBack }) {
+function CravingManager({ onBack, userData, onUpdateUser }) {
   const [trigger, setTrigger] = useState(null);
   const [step, setStep] = useState(0);
+  const [intensity, setIntensity] = useState(5);
+  const [logged, setLogged] = useState(false);
+
+  const logCraving = (outcome) => {
+    if (!onUpdateUser || logged) return;
+    const cravingLog = [...(userData?.cravingLog || []), {
+      date: new Date().toISOString(),
+      trigger,
+      intensity,
+      action: CRAVING_TOOLS[trigger]?.title || 'Craving Manager',
+      outcome,
+    }];
+    onUpdateUser({ cravingLog });
+    setLogged(true);
+  };
 
   const tool = trigger ? CRAVING_TOOLS[trigger] : null;
 
@@ -146,7 +161,7 @@ function CravingManager({ onBack }) {
         {CRAVING_TRIGGERS.map(t => (
           <button
             key={t.id}
-            onClick={() => setTrigger(t.id)}
+            onClick={() => { setTrigger(t.id); setStep(0); setLogged(false); }}
             className="w-full flex items-center gap-3 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-700/50 transition-all text-left"
           >
             <span className="text-2xl">{t.emoji}</span>
@@ -163,6 +178,10 @@ function CravingManager({ onBack }) {
       <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-4">
         <p className="text-red-300 text-sm font-semibold">{tool.title}</p>
         <p className="text-gray-400 text-xs mt-0.5">Step {step + 1} of {tool.steps.length}</p>
+        <label className="flex items-center gap-3 text-xs text-gray-400 mt-3">
+          <span className="w-28 flex-shrink-0">Intensity: {intensity}/10</span>
+          <input type="range" min="1" max="10" value={intensity} onChange={e => setIntensity(Number(e.target.value))} aria-label="Craving intensity" className="flex-1 accent-red-500" />
+        </label>
       </div>
 
       <div className="bg-gray-900 rounded-xl border border-gray-700 p-5">
@@ -192,13 +211,21 @@ function CravingManager({ onBack }) {
           </button>
         ) : (
           <button
-            onClick={() => { setTrigger(null); setStep(0); }}
+            onClick={() => { logCraving('rode-it-out'); setTrigger(null); setStep(0); }}
             className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
           >
             <Check className="w-4 h-4" /> I Made It Through
           </button>
         )}
       </div>
+      {step === tool.steps.length - 1 && (
+        <button
+          onClick={() => { logCraving('used'); setTrigger(null); setStep(0); }}
+          className="w-full text-gray-500 hover:text-gray-300 text-xs transition-colors"
+        >
+          I used — log it honestly (no judgment)
+        </button>
+      )}
     </div>
   );
 }
@@ -249,6 +276,7 @@ function CBTExercises({ onBack }) {
   const [selected, setSelected] = useState(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [error, setError] = useState('');
 
   if (!selected) {
     return (
@@ -257,7 +285,7 @@ function CBTExercises({ onBack }) {
         {CBT_EXERCISES.map(ex => (
           <button
             key={ex.id}
-            onClick={() => { setSelected(ex); setStep(0); setAnswers({}); }}
+            onClick={() => { setSelected(ex); setStep(0); setAnswers({}); setError(''); }}
             className="w-full flex items-center gap-4 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-blue-700/50 transition-all text-left"
           >
             <span className="text-3xl">{ex.emoji}</span>
@@ -310,13 +338,14 @@ function CBTExercises({ onBack }) {
         <p className="text-white font-medium text-sm">{currentStep.prompt}</p>
         <textarea
           value={answers[step] || ''}
-          onChange={e => setAnswers(a => ({ ...a, [step]: e.target.value }))}
+          onChange={e => { setAnswers(a => ({ ...a, [step]: e.target.value })); setError(''); }}
           placeholder={currentStep.placeholder}
-          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 text-sm resize-none"
+          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 text-sm resize-none"
           rows={4}
         />
       </div>
 
+      {error && <p className="text-red-400 text-xs" role="alert">{error}</p>}
       <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
         <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${((step + 1) / selected.steps.length) * 100}%` }} />
       </div>
@@ -326,7 +355,11 @@ function CBTExercises({ onBack }) {
           Back
         </button>
         <button
-          onClick={() => setStep(s => s + 1)}
+          onClick={() => {
+            if (!(answers[step] || '').trim()) { setError('Write a few words for this step before continuing.'); return; }
+            setError('');
+            setStep(s => s + 1);
+          }}
           className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-semibold"
         >
           {step === selected.steps.length - 1 ? 'Finish' : 'Next'}
@@ -358,7 +391,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.pros_use}
             onChange={e => setCba(c => ({ ...c, pros_use: e.target.value }))}
             placeholder="e.g. Feel relaxed, escape pain..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -368,7 +401,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_use}
             onChange={e => setCba(c => ({ ...c, cons_use: e.target.value }))}
             placeholder="e.g. Health damage, cost money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -378,7 +411,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.pros_quit}
             onChange={e => setCba(c => ({ ...c, pros_quit: e.target.value }))}
             placeholder="e.g. Better health, save money..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -388,7 +421,7 @@ function CostBenefitAnalysis({ userData, onUpdateUser, onBack }) {
             value={cba.cons_quit}
             onChange={e => setCba(c => ({ ...c, cons_quit: e.target.value }))}
             placeholder="e.g. Miss the ritual, withdrawal..."
-            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-600 text-xs focus:outline-none resize-none"
+            className="w-full bg-gray-800/50 rounded-lg px-2 py-2 text-white placeholder-gray-500 text-xs focus:outline-none resize-none"
             rows={5}
           />
         </div>
@@ -564,7 +597,7 @@ function RelapsePreventionPlan({ userData, onUpdateUser, onBack }) {
             value={plan[key]}
             onChange={e => setPlan(p => ({ ...p, [key]: e.target.value }))}
             placeholder={placeholder}
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
             rows={4}
           />
         </div>
@@ -596,15 +629,16 @@ const CARD_COLORS = {
   amber: 'border-amber-700/40 hover:border-amber-600/60',
 };
 
-export default function Tools({ userData, onUpdateUser }) {
-  const [activeTool, setActiveTool] = useState(null);
+export default function Tools({ userData, onUpdateUser, initialTool }) {
+  const [activeTool, setActiveTool] = useState(initialTool || null);
+  useEffect(() => { if (initialTool) setActiveTool(initialTool); }, [initialTool]);
 
   if (activeTool) {
     if (activeTool === 'affirmations') {
-      return <Affirmations userData={userData} onUpdateUser={onUpdateUser} />;
+      return <Affirmations userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />;
     }
     if (activeTool === 'photodiary') {
-      return <PhotoDiary userData={userData} onUpdateUser={onUpdateUser} />;
+      return <PhotoDiary userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />;
     }
 
     return (
@@ -618,7 +652,7 @@ export default function Tools({ userData, onUpdateUser }) {
         <h2 className="text-xl font-bold text-white mb-4">
           {TOOL_CARDS.find(t => t.id === activeTool)?.title}
         </h2>
-        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} />}
+        {activeTool === 'craving' && <CravingManager onBack={() => setActiveTool(null)} userData={userData} onUpdateUser={onUpdateUser} />}
         {activeTool === 'cbt' && <CBTExercises onBack={() => setActiveTool(null)} />}
         {activeTool === 'cba' && <CostBenefitAnalysis userData={userData} onUpdateUser={onUpdateUser} onBack={() => setActiveTool(null)} />}
         {activeTool === 'grounding' && <GroundingTools onBack={() => setActiveTool(null)} />}

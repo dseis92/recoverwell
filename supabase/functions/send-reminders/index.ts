@@ -38,32 +38,37 @@ Deno.serve(async (_req) => {
       return new Response(JSON.stringify({ sent: 0, time: currentUTCTime, checked: 0 }), { status: 200 });
     }
 
-    // Filter profiles whose local reminder time matches current UTC time
-    const matchingProfiles = profiles.filter((p: any) => {
+    // Reminder types: check-in (default), meeting, milestone.
+    // Times are the user's LOCAL times; compare against now in their timezone.
+    const MILESTONE_DAYS = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1825];
+    const payloadFor = (p: any): string | null => {
       const data = p.data;
-      const reminderTime = data.reminderTime; // User's local time HH:MM
-      const timezone = data.timezone || 'UTC'; // User's timezone
-
+      const timezone = data.timezone || 'UTC';
+      const types = data.reminderTypes || { checkin: true };
+      let localTime: string;
       try {
-        // Create a date in the user's timezone at their reminder time
-        const userDate = new Date();
-        const [hours, minutes] = reminderTime.split(':').map(Number);
-
-        // Format current time in user's timezone
-        const userLocalTime = new Intl.DateTimeFormat('en-US', {
-          timeZone: timezone,
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
+        localTime = new Intl.DateTimeFormat('en-GB', {
+          timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false,
         }).format(now);
-
-        // Compare user's current local time with their reminder time
-        return userLocalTime === reminderTime;
       } catch {
-        // If timezone conversion fails, fall back to UTC comparison
-        return reminderTime === currentUTCTime;
+        localTime = currentUTCTime;
       }
-    });
+      if (types.meeting && data.meetingReminderTime && localTime === data.meetingReminderTime) {
+        return JSON.stringify({ title: 'RecoverWell', body: 'Meeting reminder — connection is the opposite of addiction.' });
+      }
+      if (localTime !== data.reminderTime) return null;
+      if (types.milestone && data.sobrietyDate) {
+        const days = Math.floor((now.getTime() - new Date(data.sobrietyDate).getTime()) / 86400000);
+        if (MILESTONE_DAYS.includes(days)) {
+          return JSON.stringify({ title: 'RecoverWell', body: `Milestone day: ${days} day${days === 1 ? '' : 's'} sober. Keep going!` });
+        }
+      }
+      if (types.checkin === false) return null;
+      return JSON.stringify({ title: 'RecoverWell', body: 'Time for your daily check-in. How are you feeling today?' });
+    };
+    const matchingProfiles = profiles
+      .map((p: any) => ({ ...p, payload: payloadFor(p) }))
+      .filter((p: any) => p.payload);
 
     if (matchingProfiles.length === 0) {
       return new Response(
@@ -82,17 +87,14 @@ Deno.serve(async (_req) => {
 
     if (subsError) throw subsError;
 
-    const payload = JSON.stringify({
-      title: 'RecoverWell',
-      body: "Time for your daily check-in. How are you feeling today?",
-    });
+    const payloadByUser = new Map(matchingProfiles.map((p: any) => [p.id, p.payload]));
 
     let sent = 0;
     const errors: string[] = [];
 
     for (const sub of subs ?? []) {
       try {
-        await webpush.sendNotification(sub.subscription, payload);
+        await webpush.sendNotification(sub.subscription, payloadByUser.get(sub.user_id));
         sent++;
       } catch (err: any) {
         // 410 Gone = subscription expired — clean it up

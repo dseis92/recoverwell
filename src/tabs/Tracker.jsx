@@ -62,13 +62,34 @@ function formatJournalDate(isoStr) {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
+const JOURNAL_PROMPTS = [
+  'What are you grateful for today?',
+  'What was the hardest moment today, and how did you get through it?',
+  'What is one thing your sober self can do that your using self could not?',
+  'Who supported you recently? Have you thanked them?',
+  'What trigger showed up today, and what did you do instead?',
+  'What are you proud of this week, however small?',
+  'What does tomorrow need from you to stay on track?',
+  'Write a short note to yourself for a hard day.',
+  'What has recovery given back to you so far?',
+  'What feeling are you avoiding, and what is it trying to tell you?',
+  'What healthy habit is starting to stick?',
+  'Describe a moment today when you felt present.',
+  'What boundary do you need to set or keep?',
+  'What would you say to someone on day one?',
+];
+
 export default function Tracker({ userData, onUpdateUser }) {
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [activeSection, setActiveSection] = useState('timer');
   const [newHabit, setNewHabit] = useState('');
   const [addingHabit, setAddingHabit] = useState(false);
+  const [habitError, setHabitError] = useState('');
   const [journalText, setJournalText] = useState('');
   const [expandedEntry, setExpandedEntry] = useState(null);
+  const [showRelapse, setShowRelapse] = useState(false);
+  const [relapseDate, setRelapseDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [relapseLearned, setRelapseLearned] = useState('');
 
   useEffect(() => {
     const id = setInterval(() => setElapsed(getElapsed(userData.sobrietyDate)), 1000);
@@ -78,11 +99,13 @@ export default function Tracker({ userData, onUpdateUser }) {
   // Pre-fill today's journal entry if it exists
   useEffect(() => {
     const today = new Date().toDateString();
+  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
     const entry = (userData.journalEntries || []).find(e => new Date(e.date).toDateString() === today);
     if (entry) setJournalText(entry.text);
   }, []);
 
   const today = new Date().toDateString();
+  const journalPrompt = JOURNAL_PROMPTS[Math.floor(Date.now() / 86400000) % JOURNAL_PROMPTS.length];
   const moneySaved = elapsed.days * parseFloat(userData.dailyCost || 0);
 
   const isHabitDoneToday = id => (userData.habitLog?.[today] || []).includes(id);
@@ -97,7 +120,8 @@ export default function Tracker({ userData, onUpdateUser }) {
   };
 
   const addHabit = () => {
-    if (!newHabit.trim()) return;
+    if (!newHabit.trim()) { setHabitError('Give your habit a name first.'); return; }
+    setHabitError('');
     const habits = [...(userData.habits || [])];
     habits.push({ id: Date.now(), name: newHabit.trim(), emoji: '✨' });
     onUpdateUser({ habits });
@@ -110,13 +134,29 @@ export default function Tracker({ userData, onUpdateUser }) {
   const saveJournal = () => {
     if (!journalText.trim()) return;
     const entries = (userData.journalEntries || []).filter(e => new Date(e.date).toDateString() !== today);
-    entries.unshift({ date: new Date().toISOString(), text: journalText.trim() });
+    entries.unshift({ date: new Date().toISOString(), text: journalText.trim(), prompt: journalPrompt });
     onUpdateUser({ journalEntries: entries });
   };
 
   const deleteJournalEntry = (dateStr) => {
     const entries = (userData.journalEntries || []).filter(e => e.date !== dateStr);
     onUpdateUser({ journalEntries: entries });
+  };
+
+  const confirmRelapse = () => {
+    const history = [...(userData.relapseHistory || []), {
+      date: new Date(relapseDate + 'T12:00:00').toISOString(),
+      previousSobrietyDate: userData.sobrietyDate,
+      daysSober: elapsed.days,
+      learned: relapseLearned.trim(),
+    }];
+    onUpdateUser({
+      relapseHistory: history,
+      sobrietyDate: new Date(relapseDate + 'T12:00:00').toISOString(),
+      lastMilestoneDays: 0,
+    });
+    setShowRelapse(false);
+    setRelapseLearned('');
   };
 
   const earnedMilestones = MILESTONES.filter(m => elapsed.days >= m.days);
@@ -170,6 +210,45 @@ export default function Tracker({ userData, onUpdateUser }) {
               <div className="flex items-center gap-2 mb-2"><Activity className="w-4 h-4 text-blue-400" /><p className="text-gray-400 text-xs font-medium">This Week</p></div>
               <p className="text-2xl font-bold text-blue-400">${(Math.min(elapsed.days,7) * parseFloat(userData.dailyCost||0)).toFixed(2)}</p>
             </div>
+          </div>
+
+          {/* Compassionate relapse reset — history is kept, never erased */}
+          <div className="bg-gray-900 rounded-xl p-4 border border-gray-800 space-y-3">
+            <p className="text-white text-sm font-semibold">Had a slip?</p>
+            <p className="text-gray-400 text-xs leading-relaxed">A relapse doesn't erase your progress. Reset your date, keep your history, and note what you learned. One day at a time — starting again counts.</p>
+            {!showRelapse ? (
+              <button onClick={() => setShowRelapse(true)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 py-2.5 rounded-xl text-sm font-medium transition-all">
+                I relapsed — reset my date
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">New sobriety start date</label>
+                  <input type="date" value={relapseDate} max={new Date().toISOString().slice(0, 10)} onChange={e => setRelapseDate(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label className="text-gray-400 text-xs font-medium mb-1.5 block">What did you learn? (optional)</label>
+                  <textarea value={relapseLearned} onChange={e => setRelapseLearned(e.target.value)} rows={3}
+                    placeholder="What triggered it? What will you do differently?"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm resize-none" />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={confirmRelapse} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold">Start again</button>
+                  <button onClick={() => setShowRelapse(false)} className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm">Cancel</button>
+                </div>
+              </div>
+            )}
+            {(userData.relapseHistory || []).length > 0 && (
+              <div className="pt-3 border-t border-gray-800 space-y-1">
+                <p className="text-gray-500 text-xs font-medium">Past resets (your history is kept)</p>
+                {[...userData.relapseHistory].reverse().map((r, i) => (
+                  <p key={i} className="text-gray-400 text-xs">
+                    {new Date(r.date).toLocaleDateString()} — after {r.daysSober} {r.daysSober === 1 ? 'day' : 'days'} sober{r.learned ? `: ${r.learned}` : ''}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
@@ -229,6 +308,8 @@ export default function Tracker({ userData, onUpdateUser }) {
               <div key={habit.id} className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${done ? 'bg-emerald-900/30 border-emerald-700/40' : 'bg-gray-900 border-gray-800'}`}>
                 <button
                   onClick={() => toggleHabit(habit.id)}
+                  aria-label={`${done ? 'Mark not done' : 'Mark done'}: ${habit.name}`}
+                  aria-pressed={done}
                   className={`w-7 h-7 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${done ? 'bg-emerald-500 border-emerald-500' : 'border-gray-600 hover:border-emerald-500'}`}
                 >
                   {done && <Check className="w-4 h-4 text-white" />}
@@ -243,7 +324,7 @@ export default function Tracker({ userData, onUpdateUser }) {
                     </div>
                   )}
                 </div>
-                <button onClick={() => removeHabit(habit.id)} className="text-gray-600 hover:text-gray-400 flex-shrink-0">
+                <button onClick={() => removeHabit(habit.id)} aria-label={`Delete habit: ${habit.name}`} className="text-gray-400 hover:text-gray-400 flex-shrink-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -253,10 +334,11 @@ export default function Tracker({ userData, onUpdateUser }) {
           {addingHabit ? (
             <div className="bg-gray-900 rounded-xl border border-gray-700 p-4 space-y-3">
               <input
-                type="text" value={newHabit} onChange={e => setNewHabit(e.target.value)}
+                type="text" value={newHabit} onChange={e => { setNewHabit(e.target.value); setHabitError(''); }}
                 placeholder="Habit name..." autoFocus onKeyDown={e => e.key === 'Enter' && addHabit()}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
               />
+              {habitError && <p className="text-red-400 text-xs" role="alert">{habitError}</p>}
               <div className="flex gap-2">
                 <button onClick={addHabit} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold">Add</button>
                 <button onClick={() => setAddingHabit(false)} className="px-4 bg-gray-800 text-gray-300 rounded-lg text-sm">Cancel</button>
@@ -279,17 +361,18 @@ export default function Tracker({ userData, onUpdateUser }) {
               <p className="text-white text-sm font-semibold">Today's Entry</p>
               <span className="text-gray-500 text-xs ml-auto">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
             </div>
+            <p className="text-purple-300 text-sm italic">{journalPrompt}</p>
             <textarea
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
-              placeholder="How are you doing today? What's on your mind? What are you grateful for?"
-              className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-purple-500 resize-none"
+              placeholder={journalPrompt}
+              className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-purple-500 resize-none"
               rows={5}
             />
             <button
               onClick={saveJournal}
               disabled={!journalText.trim()}
-              className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-600 cursor-not-allowed'}`}
+              className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${journalText.trim() ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-800 text-gray-400 cursor-not-allowed'}`}
             >
               Save Entry
             </button>
@@ -312,7 +395,7 @@ export default function Tracker({ userData, onUpdateUser }) {
                         <span className="text-gray-300 text-sm">{formatJournalDate(entry.date)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-gray-600 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
+                        <span className="text-gray-400 text-xs">{entry.text.length > 40 ? entry.text.slice(0, 40) + '…' : ''}</span>
                         <span className="text-gray-500 text-xs">{expandedEntry === entry.date ? '▲' : '▼'}</span>
                       </div>
                     </button>
@@ -333,7 +416,7 @@ export default function Tracker({ userData, onUpdateUser }) {
           )}
 
           {!(userData.journalEntries?.length) && (
-            <p className="text-gray-600 text-sm text-center py-4">No past entries yet. Start writing!</p>
+            <p className="text-gray-400 text-sm text-center py-4">No past entries yet. Start writing!</p>
           )}
         </div>
       )}

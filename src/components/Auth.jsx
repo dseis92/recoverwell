@@ -76,6 +76,7 @@ export default function Auth({ onAuth }) {
           </div>
           <h1 className="text-2xl font-bold text-white">RecoverWell</h1>
           <p className="text-gray-400 text-sm mt-1">Your recovery, your journey</p>
+          <p className="text-gray-500 text-xs mt-2 text-center">A recovery companion: sobriety counter, daily check-ins, craving tools, and support resources.</p>
         </div>
 
         {mode === 'reset' ? (
@@ -148,7 +149,7 @@ export default function Auth({ onAuth }) {
                     required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-11 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-sm"
                   />
-                  <button type="button" onClick={() => setShowPw(v => !v)}
+                  <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -187,7 +188,7 @@ export default function Auth({ onAuth }) {
 
               {/* Submit */}
               <button type="submit" disabled={loading || !email || !password}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all">
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-800 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all">
                 {loading
                   ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {mode === 'signup' ? 'Creating account…' : 'Signing in…'}</span>
                   : mode === 'signup' ? 'Create Account' : 'Sign In'
@@ -205,7 +206,22 @@ export default function Auth({ onAuth }) {
           </div>
         )}
 
-        <p className="text-gray-600 text-xs text-center mt-6">
+        {/* Crisis help — reachable without an account */}
+        <div className="bg-red-900/30 border border-red-700/50 rounded-2xl p-4 mt-6 space-y-2">
+          <p className="text-red-300 text-sm font-semibold text-center">Need help right now? You don't need an account.</p>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+            Call or text 988 — Suicide &amp; Crisis Lifeline
+          </a>
+          <a href="tel:18006624357" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+            SAMHSA Helpline: 1-800-662-4357
+          </a>
+          <a href="sms:741741?&body=HOME" className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+            Crisis Text Line: text HOME to 741741
+          </a>
+          <p className="text-red-300 text-xs text-center">In immediate danger, call 911.</p>
+        </div>
+
+        <p className="text-gray-400 text-xs text-center mt-6">
           Your data is encrypted and only accessible to you.
         </p>
       </div>

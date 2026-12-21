@@ -46,12 +46,45 @@ function SyncDot({ status }) {
 export default function App() {
   const [session, setSession] = useState(undefined); // undefined = loading, null = no session
   const [userData, setUserData] = useState(null);
-  const [activeTab, setActiveTab] = useState('home');
+  const parseHash = () => {
+    const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    const tabs = ['home', 'tracker', 'analytics', 'tools', 'community', 'resources'];
+    return tabs.includes(parts[0]) ? { tab: parts[0], target: parts[1] || null } : { tab: 'home', target: null };
+  };
+  const [activeTab, setActiveTab] = useState(() => parseHash().tab);
+  const [navTarget, setNavTarget] = useState(() => parseHash().target);
+  const navigate = (tab, target) => {
+    setNavTarget(target || null);
+    setActiveTab(tab);
+    const hash = '#/' + tab + (target ? '/' + target : '');
+    if (window.location.hash !== hash) window.location.hash = hash;
+  };
+  useEffect(() => {
+    const onHashChange = () => {
+      const { tab, target } = parseHash();
+      setActiveTab(tab);
+      setNavTarget(target);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   const [showSettings, setShowSettings] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiMsg, setConfettiMsg] = useState('');
   const [syncStatus, setSyncStatus] = useState('synced');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      if (!localStorage.getItem('recoverwell_install_dismissed')) setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+  const [unlocked, setUnlocked] = useState(() => !localStorage.getItem('recoverwell_pin_hash') || sessionStorage.getItem('recoverwell_unlocked') === '1');
   const notifChecked = useRef(false);
   const syncQueue = useRef([]);
 
@@ -291,29 +324,78 @@ export default function App() {
     return <Setup onComplete={handleSetupComplete} />;
   }
 
+  // ── App lock (PIN set in Settings > Privacy & App Lock) ──
+  if (!unlocked) {
+    const tryUnlock = async () => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pinInput));
+      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hash === localStorage.getItem('recoverwell_pin_hash')) {
+        sessionStorage.setItem('recoverwell_unlocked', '1');
+        setUnlocked(true);
+      } else {
+        setPinError('Incorrect PIN.');
+        setPinInput('');
+      }
+    };
+    return (
+      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center px-6 py-10">
+        <div className="w-full max-w-md fade-in space-y-4">
+          <h1 className="text-2xl font-bold text-white text-center">RecoverWell is locked</h1>
+          <p className="text-gray-400 text-sm text-center">Enter your 4-digit PIN to continue.</p>
+          <input
+            type="password" inputMode="numeric" maxLength={4} value={pinInput} autoFocus
+            onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setPinError(''); }}
+            onKeyDown={e => e.key === 'Enter' && tryUnlock()}
+            placeholder="PIN" aria-label="App lock PIN"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 text-center text-lg tracking-widest"
+          />
+          {pinError && <p className="text-red-400 text-sm text-center" role="alert">{pinError}</p>}
+          <button onClick={tryUnlock} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3.5 rounded-xl transition-all">Unlock</button>
+          <a href="tel:988" className="flex items-center justify-center gap-2 bg-red-700 hover:bg-red-600 text-white rounded-xl px-4 py-2.5 font-semibold text-sm transition-all w-full">
+            Crisis? Call or text 988 — no PIN needed
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   const renderTab = () => {
     switch (activeTab) {
-      case 'home':      return <Dashboard userData={userData} onNavigate={setActiveTab} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
+      case 'home':      return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
       case 'tracker':   return <Tracker userData={userData} onUpdateUser={saveUserData} />;
       case 'analytics': return <Analytics userData={userData} onNavigate={setActiveTab} />;
-      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} />;
+      case 'tools':     return <Tools userData={userData} onUpdateUser={saveUserData} initialTool={navTarget} />;
       case 'community': return <Community userData={userData} onUpdateUser={saveUserData} />;
-      case 'resources': return <Resources />;
-      default:          return <Dashboard userData={userData} onNavigate={setActiveTab} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
+      case 'resources': return <Resources initialSection={navTarget} />;
+      default:          return <Dashboard userData={userData} onNavigate={navigate} onUpdateUser={saveUserData} onOpenSettings={() => setShowSettings(true)} />;
     }
   };
 
   return (
     <div className={`min-h-screen bg-gray-950 text-white flex flex-col items-center${userData.lightMode ? ' light' : ''}`}>
-      <div className="w-full max-w-md min-h-screen relative flex flex-col">
+      <div className="w-full max-w-md md:max-w-2xl min-h-screen relative flex flex-col">
         <div className="flex-1 pb-20 tab-content" key={activeTab}>
           <Suspense fallback={<TabLoader />}>
             {renderTab()}
           </Suspense>
         </div>
-        <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+        <Navigation activeTab={activeTab} onTabChange={(tab) => navigate(tab)} />
       </div>
 
+      {installPrompt && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center gap-3">
+          <p className="text-gray-300 text-xs flex-1">Install RecoverWell for offline access and reminders.</p>
+          <button
+            onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
+            className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg flex-shrink-0"
+          >Install</button>
+          <button
+            onClick={() => { localStorage.setItem('recoverwell_install_dismissed', '1'); setInstallPrompt(null); }}
+            aria-label="Dismiss install prompt"
+            className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0"
+          >Not now</button>
+        </div>
+      )}
       <SyncDot status={syncStatus} />
       <SOSButton />
       <Confetti show={showConfetti} />

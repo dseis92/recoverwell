@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2 } from 'lucide-react';
-import { subscribeToPush, unsubscribeFromPush, getPushSubscription } from '../lib/supabase';
+import { X, User, Phone, Bell, Sun, Moon, AlertTriangle, Check, ChevronRight, LogOut, Mail, Download, FileJson, FileText, Calendar, Plus, Trash2, Shield, Lock } from 'lucide-react';
+import { subscribeToPush, unsubscribeFromPush, getPushSubscription, deleteAccount } from '../lib/supabase';
 
 const SUBSTANCES = [
   'Alcohol', 'Opioids', 'Stimulants (cocaine, meth)', 'Cannabis',
@@ -23,6 +23,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     emergencyPhone: userData.emergencyPhone || '',
     reminderEnabled: userData.reminderEnabled || false,
     reminderTime: userData.reminderTime || '09:00',
+    reminderTypes: userData.reminderTypes || { checkin: true, meeting: false, milestone: false },
+    meetingReminderTime: userData.meetingReminderTime || '18:00',
     timezone: userData.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
     lightMode: userData.lightMode || false,
     customMilestones: userData.customMilestones || [],
@@ -56,6 +58,8 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
       emergencyPhone: merged.emergencyPhone,
       reminderEnabled: merged.reminderEnabled,
       reminderTime: merged.reminderTime,
+      reminderTypes: merged.reminderTypes,
+      meetingReminderTime: merged.meetingReminderTime,
       timezone: merged.timezone,
       lightMode: merged.lightMode,
       customMilestones: merged.customMilestones,
@@ -124,10 +128,20 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
     { id: 'milestones', label: 'Custom Milestones', icon: Calendar, color: '#ec4899' },
     { id: 'appearance', label: 'Appearance', icon: Sun, color: '#8b5cf6' },
     { id: 'export', label: 'Export Your Data', icon: Download, color: '#06b6d4' },
+    { id: 'privacy', label: 'Privacy & App Lock', icon: Shield, color: '#10b981' },
     { id: 'danger', label: 'Reset Data', icon: AlertTriangle, color: '#ef4444' },
   ];
 
   const [signOutConfirm, setSignOutConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  const pinEnabled = typeof localStorage !== 'undefined' && !!localStorage.getItem('recoverwell_pin_hash');
+  const hashPin = async (value) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  };
 
   const renderSection = () => {
     switch (section) {
@@ -151,6 +165,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   return (
                     <button
                       key={s}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         if (isSelected) {
                           const updated = substances.filter(sub => sub !== s).join(', ');
@@ -162,7 +177,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                       }}
                       className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm transition-all ${
                         isSelected
-                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
+                          ? 'border-emerald-400 bg-emerald-500 text-white font-semibold'
                           : 'border-gray-700 bg-gray-800 text-gray-300'
                       }`}
                     >
@@ -215,7 +230,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
         return (
           <div className="space-y-4">
             <div className="bg-blue-900/20 border border-blue-700/30 rounded-xl p-3">
-              <p className="text-blue-300 text-xs">Your sponsor and emergency contact are stored privately on this device only.</p>
+              <p className="text-blue-300 text-xs">Your sponsor and emergency contact sync to your private cloud account (with a local copy on this device), like the rest of your profile. Only you can access them.</p>
             </div>
             <p className="text-white font-semibold text-sm">Sponsor</p>
             <div>
@@ -224,7 +239,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 value={form.sponsorName}
                 onChange={e => setForm(f => ({ ...f, sponsorName: e.target.value }))}
                 placeholder="e.g. John"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
@@ -234,7 +249,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 value={form.sponsorPhone}
                 onChange={e => setForm(f => ({ ...f, sponsorPhone: e.target.value }))}
                 placeholder="e.g. 555-0123"
-                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div className="border-t border-gray-800 pt-4">
@@ -246,7 +261,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     value={form.emergencyName}
                     onChange={e => setForm(f => ({ ...f, emergencyName: e.target.value }))}
                     placeholder="e.g. Mom"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -256,7 +271,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     value={form.emergencyPhone}
                     onChange={e => setForm(f => ({ ...f, emergencyPhone: e.target.value }))}
                     placeholder="e.g. 555-4567"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -358,6 +373,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                     <p className="text-gray-400 text-xs mt-0.5">What time should we remind you?</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!form.reminderEnabled} aria-label="Daily reminder"
                     onClick={() => save({ reminderEnabled: !form.reminderEnabled })}
                     className={`w-12 h-6 rounded-full relative transition-all ${form.reminderEnabled ? 'bg-emerald-500' : 'bg-gray-700'}`}
                   >
@@ -397,6 +413,33 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                         <option value="Australia/Sydney">Sydney (AEDT/AEST)</option>
                         <option value="Pacific/Auckland">Auckland (NZDT/NZST)</option>
                       </select>
+                      <p className="text-gray-500 text-xs mt-1">Detected: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-gray-400 text-xs font-medium">Remind me about</p>
+                      {[['checkin', 'Daily check-in'], ['meeting', 'Meeting'], ['milestone', 'Milestones']].map(([key, label]) => (
+                        <div key={key} className="flex items-center justify-between">
+                          <span className="text-gray-300 text-sm">{label}</span>
+                          <button
+                            role="switch" aria-checked={!!form.reminderTypes?.[key]} aria-label={`${label} reminder`}
+                            onClick={() => save({ reminderTypes: { ...form.reminderTypes, [key]: !form.reminderTypes?.[key] } })}
+                            className={`w-12 h-6 rounded-full relative transition-all ${form.reminderTypes?.[key] ? 'bg-emerald-500' : 'bg-gray-700'}`}
+                          >
+                            <div className={`w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all ${form.reminderTypes?.[key] ? 'left-6' : 'left-0.5'}`} />
+                          </button>
+                        </div>
+                      ))}
+                      {form.reminderTypes?.meeting && (
+                        <div>
+                          <label className="text-gray-400 text-xs font-medium mb-1.5 block">Meeting Reminder Time</label>
+                          <input
+                            type="time"
+                            value={form.meetingReminderTime}
+                            onChange={e => save({ meetingReminderTime: e.target.value })}
+                            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
@@ -404,7 +447,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
             )}
 
             <div className="bg-gray-900 rounded-xl border border-gray-800 p-3">
-              <p className="text-gray-500 text-xs">Reminders are sent by our server — they arrive even when RecoverWell is closed. Your reminder time is matched in UTC.</p>
+              <p className="text-gray-500 text-xs">Reminders are sent by our server — they arrive even when RecoverWell is closed. Your reminder time is in your local timezone above — the server converts it for you.</p>
             </div>
           </div>
         );
@@ -426,7 +469,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   value={newMilestone.name}
                   onChange={e => setNewMilestone(m => ({ ...m, name: e.target.value }))}
                   placeholder="e.g. Son's birthday sober, 100 days"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-pink-500"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-pink-500"
                 />
               </div>
               <div>
@@ -520,6 +563,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   </div>
                 </div>
                 <button
+                  role="switch" aria-checked={!!form.lightMode} aria-label="Light mode"
                   onClick={() => save({ lightMode: !form.lightMode })}
                   className={`w-12 h-6 rounded-full relative transition-all ${form.lightMode ? 'bg-yellow-400' : 'bg-blue-600'}`}
                 >
@@ -580,6 +624,45 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
           </div>
         );
 
+      case 'privacy':
+        return (
+          <div className="space-y-4">
+            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-2">
+              <p className="text-white font-semibold text-sm">Privacy Policy</p>
+              <p className="text-gray-400 text-xs leading-relaxed">RecoverWell stores your profile — sobriety date, substances, check-ins, journal, habits, photos, sponsor and emergency contacts, and settings — in your private cloud account (Supabase) with a local copy on this device, so it syncs across devices. Row-level security means only your signed-in account can read it. We do not sell your data or share it with third parties. Push subscriptions are stored only to send reminders you enable. Exports are generated on your device. You can reset your data or delete your account entirely in the Danger Zone below.</p>
+              <p className="text-gray-400 text-xs leading-relaxed">RecoverWell is a self-help companion, not a substitute for professional treatment. In crisis, call 988 or SAMHSA 1-800-662-4357.</p>
+            </div>
+            <div className="bg-gray-900 rounded-xl border border-gray-800 p-4 space-y-3">
+              <p className="text-white font-semibold text-sm flex items-center gap-2"><Lock className="w-4 h-4 text-emerald-400" /> App Lock (PIN)</p>
+              <p className="text-gray-400 text-xs">{pinEnabled ? 'A PIN is set on this device. You will be asked for it when the app opens.' : 'Set a 4-digit PIN asked for when the app opens on this device.'}</p>
+              <input
+                type="password" inputMode="numeric" maxLength={4} value={pin}
+                onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
+                placeholder="4-digit PIN" aria-label="App lock PIN"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+              />
+              {pinMsg && <p className="text-emerald-400 text-xs">{pinMsg}</p>}
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    if (pin.length !== 4) { setPinMsg('Enter exactly 4 digits.'); return; }
+                    localStorage.setItem('recoverwell_pin_hash', await hashPin(pin));
+                    sessionStorage.setItem('recoverwell_unlocked', '1');
+                    setPin(''); setPinMsg('PIN set on this device.');
+                  }}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-semibold"
+                >Set PIN</button>
+                {pinEnabled && (
+                  <button
+                    onClick={() => { localStorage.removeItem('recoverwell_pin_hash'); setPinMsg('PIN removed.'); }}
+                    className="px-4 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                  >Remove</button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
       case 'danger':
         return (
           <div className="space-y-4">
@@ -611,6 +694,29 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                 </button>
               </div>
             )}
+            <div className="border-t border-gray-800 pt-4 space-y-3">
+              <p className="text-red-400 font-semibold text-sm">Delete Account</p>
+              <p className="text-gray-400 text-sm">Permanently deletes your account and all cloud data. This cannot be undone.</p>
+              {deleteError && <p className="text-red-400 text-xs" role="alert">{deleteError}</p>}
+              {!deleteConfirm ? (
+                <button onClick={() => setDeleteConfirm(true)} className="w-full border border-red-700/60 text-red-400 py-3 rounded-xl font-semibold hover:bg-red-900/30 transition-all">
+                  Delete My Account
+                </button>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-white text-sm text-center font-semibold">Delete your account forever?</p>
+                  <button
+                    onClick={async () => {
+                      const result = await deleteAccount();
+                      if (result.ok) { onClose(); if (onSignOut) onSignOut(); }
+                      else setDeleteError('Account deletion is not enabled on the server yet. Your data was not deleted. (' + result.error + ')');
+                    }}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold"
+                  >Yes, Delete My Account</button>
+                  <button onClick={() => setDeleteConfirm(false)} className="w-full bg-gray-800 text-gray-300 py-3 rounded-xl font-semibold">Cancel</button>
+                </div>
+              )}
+            </div>
           </div>
         );
 
@@ -641,7 +747,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
           ) : (
             <h2 className="text-white font-bold text-lg">Settings</h2>
           )}
-          <button onClick={onClose}>
+          <button onClick={onClose} aria-label="Close settings">
             <X className="w-5 h-5 text-gray-400 hover:text-white" />
           </button>
         </div>
@@ -681,7 +787,7 @@ export default function Settings({ userData, onUpdateUser, onClose, onReset, onS
                   <span className={`flex-1 font-medium text-sm ${s.id === 'danger' ? 'text-red-400' : 'text-white'}`}>
                     {s.label}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-gray-600" />
+                  <ChevronRight className="w-4 h-4 text-gray-400" />
                 </button>
               ))}
               {/* Sign out */}

@@ -100,6 +100,9 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   const [elapsed, setElapsed] = useState(getElapsed(userData.sobrietyDate));
   const [todayMood, setTodayMood] = useState(null);
   const [moodSaved, setMoodSaved] = useState(false);
+  const [moodDate, setMoodDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [energy, setEnergy] = useState(5);
+  const [sleep, setSleep] = useState(5);
 
   const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
   const { text: greeting, Icon: GreetingIcon } = getGreeting();
@@ -117,19 +120,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
   }, [userData.sobrietyDate]);
 
   useEffect(() => {
-    const today = new Date().toDateString();
-    const entry = userData.moodLog?.find(m => new Date(m.date).toDateString() === today);
-    if (entry) { setTodayMood(entry.mood); setMoodSaved(true); }
+    const selected = new Date(moodDate + 'T12:00:00').toDateString();
+    const entry = userData.moodLog?.find(m => new Date(m.date).toDateString() === selected);
+    if (entry) { setTodayMood(entry.mood); setMoodSaved(true); if (entry.energy) setEnergy(entry.energy); if (entry.sleep) setSleep(entry.sleep); }
     else { setTodayMood(null); setMoodSaved(false); }
-  }, [userData.moodLog]);
+  }, [userData.moodLog, moodDate]);
 
   const saveMood = (mood) => {
     setTodayMood(mood); setMoodSaved(true);
-    const today = new Date().toDateString();
-    const moodLog = (userData.moodLog || []).filter(m => new Date(m.date).toDateString() !== today);
-    moodLog.push({ date: new Date().toISOString(), mood });
+    const selected = new Date(moodDate + 'T12:00:00').toDateString();
+    const moodLog = (userData.moodLog || []).filter(m => new Date(m.date).toDateString() !== selected);
+    moodLog.push({ date: new Date(moodDate + 'T12:00:00').toISOString(), mood, energy, sleep });
+    moodLog.sort((a, b) => new Date(a.date) - new Date(b.date));
     onUpdateUser({ moodLog });
   };
+  const moodHistory = [...(userData.moodLog || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 7);
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4 fade-in">
@@ -144,6 +149,7 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
         </div>
         <button
           onClick={onOpenSettings}
+          aria-label="Open settings"
           className="w-10 h-10 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center hover:bg-gray-700 transition-all"
         >
           <Settings className="w-5 h-5 text-gray-400" />
@@ -242,13 +248,21 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       {/* Mood check-in */}
       <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
         <p className="text-white text-sm font-semibold mb-3">How are you feeling today?</p>
+        <input
+          type="date"
+          value={moodDate}
+          max={new Date().toISOString().slice(0, 10)}
+          onChange={e => setMoodDate(e.target.value)}
+          aria-label="Check-in date"
+          className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 mb-3"
+        />
         <div className="flex justify-between">
           {MOODS.map(m => (
             <button
               key={m.id}
-              onClick={() => !moodSaved && saveMood(m.id)}
+              onClick={() => saveMood(m.id)}
               className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
-                todayMood === m.id ? 'scale-110' : moodSaved ? 'opacity-50' : 'hover:bg-gray-800 active:scale-95'
+                todayMood === m.id ? 'scale-110' : 'hover:bg-gray-800 active:scale-95'
               }`}
               style={todayMood === m.id ? { backgroundColor: m.color + '22' } : {}}
             >
@@ -257,7 +271,36 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
             </button>
           ))}
         </div>
-        {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged for today</p>}
+        <div className="mt-3 space-y-2">
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-24 flex-shrink-0">Energy: {energy}/10</span>
+            <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} aria-label="Energy level" className="flex-1 accent-emerald-500" />
+          </label>
+          <label className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="w-24 flex-shrink-0">Sleep quality: {sleep}/10</span>
+            <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(Number(e.target.value))} aria-label="Sleep quality" className="flex-1 accent-emerald-500" />
+          </label>
+          {moodSaved && (
+            <button onClick={() => saveMood(todayMood)} className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium py-2 rounded-xl transition-all">
+              Save energy &amp; sleep for this check-in
+            </button>
+          )}
+        </div>
+        {moodSaved && <p className="text-emerald-400 text-xs text-center mt-2">Mood logged — tap another mood to change it</p>}
+        {moodHistory.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-800 space-y-1">
+            <p className="text-gray-500 text-xs font-medium">Recent check-ins</p>
+            {moodHistory.map((entry, i) => {
+              const mood = MOODS.find(m => m.id === entry.mood);
+              return (
+                <div key={i} className="flex items-center justify-between text-xs">
+                  <span className="text-gray-400">{new Date(entry.date).toLocaleDateString()}</span>
+                  <span className="text-gray-300">{mood ? `${mood.emoji} ${mood.label}` : entry.mood}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Analytics */}
@@ -280,13 +323,13 @@ export default function Dashboard({ userData, onNavigate, onUpdateUser, onOpenSe
       <div className="space-y-2">
         <p className="text-gray-400 text-xs font-medium uppercase tracking-wide px-1">Quick Actions</p>
         {[
-          { tab: 'tools', bg: 'bg-red-900/30', border: 'border-red-700/40', hoverBg: 'hover:bg-red-900/50', iconBg: 'bg-red-500/20', iconColor: 'text-red-400', Icon: Zap, title: "I'm Having a Craving", sub: 'Get immediate support' },
-          { tab: 'resources', bg: 'bg-blue-900/30', border: 'border-blue-700/40', hoverBg: 'hover:bg-blue-900/50', iconBg: 'bg-blue-500/20', iconColor: 'text-blue-400', Icon: MapPin, title: 'Find Support Near Me', sub: 'Meetings, counselors, facilities' },
+          { tab: 'tools', section: 'craving', bg: 'bg-red-900/30', border: 'border-red-700/40', hoverBg: 'hover:bg-red-900/50', iconBg: 'bg-red-500/20', iconColor: 'text-red-400', Icon: Zap, title: "I'm Having a Craving", sub: 'Get immediate support' },
+          { tab: 'resources', section: 'meetings', bg: 'bg-blue-900/30', border: 'border-blue-700/40', hoverBg: 'hover:bg-blue-900/50', iconBg: 'bg-blue-500/20', iconColor: 'text-blue-400', Icon: MapPin, title: 'Find Support Near Me', sub: 'Meetings, counselors, facilities' },
           { tab: 'tracker', bg: 'bg-purple-900/30', border: 'border-purple-700/40', hoverBg: 'hover:bg-purple-900/50', iconBg: 'bg-purple-500/20', iconColor: 'text-purple-400', Icon: TrendingUp, title: 'View My Progress', sub: 'Milestones, habits, journal' },
-        ].map(({ tab, bg, border, hoverBg, iconBg, iconColor, Icon, title, sub }) => (
+        ].map(({ tab, section, bg, border, hoverBg, iconBg, iconColor, Icon, title, sub }) => (
           <button
             key={tab}
-            onClick={() => onNavigate(tab)}
+            onClick={() => onNavigate(tab, section)}
             className={`w-full flex items-center justify-between ${bg} border ${border} rounded-xl px-4 py-3.5 ${hoverBg} transition-all active:scale-[0.98]`}
           >
             <div className="flex items-center gap-3">

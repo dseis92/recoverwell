@@ -36,6 +36,15 @@ export async function saveProfile(userId, data) {
   }
 }
 
+export async function deleteAccount() {
+  // Requires supabase/migrations/20261221_delete_own_account.sql applied.
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) return { ok: false, error: error.message };
+  localStorage.removeItem(LOCAL_KEY);
+  await supabase.auth.signOut();
+  return { ok: true };
+}
+
 export async function signOut() {
   localStorage.removeItem(LOCAL_KEY);
   await supabase.auth.signOut();

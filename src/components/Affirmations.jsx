@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, RefreshCw, Plus, Star, X, Copy, Check } from 'lucide-react';
+import { Heart, RefreshCw, Plus, Star, X, Copy, Check, ArrowLeft } from 'lucide-react';
 
 const DEFAULT_AFFIRMATIONS = [
   "Every day sober is a victory worth celebrating.",
@@ -44,7 +44,7 @@ const DEFAULT_AFFIRMATIONS = [
   "You've got this. And even on days when you don't feel like you do, you still do.",
 ];
 
-export default function Affirmations({ userData, onUpdateUser }) {
+export default function Affirmations({userData, onUpdateUser, onBack}) {
   const [current, setCurrent] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [newAffirmation, setNewAffirmation] = useState('');
@@ -116,6 +116,11 @@ export default function Affirmations({ userData, onUpdateUser }) {
 
   return (
     <div className="p-6 pb-24">
+      {onBack && (
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Tools
+        </button>
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white mb-1">Daily Affirmations</h1>
         <p className="text-gray-400 text-sm">Words of strength for your journey</p>
@@ -130,6 +135,8 @@ export default function Affirmations({ userData, onUpdateUser }) {
           <div className="flex gap-2">
             <button
               onClick={() => toggleFavorite(current)}
+              aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+              aria-pressed={isFavorite}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                 isFavorite ? 'bg-yellow-500/20 text-yellow-400' : 'bg-gray-800 text-gray-400 hover:text-yellow-400'
               }`}
@@ -138,6 +145,7 @@ export default function Affirmations({ userData, onUpdateUser }) {
             </button>
             <button
               onClick={copyToClipboard}
+              aria-label="Copy affirmation"
               className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:text-white transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -171,7 +179,7 @@ export default function Affirmations({ userData, onUpdateUser }) {
             value={newAffirmation}
             onChange={e => setNewAffirmation(e.target.value)}
             placeholder="Write your personal affirmation..."
-            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
+            className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
           />
           <div className="flex gap-2 mt-3">
             <button

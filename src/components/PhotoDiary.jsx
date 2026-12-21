@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Image, Upload, X, Trash2, Calendar, MessageCircle, ChevronLeft } from 'lucide-react';
+import { Camera, Image, Upload, X, Trash2, Calendar, MessageCircle, ChevronLeft, ArrowLeft } from 'lucide-react';
 
-export default function PhotoDiary({ userData, onUpdateUser }) {
+export default function PhotoDiary({userData, onUpdateUser, onBack}) {
   const [showAdd, setShowAdd] = useState(false);
   const [newPhoto, setNewPhoto] = useState({ image: null, caption: '', date: new Date().toISOString() });
   const [viewPhoto, setViewPhoto] = useState(null);
@@ -168,7 +168,7 @@ export default function PhotoDiary({ userData, onUpdateUser }) {
                   value={newPhoto.caption}
                   onChange={e => setNewPhoto(prev => ({ ...prev, caption: e.target.value }))}
                   placeholder="What does this photo represent in your journey?"
-                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
+                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[100px] resize-none"
                 />
               </div>
 
@@ -188,6 +188,11 @@ export default function PhotoDiary({ userData, onUpdateUser }) {
 
   return (
     <div className="p-6 pb-24">
+      {onBack && (
+        <button onClick={onBack} className="flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Tools
+        </button>
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white mb-1">Photo Diary</h1>
         <p className="text-gray-400 text-sm">Capture your recovery journey visually</p>
@@ -204,7 +209,7 @@ export default function PhotoDiary({ userData, onUpdateUser }) {
       {photoDiary.length === 0 ? (
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
-            <Image className="w-8 h-8 text-gray-600" />
+            <Image className="w-8 h-8 text-gray-400" />
           </div>
           <h3 className="text-white font-semibold text-lg mb-2">No Photos Yet</h3>
           <p className="text-gray-400 text-sm">
